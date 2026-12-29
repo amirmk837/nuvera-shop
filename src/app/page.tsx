@@ -63,6 +63,7 @@ function DesktopHome() {
       <div className="relative aspect-[1672/941] w-[min(100vw,177.6833dvh)] shrink-0" dir="ltr">
         <Image src="/backgrounds/homepage-light.png" alt="" fill priority sizes="100vw" aria-hidden="true" className="object-contain dark:hidden"/>
         <Image src="/backgrounds/homepage-dark.png" alt="" fill priority sizes="100vw" aria-hidden="true" className="hidden object-contain dark:block"/>
+        <div className="nuvera-lighting" aria-hidden="true"><span className="nuvera-lighting__beam"/><span className="nuvera-lighting__edge"/><span className="nuvera-lighting__led"/></div>
         <div className="absolute left-[2.5%] top-[20%] z-30 w-[35%]"><HeroCopy/><Features/></div>
         <DesktopCategories/>
       </div>
