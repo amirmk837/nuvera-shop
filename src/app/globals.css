@@ -144,6 +144,126 @@ body {
   isolation: isolate;
 }
 
+/* Moving environmental light: subtle illumination across the original background artwork. */
+.nuvera-lighting__ambient {
+  position: absolute;
+  pointer-events: none;
+  border-radius: 50%;
+  mix-blend-mode: screen;
+  will-change: transform, opacity;
+}
+.nuvera-lighting__ambient--wall {
+  left: -18%;
+  top: -24%;
+  width: 76%;
+  height: 118%;
+  background: radial-gradient(ellipse at 58% 48%,
+    rgba(255, 220, 207, .19) 0%,
+    rgba(255, 202, 207, .105) 28%,
+    rgba(255, 210, 216, .035) 54%,
+    transparent 74%);
+  filter: blur(24px);
+  opacity: .8;
+  animation: nuvera-wall-atmosphere 17s ease-in-out infinite alternate;
+}
+.nuvera-lighting__ambient--arch {
+  left: 22%;
+  top: -43%;
+  width: 88%;
+  height: 110%;
+  background: radial-gradient(ellipse at 54% 60%,
+    rgba(255, 230, 207, .13) 0%,
+    rgba(255, 205, 207, .07) 34%,
+    transparent 70%);
+  filter: blur(34px);
+  opacity: .72;
+  animation: nuvera-arch-atmosphere 21s ease-in-out infinite alternate;
+}
+.nuvera-lighting__sweep {
+  position: absolute;
+  left: -46%;
+  top: -22%;
+  width: 54%;
+  height: 150%;
+  background: linear-gradient(108deg,
+    transparent 0%,
+    rgba(255, 236, 218, .012) 30%,
+    rgba(255, 231, 220, .075) 48%,
+    rgba(255, 215, 220, .035) 58%,
+    transparent 78%);
+  filter: blur(25px);
+  opacity: 0;
+  transform: rotate(8deg);
+  animation: nuvera-environment-sweep 19s cubic-bezier(.42, 0, .35, 1) infinite;
+  mix-blend-mode: screen;
+}
+.nuvera-lighting__reflection {
+  position: absolute;
+  left: -8%;
+  bottom: 1%;
+  width: 74%;
+  height: 19%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 50%,
+    rgba(255, 219, 211, .13) 0%,
+    rgba(255, 207, 213, .055) 42%,
+    transparent 73%);
+  filter: blur(20px);
+  opacity: .55;
+  transform-origin: center;
+  animation: nuvera-environment-reflection 13s ease-in-out infinite alternate;
+  mix-blend-mode: screen;
+}
+
+.dark .nuvera-lighting__ambient--wall {
+  background: radial-gradient(ellipse at 58% 48%,
+    rgba(255, 151, 145, .15) 0%,
+    rgba(220, 111, 145, .09) 30%,
+    rgba(193, 91, 132, .035) 55%,
+    transparent 75%);
+}
+.dark .nuvera-lighting__ambient--arch {
+  background: radial-gradient(ellipse at 54% 60%,
+    rgba(255, 184, 145, .12) 0%,
+    rgba(227, 127, 147, .065) 36%,
+    transparent 70%);
+}
+.dark .nuvera-lighting__sweep {
+  background: linear-gradient(108deg,
+    transparent 0%,
+    rgba(255, 190, 164, .012) 30%,
+    rgba(255, 173, 165, .09) 48%,
+    rgba(230, 126, 158, .045) 58%,
+    transparent 78%);
+}
+.dark .nuvera-lighting__reflection {
+  background: radial-gradient(ellipse at 50% 50%,
+    rgba(255, 151, 143, .16) 0%,
+    rgba(217, 104, 145, .065) 44%,
+    transparent 73%);
+}
+
+@keyframes nuvera-wall-atmosphere {
+  0% { transform: translate3d(-2%, 1%, 0) scale(.96); opacity: .55; }
+  48% { transform: translate3d(5%, -1%, 0) scale(1.06); opacity: .9; }
+  100% { transform: translate3d(1%, 2%, 0) scale(1); opacity: .68; }
+}
+@keyframes nuvera-arch-atmosphere {
+  0% { transform: translate3d(-3%, 2%, 0) scale(.94); opacity: .42; }
+  55% { transform: translate3d(3%, -2%, 0) scale(1.08); opacity: .82; }
+  100% { transform: translate3d(0, 1%, 0) scale(1); opacity: .58; }
+}
+@keyframes nuvera-environment-sweep {
+  0%, 12% { transform: translate3d(0, 0, 0) rotate(8deg); opacity: 0; }
+  26% { opacity: .65; }
+  58% { opacity: .38; }
+  86%, 100% { transform: translate3d(285%, 0, 0) rotate(8deg); opacity: 0; }
+}
+@keyframes nuvera-environment-reflection {
+  0% { transform: translate3d(-2%, 0, 0) scaleX(.9); opacity: .32; }
+  100% { transform: translate3d(4%, -3%, 0) scaleX(1.08); opacity: .72; }
+}
+
 /* Follow the rounded outer frame already present in the background image. */
 .nuvera-lighting__edge {
   position: absolute;
@@ -281,6 +401,9 @@ body {
   .nuvera-lighting__edge { box-shadow: 0 0 7px rgba(255, 205, 211, .18), inset 0 0 8px rgba(255, 235, 226, .1); }
 }
 @media (prefers-reduced-motion: reduce) {
+  .nuvera-lighting__ambient,
+  .nuvera-lighting__sweep,
+  .nuvera-lighting__reflection,
   .nuvera-lighting__spill,
   .nuvera-lighting__edge,
   .nuvera-lighting__led,
