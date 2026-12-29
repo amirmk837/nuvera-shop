@@ -64,6 +64,10 @@ function DesktopHome() {
         <Image src="/backgrounds/homepage-light.png" alt="" fill priority sizes="100vw" aria-hidden="true" className="object-contain dark:hidden"/>
         <Image src="/backgrounds/homepage-dark.png" alt="" fill priority sizes="100vw" aria-hidden="true" className="hidden object-contain dark:block"/>
         <div className="nuvera-lighting" aria-hidden="true">
+          <span className="nuvera-lighting__ambient nuvera-lighting__ambient--wall"/>
+          <span className="nuvera-lighting__ambient nuvera-lighting__ambient--arch"/>
+          <span className="nuvera-lighting__sweep"/>
+          <span className="nuvera-lighting__reflection"/>
           <span className="nuvera-lighting__edge"/>
           <span className="nuvera-lighting__spill nuvera-lighting__spill--one"/>
           <span className="nuvera-lighting__spill nuvera-lighting__spill--two"/>
