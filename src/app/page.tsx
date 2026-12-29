@@ -4,12 +4,12 @@ import { ArrowLeft, Sparkles, ShoppingBag, Heart, Leaf, Droplets, Flower2, Hand,
 import { ThemeToggle } from "@/components/shared/theme-toggle";
 
 const categories = [
-  { slug: "skin-face", title: "پوست و صورت", image: "/shelf/skin-face.png", icon: Sparkles, x: "43.25%", y: "20.2%", h: "29.1%" },
-  { slug: "hair", title: "مراقبت مو", image: "/shelf/hair.png", icon: Leaf, x: "59.85%", y: "20.2%", h: "29.1%" },
-  { slug: "body", title: "مراقبت بدن", image: "/shelf/body.png", icon: Droplets, x: "76.45%", y: "20.2%", h: "29.1%" },
-  { slug: "hands-feet", title: "دست و پا", image: "/shelf/hands-feet.png", icon: Hand, x: "43.25%", y: "51.1%", h: "25.3%" },
-  { slug: "makeup", title: "آرایشی", image: "/shelf/makeup.png", icon: Flower2, x: "59.85%", y: "51.1%", h: "25.3%" },
-  { slug: "hygiene", title: "بهداشتی", image: "/shelf/hygiene.png", icon: ShieldCheck, x: "76.45%", y: "51.1%", h: "25.3%" },
+  { slug: "skin-face", title: "پوست و صورت", image: "/shelf/skin-face.png", icon: Sparkles, x: "43.85%", y: "21%", h: "29.1%" },
+  { slug: "hair", title: "مراقبت مو", image: "/shelf/hair.png", icon: Leaf, x: "60.45%", y: "21%", h: "29.1%" },
+  { slug: "body", title: "مراقبت بدن", image: "/shelf/body.png", icon: Droplets, x: "77.05%", y: "21%", h: "29.1%" },
+  { slug: "hands-feet", title: "دست و پا", image: "/shelf/hands-feet.png", icon: Hand, x: "43.85%", y: "51.9%", h: "25.3%" },
+  { slug: "makeup", title: "آرایشی", image: "/shelf/makeup.png", icon: Flower2, x: "60.45%", y: "51.9%", h: "25.3%" },
+  { slug: "hygiene", title: "بهداشتی", image: "/shelf/hygiene.png", icon: ShieldCheck, x: "77.05%", y: "51.9%", h: "25.3%" },
 ];
 
 function Header() {
@@ -50,7 +50,7 @@ function Features({ mobile = false }: { mobile?: boolean }) {
 function DesktopCategories() {
   return <div className="absolute inset-0" dir="ltr">
     {categories.map(({slug,title,image,icon:Icon,x,y,h})=><Link key={slug} href={`/shop?category=${slug}`} aria-label={`مشاهده دسته ${title}`} className="group absolute z-20 flex flex-col items-center justify-end focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#bd718b]" style={{left:x,top:y,width:"16.25%",height:h}}>
-      <span className="absolute inset-x-0 bottom-[17%] top-[10%] flex items-end justify-center overflow-visible"><Image src={image} alt={title} width={1024} height={1024} priority sizes="(min-width: 1024px) 16vw, 1px" className="h-full w-full translate-x-[3%] translate-y-0 object-contain object-bottom drop-shadow-[0_10px_7px_rgba(65,30,45,.18)] transition duration-300 group-hover:-translate-y-1 group-hover:scale-[1.025]"/></span>
+      <span className="absolute inset-x-0 bottom-[17%] top-[10%] flex items-end justify-center overflow-visible"><Image src={image} alt={title} width={1024} height={1024} priority sizes="(min-width: 1024px) 16vw, 1px" className="h-full w-full translate-x-[5%] translate-y-[1.5%] object-contain object-bottom drop-shadow-[0_10px_7px_rgba(65,30,45,.18)] transition duration-300 group-hover:-translate-y-1 group-hover:scale-[1.025]"/></span>
       <span className="absolute left-1/2 bottom-[2.5%] inline-flex min-h-10 w-[90%] -translate-x-1/2 items-center justify-center gap-2 rounded-2xl border border-white/90 bg-[#fffaf6]/95 px-2 py-2 text-[clamp(11px,.9vw,15px)] font-black text-[#694452] shadow-[0_7px_18px_rgba(70,35,48,.2)] backdrop-blur-md transition-colors group-hover:bg-white dark:border-white/25 dark:bg-[#281720]/95 dark:text-[#ffe5ec] dark:group-hover:bg-[#38232f]"><Icon size={15}/><span className="whitespace-nowrap">{title}</span></span>
     </Link>)}
   </div>;
@@ -80,7 +80,7 @@ function MobileShelf() {
         {categories.map(({slug,title,image,icon:Icon},i)=><Link key={slug} href={`/shop?category=${slug}`} className={`group relative flex min-h-[190px] flex-col items-center justify-end overflow-hidden bg-gradient-to-b from-[#fffaf8]/95 via-[#f9e9ed]/90 to-[#e9cbd4]/95 px-2 pb-3 pt-2 shadow-[inset_0_8px_15px_rgba(255,255,255,.8),inset_0_-8px_14px_rgba(115,66,85,.12)] dark:from-[#49303e] dark:via-[#392532] dark:to-[#2a1b25] ${i%2===0 ? "border-l border-[#d6a8b7]/80 dark:border-white/10" : ""} ${i<4 ? "border-b-[5px] border-b-[#d8aab9] dark:border-b-[#765064]" : ""}`}>
           <span className="pointer-events-none absolute inset-x-3 top-1 h-1 rounded-full bg-white/80 shadow-[0_0_12px_4px_rgba(255,255,255,.55)] dark:bg-[#dca4b7]/50"/>
           <span className="absolute inset-x-1 bottom-14 top-1 flex items-end justify-center"><Image src={image} alt={title} width={1024} height={1024} sizes="(max-width: 640px) 44vw, 250px" className="h-full w-full translate-x-[3%] translate-y-0 object-contain object-bottom drop-shadow-[0_9px_8px_rgba(65,30,45,.2)] transition duration-300 group-hover:scale-[1.04]"/></span>
-          <span className="absolute left-1/2 bottom-3 inline-flex min-h-11 max-w-[96%] -translate-x-1/2 items-center justify-center gap-2 rounded-2xl border border-white/95 bg-white/95 px-3 py-2 text-[13px] font-black text-[#694452] shadow-[0_6px_16px_rgba(65,30,45,.18)] backdrop-blur-md dark:border-white/20 dark:bg-[#251821]/95 dark:text-[#ffe5ec]"><Icon size={16} className="text-[#bd718b]"/>{title}</span>
+          <span className="absolute left-[52%] bottom-2 inline-flex min-h-11 max-w-[96%] -translate-x-1/2 items-center justify-center gap-2 rounded-2xl border border-white/95 bg-white/95 px-3 py-2 text-[13px] font-black text-[#694452] shadow-[0_6px_16px_rgba(65,30,45,.18)] backdrop-blur-md dark:border-white/20 dark:bg-[#251821]/95 dark:text-[#ffe5ec]"><Icon size={16} className="text-[#bd718b]"/>{title}</span>
         </Link>)}
       </div>
     </div>
