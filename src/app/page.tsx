@@ -86,9 +86,9 @@ function DesktopHome() {
   return <main className="relative hidden min-h-dvh overflow-hidden bg-[#fff9f4] dark:bg-[#29151f] lg:block">
     <Header />
     <div className="absolute inset-0 flex items-center justify-center overflow-hidden">
-      <div className="relative aspect-[1698/941] w-[min(100vw,180.45dvh)] shrink-0" dir="ltr">
-        <Image src="/backgrounds/homepage-light.png" alt="" fill priority sizes="100vw" aria-hidden="true" className="object-fill dark:hidden" />
-        <Image src="/backgrounds/homepage-dark.png" alt="" fill priority sizes="100vw" aria-hidden="true" className="hidden object-fill dark:block" />
+      <div className="relative aspect-[1672/941] w-[min(100vw,177.6833dvh)] shrink-0" dir="ltr">
+        <Image src="/backgrounds/homepage-light.png" alt="" fill priority sizes="100vw" aria-hidden="true" className="object-contain dark:hidden" />
+        <Image src="/backgrounds/homepage-dark.png" alt="" fill priority sizes="100vw" aria-hidden="true" className="hidden object-contain dark:block" />
         <div className="absolute left-[2.5%] top-[20%] z-30 w-[35%]"><HeroCopy /><TrustFeatures /></div>
         <DesktopCategories />
       </div>
