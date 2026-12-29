@@ -4,16 +4,16 @@ import { ArrowLeft, Sparkles, ShoppingBag, Heart, Leaf, Droplets, Flower2, Hand,
 import { ThemeToggle } from "@/components/shared/theme-toggle";
 
 const categories = [
-  { slug: "skin-face", title: "پوست و صورت", image: "/shelf/skin-face.png", icon: Sparkles, x: "43.85%", y: "21%", h: "29.1%" },
-  { slug: "hair", title: "مراقبت مو", image: "/shelf/hair.png", icon: Leaf, x: "60.45%", y: "21%", h: "29.1%" },
-  { slug: "body", title: "مراقبت بدن", image: "/shelf/body.png", icon: Droplets, x: "77.05%", y: "21%", h: "29.1%" },
-  { slug: "hands-feet", title: "دست و پا", image: "/shelf/hands-feet.png", icon: Hand, x: "43.85%", y: "51.9%", h: "25.3%" },
-  { slug: "makeup", title: "آرایشی", image: "/shelf/makeup.png", icon: Flower2, x: "60.45%", y: "51.9%", h: "25.3%" },
-  { slug: "hygiene", title: "بهداشتی", image: "/shelf/hygiene.png", icon: ShieldCheck, x: "77.05%", y: "51.9%", h: "25.3%" },
+  { slug: "skin-face", title: "پوست و صورت", image: "/shelf/skin-face.png", icon: Sparkles, x: "43.8%", y: "21%", h: "29.1%" },
+  { slug: "hair", title: "مراقبت مو", image: "/shelf/hair.png", icon: Leaf, x: "60.4%", y: "21%", h: "29.1%" },
+  { slug: "body", title: "مراقبت بدن", image: "/shelf/body.png", icon: Droplets, x: "77%", y: "21%", h: "29.1%" },
+  { slug: "hands-feet", title: "دست و پا", image: "/shelf/hands-feet.png", icon: Hand, x: "43.8%", y: "51.9%", h: "25.3%" },
+  { slug: "makeup", title: "آرایشی", image: "/shelf/makeup.png", icon: Flower2, x: "60.4%", y: "51.9%", h: "25.3%" },
+  { slug: "hygiene", title: "بهداشتی", image: "/shelf/hygiene.png", icon: ShieldCheck, x: "77%", y: "51.9%", h: "25.3%" },
 ];
 
 function Header() {
-  return <header className="relative z-50 mx-auto w-[calc(100%-24px)] max-w-[1380px] pt-3 sm:w-[calc(100%-40px)] sm:pt-5 lg:absolute lg:left-1/2 lg:top-4 lg:w-[calc(100%-48px)] lg:-translate-x-1/2 lg:pt-0">
+  return <header className="relative z-50 mx-auto w-[calc(100%-24px)] max-w-[1380px] pt-3 sm:w-[calc(100%-40px)] sm:pt-5 xl:absolute xl:left-1/2 xl:top-4 xl:w-[calc(100%-48px)] xl:-translate-x-1/2 xl:pt-0">
     <div className="flex min-h-[58px] items-center justify-between gap-3 rounded-[20px] border border-white/70 bg-white/80 px-3 shadow-[0_12px_40px_rgba(80,40,55,.12)] backdrop-blur-2xl sm:min-h-[68px] sm:rounded-[24px] sm:px-6 dark:border-white/10 dark:bg-[#251821]/85">
       <Link href="/" aria-label="صفحه اصلی نوورا" className="flex shrink-0 items-center gap-2.5"><span className="grid size-9 place-items-center rounded-xl bg-gradient-to-br from-[#edbdca] to-[#b96380] text-xl font-black text-white">ن</span><span className="text-[22px] font-black tracking-[-1.5px] text-[#513642] dark:text-[#fff0f5]">nuvera</span></Link>
       <nav aria-label="منوی اصلی" className="hidden items-center gap-6 text-xs font-bold text-[#806b75] xl:flex dark:text-[#d4bac5]">
@@ -49,15 +49,15 @@ function Features({ mobile = false }: { mobile?: boolean }) {
 
 function DesktopCategories() {
   return <div className="absolute inset-0" dir="ltr">
-    {categories.map(({slug,title,image,icon:Icon,x,y,h})=><Link key={slug} href={`/shop?category=${slug}`} aria-label={`مشاهده دسته ${title}`} className="group absolute z-20 flex flex-col items-center justify-end focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#bd718b]" style={{left:x,top:y,width:"16.25%",height:h}}>
-      <span className="absolute inset-x-0 bottom-[17%] top-[10%] flex items-end justify-center overflow-visible"><Image src={image} alt={title} width={1024} height={1024} priority sizes="(min-width: 1024px) 16vw, 1px" className="h-full w-full translate-x-[5%] translate-y-[1.5%] object-contain object-bottom drop-shadow-[0_10px_7px_rgba(65,30,45,.18)] transition duration-300 group-hover:-translate-y-1 group-hover:scale-[1.025]"/></span>
-      <span className="absolute left-1/2 bottom-[2.5%] inline-flex min-h-10 w-[90%] -translate-x-1/2 items-center justify-center gap-2 rounded-2xl border border-white/90 bg-[#fffaf6]/95 px-2 py-2 text-[clamp(11px,.9vw,15px)] font-black text-[#694452] shadow-[0_7px_18px_rgba(70,35,48,.2)] backdrop-blur-md transition-colors group-hover:bg-white dark:border-white/25 dark:bg-[#281720]/95 dark:text-[#ffe5ec] dark:group-hover:bg-[#38232f]"><Icon size={15}/><span className="whitespace-nowrap">{title}</span></span>
+    {categories.map(({slug,title,image,icon:Icon,x,y,h})=><Link key={slug} href={`/shop?category=${slug}`} aria-label={`مشاهده دسته ${title}`} className="group absolute z-20 flex flex-col items-center justify-end focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#bd718b]" style={{left:x,top:y,width:"15.2%",height:h}}>
+      <span className="absolute inset-x-[2%] bottom-[21%] top-[9%] flex items-end justify-center overflow-visible"><Image src={image} alt={title} width={1024} height={1024} priority sizes="(min-width: 1024px) 16vw, 1px" className="h-full w-full object-contain object-bottom drop-shadow-[0_12px_9px_rgba(65,30,45,.2)] transition duration-500 group-hover:-translate-y-1 group-hover:scale-[1.035]"/></span>
+      <span className="absolute left-1/2 bottom-[3%] inline-flex min-h-9 w-[94%] -translate-x-1/2 items-center justify-center gap-1.5 rounded-xl border border-white/90 bg-[#fffaf6]/95 px-1.5 py-1.5 text-[clamp(10px,.82vw,14px)] font-black text-[#694452] shadow-[0_5px_14px_rgba(70,35,48,.18)] backdrop-blur-md transition duration-300 group-hover:-translate-y-0.5 group-hover:bg-white dark:border-white/25 dark:bg-[#281720]/95 dark:text-[#ffe5ec] dark:group-hover:bg-[#38232f]"><Icon size={15}/><span className="whitespace-nowrap">{title}</span></span>
     </Link>)}
   </div>;
 }
 
 function DesktopHome() {
-  return <main className="relative hidden min-h-dvh overflow-hidden bg-[#fff9f4] dark:bg-[#29151f] lg:block">
+  return <main className="relative hidden min-h-dvh overflow-hidden bg-[#fff9f4] dark:bg-[#29151f] xl:block">
     <Header/>
     <div className="absolute inset-0 flex items-center justify-center overflow-hidden">
       <div className="relative aspect-[1672/941] w-[min(100vw,177.6833dvh)] shrink-0" dir="ltr">
@@ -108,7 +108,7 @@ function MobileShelf() {
 }
 
 function MobileHome() {
-  return <main className="min-h-dvh overflow-x-clip bg-[radial-gradient(ellipse_at_50%_0%,#f9e3e9_0%,#fffaf8_48%,#fff7f5_100%)] pb-5 dark:bg-[radial-gradient(ellipse_at_50%_0%,#4a2938_0%,#291a24_48%,#1d151b_100%)] lg:hidden">
+  return <main className="min-h-dvh overflow-x-clip bg-[radial-gradient(ellipse_at_50%_0%,#f9e3e9_0%,#fffaf8_48%,#fff7f5_100%)] pb-5 dark:bg-[radial-gradient(ellipse_at_50%_0%,#4a2938_0%,#291a24_48%,#1d151b_100%)] xl:hidden">
     <Header/>
     <div className="mx-auto max-w-3xl px-5 pb-2 pt-8 sm:pt-12"><HeroCopy centered/><Features mobile/></div>
     <MobileShelf/>
