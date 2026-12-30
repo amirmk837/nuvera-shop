@@ -121,7 +121,7 @@ export const auth = betterAuth({
       displayUsername: false,
       minUsernameLength: 8,
       maxUsernameLength: 15,
-      usernameValidator: (value) => /^\\d{8,15}$/.test(value)
+      usernameValidator: (value) => /^\d{8,15}$/.test(value)
     }),
     phoneNumber({
       sendOTP: () => {
