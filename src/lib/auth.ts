@@ -36,14 +36,18 @@ export const auth = betterAuth({
     maxPasswordLength: 128,
     requireEmailVerification: true,
     revokeSessionsOnPasswordReset: true,
-    sendResetPassword: async ({ user, url }) => {
-      await sendAuthEmail({
+    sendResetPassword: ({ user, url }) => {
+      void sendAuthEmail({
         to: user.email,
         subject: "بازیابی رمز عبور نوورا",
         heading: "درخواست بازیابی رمز عبور",
         message: "برای انتخاب رمز عبور جدید، از دکمه زیر استفاده کنید. این پیوند پس از مدت محدودی منقضی می‌شود.",
         actionLabel: "تغییر رمز عبور",
         url
+      }).catch((error: unknown) => {
+        console.error("[auth-email] Password reset email could not be sent.", {
+          reason: error instanceof Error ? error.message : "UNKNOWN"
+        });
       });
     }
   },
