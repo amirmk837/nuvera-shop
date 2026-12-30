@@ -2,9 +2,10 @@
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
-  Chrome,
+  Globe,
   Eye,
   EyeOff,
   LockKeyhole,
@@ -19,6 +20,7 @@ import { authClient } from "@/lib/auth-client";
 type AuthMode = "login" | "register";
 
 export function AuthForm({ mode }: { mode: AuthMode }) {
+  const router = useRouter();
   const isRegister = mode === "register";
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -58,7 +60,7 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
         }
       }
 
-      window.location.assign("/");
+      router.push("/");
     } catch {
       setErrorMessage("ارتباط با سرور برقرار نشد. چند لحظه بعد دوباره تلاش کنید.");
     } finally {
@@ -231,7 +233,7 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
             disabled={loading}
             className="flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-[var(--border)] bg-transparent text-sm font-semibold transition hover:border-[var(--primary)] hover:bg-[var(--surface-soft)] disabled:opacity-60"
           >
-            <Chrome size={18} />
+            <Globe size={18} />
             ورود با حساب گوگل
           </button>
 
