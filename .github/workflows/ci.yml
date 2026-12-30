@@ -63,6 +63,9 @@ jobs:
       - name: Apply migrations to the disposable CI database
         run: npm run db:migrate
 
+      - name: Verify auth migration reconciliation on disposable CI database
+        run: npm run db:reconcile-local-auth-migration -- --confirm-local-development-db
+
       - name: Validate Better Auth database schema
         run: npx auth check schema --config ./src/lib/auth.ts
 
