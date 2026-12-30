@@ -45,8 +45,29 @@ export function AccountSecurity() {
   }, []);
 
   useEffect(() => {
-    void refreshSessions();
-  }, [refreshSessions]);
+    let active = true;
+
+    void authClient.listSessions()
+      .then((result) => {
+        if (active) {
+          setSessions(Array.isArray(result.data) ? result.data as SessionItem[] : []);
+        }
+      })
+      .catch(() => {
+        if (active) {
+          setErrorMessage("دریافت فهرست نشست‌ها انجام نشد.");
+        }
+      })
+      .finally(() => {
+        if (active) {
+          setLoadingSessions(false);
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   async function revokeOtherSessions() {
     setBusy(true);
