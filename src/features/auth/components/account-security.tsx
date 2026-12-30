@@ -162,9 +162,9 @@ export function AccountSecurity() {
   }
 
   return (
-    <div className="mt-8 grid gap-6">
-      <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
-        <div className="mb-4 flex items-center gap-2">
+    <div className="grid gap-5">
+      <section className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-[0_8px_28px_rgba(90,48,64,0.035)] sm:p-6">
+        <div className="mb-4 flex items-center gap-3 border-b border-[var(--border)] pb-4">
           <MonitorSmartphone size={19} className="text-[var(--primary)]" />
           <h2 className="font-bold">نشست‌های فعال</h2>
         </div>
@@ -180,14 +180,14 @@ export function AccountSecurity() {
             {sessions.map((item) => {
               const isCurrent = item.token === current?.session.token;
               return (
-                <div key={item.token} className="flex flex-col gap-3 rounded-xl border border-[var(--border)] p-3 sm:flex-row sm:items-center sm:justify-between">
+                <div key={item.token} className="flex flex-col gap-3 rounded-xl border border-[var(--border)] bg-[var(--background)]/55 p-4 transition hover:border-[var(--primary)]/35 sm:flex-row sm:items-center sm:justify-between">
                   <div className="min-w-0">
                     <div className="flex items-center gap-2 text-sm font-semibold">
                       <span>{isCurrent ? "این دستگاه" : "دستگاه دیگر"}</span>
                       {isCurrent && <span className="rounded-full bg-[var(--surface-soft)] px-2 py-0.5 text-[11px] text-[var(--primary)]">نشست فعلی</span>}
                     </div>
                     <p className="mt-1 break-all text-xs leading-6 text-[var(--muted)]">
-                      {item.userAgent || "مرورگر ناشناخته"} · انقضا: {formatDate(item.expiresAt)}
+                      {item.userAgent || "مرورگر ناشناخته"} · آخرین نشست: {formatDate(item.createdAt)} · انقضا: {formatDate(item.expiresAt)}
                     </p>
                   </div>
                   {!isCurrent && (
@@ -200,23 +200,23 @@ export function AccountSecurity() {
             })}
           </div>
         )}
-        <button type="button" disabled={busy || sessions.length < 2} onClick={() => void revokeOtherSessions()} className="mt-4 rounded-xl border border-[var(--border)] px-4 py-2.5 text-sm font-bold hover:border-[var(--primary)] disabled:opacity-50">
+        <button type="button" disabled={busy || sessions.length < 2} onClick={() => void revokeOtherSessions()} className="mt-4 inline-flex h-10 items-center justify-center rounded-xl border border-[var(--border)] px-4 text-xs font-bold transition hover:border-[var(--primary)] hover:bg-[var(--surface-soft)] disabled:opacity-50">
           خروج از همه دستگاه‌های دیگر
         </button>
       </section>
 
-      <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
-        <div className="mb-4 flex items-center gap-2">
+      <section className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-[0_8px_28px_rgba(90,48,64,0.035)] sm:p-6">
+        <div className="mb-4 flex items-center gap-3 border-b border-[var(--border)] pb-4">
           <KeyRound size={19} className="text-[var(--primary)]" />
           <h2 className="font-bold">تغییر رمز عبور</h2>
         </div>
         <form onSubmit={changePassword} className="grid gap-3 sm:grid-cols-2">
-          <input required type="password" autoComplete="current-password" minLength={8} value={currentPassword} onChange={(event) => setCurrentPassword(event.target.value)} placeholder="رمز عبور فعلی" className="h-11 rounded-xl border border-[var(--border)] bg-transparent px-3 text-sm outline-none focus:border-[var(--primary)]" />
+          <input required type="password" autoComplete="current-password" minLength={8} value={currentPassword} onChange={(event) => setCurrentPassword(event.target.value)} placeholder="رمز عبور فعلی" className="h-11 min-w-0 rounded-xl border border-[var(--border)] bg-[var(--background)]/55 px-3.5 text-sm text-[var(--foreground)] outline-none transition placeholder:text-[var(--muted)]/70 hover:border-[var(--primary)]/45 focus:border-[var(--primary)] focus:bg-[var(--surface)] focus:ring-4 focus:ring-[var(--primary)]/10" />
           <span className="hidden sm:block" />
-          <input required type="password" autoComplete="new-password" minLength={8} maxLength={128} value={newPassword} onChange={(event) => setNewPassword(event.target.value)} placeholder="رمز عبور جدید" className="h-11 rounded-xl border border-[var(--border)] bg-transparent px-3 text-sm outline-none focus:border-[var(--primary)]" />
-          <input required type="password" autoComplete="new-password" minLength={8} maxLength={128} value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} placeholder="تکرار رمز عبور جدید" className="h-11 rounded-xl border border-[var(--border)] bg-transparent px-3 text-sm outline-none focus:border-[var(--primary)]" />
+          <input required type="password" autoComplete="new-password" minLength={8} maxLength={128} value={newPassword} onChange={(event) => setNewPassword(event.target.value)} placeholder="رمز عبور جدید" className="h-11 min-w-0 rounded-xl border border-[var(--border)] bg-[var(--background)]/55 px-3.5 text-sm text-[var(--foreground)] outline-none transition placeholder:text-[var(--muted)]/70 hover:border-[var(--primary)]/45 focus:border-[var(--primary)] focus:bg-[var(--surface)] focus:ring-4 focus:ring-[var(--primary)]/10" />
+          <input required type="password" autoComplete="new-password" minLength={8} maxLength={128} value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} placeholder="تکرار رمز عبور جدید" className="h-11 min-w-0 rounded-xl border border-[var(--border)] bg-[var(--background)]/55 px-3.5 text-sm text-[var(--foreground)] outline-none transition placeholder:text-[var(--muted)]/70 hover:border-[var(--primary)]/45 focus:border-[var(--primary)] focus:bg-[var(--surface)] focus:ring-4 focus:ring-[var(--primary)]/10" />
           <div className="sm:col-span-2">
-            <button type="submit" disabled={busy} className="rounded-xl bg-[var(--primary)] px-5 py-3 text-sm font-bold text-white disabled:opacity-50">
+            <button type="submit" disabled={busy} className="inline-flex h-11 items-center justify-center rounded-xl bg-[var(--primary)] px-5 text-sm font-bold text-white shadow-sm shadow-[var(--primary)]/15 transition hover:-translate-y-0.5 hover:bg-[var(--primary-dark)] disabled:translate-y-0 disabled:opacity-50">
               {busy ? "در حال انجام..." : "ذخیره رمز عبور"}
             </button>
           </div>
@@ -224,7 +224,7 @@ export function AccountSecurity() {
       </section>
 
       {process.env.NEXT_PUBLIC_GOOGLE_OAUTH_ENABLED === "true" && (
-        <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
+        <section className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-[0_8px_28px_rgba(90,48,64,0.035)] sm:p-6">
           <div className="mb-3 flex items-center gap-2">
             <Link2 size={19} className="text-[var(--primary)]" />
             <h2 className="font-bold">اتصال حساب Google</h2>
@@ -232,7 +232,7 @@ export function AccountSecurity() {
           <p className="mb-4 text-sm leading-7 text-[var(--muted)]">
             اتصال حساب فقط پس از ورود به حساب فعلی و تأیید در Google انجام می‌شود.
           </p>
-          <button type="button" disabled={busy} onClick={() => void linkGoogle()} className="rounded-xl border border-[var(--border)] px-4 py-2.5 text-sm font-bold hover:border-[var(--primary)] disabled:opacity-50">
+          <button type="button" disabled={busy} onClick={() => void linkGoogle()} className="inline-flex h-10 items-center justify-center rounded-xl border border-[var(--border)] px-4 text-xs font-bold transition hover:border-[var(--primary)] hover:bg-[var(--surface-soft)] disabled:opacity-50">
             اتصال حساب Google
           </button>
         </section>
