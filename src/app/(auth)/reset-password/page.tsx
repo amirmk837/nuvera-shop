@@ -1,8 +1,21 @@
+import { Suspense } from "react";
 import { ResetPasswordForm } from "@/features/auth/components/reset-password-form";
 
 export const metadata = { title: "انتخاب رمز عبور جدید" };
 
-export default async function ResetPasswordPage({
+export default function ResetPasswordPage({
+  searchParams
+}: {
+  searchParams: Promise<{ token?: string }>;
+}) {
+  return (
+    <Suspense fallback={<ResetPasswordForm token={null} />}>
+      <ResetPasswordContent searchParams={searchParams} />
+    </Suspense>
+  );
+}
+
+async function ResetPasswordContent({
   searchParams
 }: {
   searchParams: Promise<{ token?: string }>;
