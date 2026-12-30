@@ -3,11 +3,8 @@
 import { useActionState } from "react";
 import { Check, MapPin, Star, Trash2 } from "lucide-react";
 
-import {
-  deleteCustomerAddress,
-  initialAccountActionState,
-  setDefaultCustomerAddress,
-} from "@/features/account/actions";
+import { deleteCustomerAddress, setDefaultCustomerAddress } from "@/features/account/actions";
+import { initialAccountActionState } from "@/features/account/action-state";
 import type { CustomerAddress } from "@/lib/db/store-schema";
 import { AddressForm } from "./address-form";
 
