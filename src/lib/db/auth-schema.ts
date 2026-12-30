@@ -96,7 +96,7 @@ export const sessionRelations = relations(session, ({ one }) => ({
 }));
 
 export const accountRelations = relations(account, ({ one }) => ({
-  user: one(account, {
+  user: one(user, {
     fields: [account.userId],
     references: [user.id],
   }),
