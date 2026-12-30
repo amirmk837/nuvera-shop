@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ShoppingBag } from "lucide-react";
+import { ShoppingBag, UserRound } from "lucide-react";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
 
 export function HomeHeader() {
@@ -33,6 +33,13 @@ export function HomeHeader() {
 
         <div className="flex shrink-0 items-center gap-2">
           <ThemeToggle />
+          <Link
+            href="/login"
+            className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-[#ead5dd] bg-white/80 px-3 text-xs font-bold text-[#684653] transition hover:border-[#c66f87] dark:border-white/10 dark:bg-white/5 dark:text-[#f6dce5]"
+          >
+            <UserRound size={16} />
+            ورود
+          </Link>
           <Link
             href="/shop"
             aria-label="ورود به فروشگاه"
