@@ -11,7 +11,8 @@
     "db:migrate": "drizzle-kit migrate",
     "db:studio": "drizzle-kit studio",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test tests/auth-permissions.test.ts"
+    "test": "tsx --test tests/auth-permissions.test.ts",
+    "auth:bootstrap-admin": "tsx scripts/bootstrap-admin.ts"
   },
   "dependencies": {
     "@better-auth/drizzle-adapter": "^1.7.32",
