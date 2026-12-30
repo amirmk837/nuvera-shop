@@ -34,7 +34,6 @@ export function AccountSecurity() {
   const [confirmPassword, setConfirmPassword] = useState("");
 
   const refreshSessions = useCallback(async () => {
-    setLoadingSessions(true);
     try {
       const result = await authClient.listSessions();
       setSessions(Array.isArray(result.data) ? result.data as SessionItem[] : []);
