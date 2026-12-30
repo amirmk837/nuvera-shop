@@ -35,8 +35,8 @@ async function OrdersContent() {
         <p className="mx-auto mt-2 max-w-md text-sm leading-7 text-[var(--muted)]">
           بعد از تکمیل خرید، جزئیات سفارش، فاکتور، وضعیت پرداخت و کد پیگیری ارسال را همین‌جا می‌بینید.
         </p>
-        <Link href="/shop" className="mt-6 inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[var(--primary)] px-5 text-sm font-bold text-white transition hover:bg-[var(--primary-dark)]">
-          <ShoppingBag size={16} /> مشاهده فروشگاه <ArrowLeft size={15} />
+        <Link href="/" className="mt-6 inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[var(--primary)] px-5 text-sm font-bold text-white transition hover:bg-[var(--primary-dark)]">
+          <ShoppingBag size={16} /> بازگشت به فروشگاه <ArrowLeft size={15} />
         </Link>
       </section>
     </div>
