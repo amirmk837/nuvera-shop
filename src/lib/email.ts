@@ -21,6 +21,20 @@ export async function sendAuthEmail(input: AuthEmailInput): Promise<void> {
   const from = process.env.EMAIL_FROM;
 
   if (!apiKey || !from) {
+    const localEmailLoggingEnabled =
+      process.env.NODE_ENV === "development" &&
+      process.env.AUTH_DEV_EMAIL_LOG === "true" &&
+      !apiKey &&
+      !from;
+
+    if (localEmailLoggingEnabled) {
+      console.info("[auth-email][development-only] Email delivery is disabled; use this local link for testing.");
+      console.info(
+        `[auth-email][development-only] Recipient: ${input.to} | ${input.actionLabel}: ${input.url}`
+      );
+      return;
+    }
+
     throw new Error("EMAIL_PROVIDER_NOT_CONFIGURED");
   }
 
