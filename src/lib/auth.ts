@@ -36,7 +36,7 @@ export const auth = betterAuth({
     maxPasswordLength: 128,
     requireEmailVerification: true,
     revokeSessionsOnPasswordReset: true,
-    sendResetPassword: ({ user, url }) => {
+    sendResetPassword: async ({ user, url }) => {
       void sendAuthEmail({
         to: user.email,
         subject: "بازیابی رمز عبور نوورا",
