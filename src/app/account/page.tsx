@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
@@ -14,7 +15,27 @@ const roleLabels: Record<UserRole, string> = {
 
 export const metadata = { title: "حساب کاربری" };
 
-export default async function AccountPage() {
+export default function AccountPage() {
+  return (
+    <Suspense fallback={<AccountLoading />}>
+      <AccountContent />
+    </Suspense>
+  );
+}
+
+function AccountLoading() {
+  return (
+    <main className="min-h-dvh bg-[var(--background)] px-4 py-10">
+      <div className="mx-auto max-w-3xl">
+        <div className="h-5 w-32 animate-pulse rounded bg-[var(--surface-soft)]" />
+        <div className="mt-5 h-40 animate-pulse rounded-2xl bg-[var(--surface)]" />
+        <div className="mt-8 h-64 animate-pulse rounded-2xl bg-[var(--surface)]" />
+      </div>
+    </main>
+  );
+}
+
+async function AccountContent() {
   const session = await getCurrentSession();
 
   if (!session) {
