@@ -1,8 +1,9 @@
 import { Suspense, type ReactNode } from "react";
 import Link from "next/link";
-import { ArrowLeft, MapPin, Package, ShieldCheck, UserRound } from "lucide-react";
+import { ArrowLeft, ShieldCheck } from "lucide-react";
 import { redirect } from "next/navigation";
 
+import { AccountNavigation } from "@/features/account/components/account-navigation";
 import { getCurrentSession } from "@/lib/auth-session";
 
 export default function AccountLayout({ children }: { children: ReactNode }) {
@@ -15,10 +16,10 @@ export default function AccountLayout({ children }: { children: ReactNode }) {
 
 function AccountShellFallback() {
   return (
-    <main className="min-h-dvh bg-[var(--background)] px-4 py-8">
+    <main className="min-h-dvh bg-[var(--background)] px-3 py-6 sm:px-5 sm:py-8">
       <div className="mx-auto max-w-6xl animate-pulse">
-        <div className="h-12 rounded-2xl bg-[var(--surface)]" />
-        <div className="mt-6 grid gap-5 lg:grid-cols-[230px_minmax(0,1fr)]">
+        <div className="h-16 rounded-2xl bg-[var(--surface)]" />
+        <div className="mt-5 grid gap-5 lg:grid-cols-[248px_minmax(0,1fr)]">
           <div className="h-72 rounded-2xl bg-[var(--surface)]" />
           <div className="h-[520px] rounded-2xl bg-[var(--surface)]" />
         </div>
@@ -38,47 +39,62 @@ async function AccountShell({ children }: { children: ReactNode }) {
     redirect("/admin");
   }
 
-  const navigation = [
-    { href: "/account", label: "نمای کلی", icon: UserRound },
-    { href: "/account/profile", label: "اطلاعات شخصی", icon: UserRound },
-    { href: "/account/addresses", label: "نشانی‌های من", icon: MapPin },
-    { href: "/account/orders", label: "سفارش‌های من", icon: Package },
-    { href: "/account/security", label: "امنیت حساب", icon: ShieldCheck },
-  ];
+  const initial = session.user.name.trim().charAt(0) || "ن";
 
   return (
     <main className="min-h-dvh bg-[var(--background)] px-3 py-5 sm:px-5 sm:py-8">
       <div className="mx-auto max-w-6xl">
-        <header className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3 shadow-sm sm:px-5">
-          <div className="flex items-center gap-3">
-            <Link href="/" aria-label="صفحه اصلی نوورا" className="grid size-10 place-items-center rounded-xl bg-[var(--surface-soft)] text-lg font-black text-[var(--primary)]">
+        <header className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3 shadow-[0_8px_28px_rgba(90,48,64,0.045)] sm:px-5">
+          <div className="flex min-w-0 items-center gap-3">
+            <Link
+              href="/"
+              aria-label="صفحه اصلی نوورا"
+              className="grid size-11 shrink-0 place-items-center rounded-xl bg-[var(--surface-soft)] text-xl font-black text-[var(--primary)] ring-1 ring-[var(--primary)]/10 transition hover:scale-[1.03]"
+            >
               ن
             </Link>
-            <div>
+            <div className="min-w-0">
               <p className="font-black tracking-tight">حساب کاربری نوورا</p>
-              <p className="mt-0.5 text-xs text-[var(--muted)]">{session.user.name}</p>
+              <p className="mt-0.5 truncate text-xs text-[var(--muted)]">مدیریت اطلاعات و خریدهای شما</p>
             </div>
           </div>
-          <Link href="/" className="inline-flex items-center gap-2 rounded-xl border border-[var(--border)] px-3 py-2 text-xs font-bold text-[var(--muted)] transition hover:border-[var(--primary)] hover:text-[var(--primary)]">
-            بازگشت به فروشگاه <ArrowLeft size={15} />
-          </Link>
+
+          <div className="flex items-center gap-2">
+            <div className="hidden min-w-0 items-center gap-2 rounded-xl bg-[var(--background)] px-3 py-2 sm:flex">
+              <span className="grid size-8 shrink-0 place-items-center rounded-full bg-[var(--surface-soft)] text-sm font-black text-[var(--primary-dark)]">
+                {initial}
+              </span>
+              <span className="max-w-40 truncate text-xs font-semibold text-[var(--foreground)]">{session.user.name}</span>
+            </div>
+            <Link
+              href="/"
+              className="inline-flex h-10 items-center gap-2 rounded-xl border border-[var(--border)] px-3 text-xs font-bold text-[var(--muted)] transition hover:border-[var(--primary)] hover:bg-[var(--surface-soft)] hover:text-[var(--primary-dark)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)]"
+            >
+              <span className="hidden sm:inline">بازگشت به فروشگاه</span>
+              <span className="sm:hidden">فروشگاه</span>
+              <ArrowLeft size={15} />
+            </Link>
+          </div>
         </header>
 
-        <div className="mt-5 grid items-start gap-5 lg:grid-cols-[230px_minmax(0,1fr)]">
-          <aside className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3 lg:sticky lg:top-5">
-            <p className="px-3 pb-2 pt-1 text-[11px] font-bold tracking-wide text-[var(--muted)]">فضای مشتری</p>
-            <nav aria-label="بخش‌های حساب کاربری" className="grid grid-cols-2 gap-1 sm:grid-cols-3 lg:grid-cols-1">
-              {navigation.map(({ href, label, icon: Icon }) => (
-                <Link
-                  key={href}
-                  href={href}
-                  className="flex min-h-10 items-center gap-2 rounded-xl px-3 py-2.5 text-xs font-semibold text-[var(--muted)] transition hover:bg-[var(--surface-soft)] hover:text-[var(--primary-dark)]"
-                >
-                  <Icon size={16} />
-                  {label}
-                </Link>
-              ))}
-            </nav>
+        <div className="mt-5 grid items-start gap-5 lg:grid-cols-[248px_minmax(0,1fr)]">
+          <aside className="min-w-0 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-2.5 shadow-[0_8px_28px_rgba(90,48,64,0.035)] lg:sticky lg:top-5 lg:p-3">
+            <div className="hidden items-center gap-2 px-3 pb-3 pt-2 lg:flex">
+              <span className="grid size-8 place-items-center rounded-lg bg-[var(--surface-soft)] text-[var(--primary)]">
+                <ShieldCheck size={16} />
+              </span>
+              <div>
+                <p className="text-xs font-bold">فضای مشتری</p>
+                <p className="mt-0.5 text-[10px] text-[var(--muted)]">حساب شخصی شما</p>
+              </div>
+            </div>
+            <AccountNavigation />
+            <div className="mt-3 hidden rounded-xl bg-[var(--background)] px-3 py-3 lg:block">
+              <p className="text-[11px] font-semibold text-[var(--foreground)]">به نوورا خوش آمدید</p>
+              <p className="mt-1 text-[10px] leading-5 text-[var(--muted)]">
+                اطلاعات و نشانی‌های خود را به‌روز نگه دارید تا خرید آسان‌تری داشته باشید.
+              </p>
+            </div>
           </aside>
 
           <section className="min-w-0">{children}</section>
