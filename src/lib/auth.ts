@@ -5,6 +5,7 @@ import { createHash } from "node:crypto";
 
 import { sendAuthEmail } from "@/lib/email";
 import { db } from "@/lib/db";
+import * as authSchema from "@/lib/db/auth-schema";
 
 const baseURL = process.env.BETTER_AUTH_URL || "http://localhost:3000";
 const trustedOrigins = Array.from(
@@ -23,7 +24,8 @@ const googleConfigured = Boolean(
 
 export const auth = betterAuth({
   database: drizzleAdapter(db, {
-    provider: "pg"
+    provider: "pg",
+    schema: authSchema
   }),
 
   baseURL,
