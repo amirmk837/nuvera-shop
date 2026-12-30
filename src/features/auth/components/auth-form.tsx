@@ -72,11 +72,13 @@ export function AuthForm({
 
       if (result.error) {
         const code = String(result.error.code || "").toLowerCase();
-        setErrorMessage(
-          code.includes("email_not_verified")
-            ? "ایمیل شما هنوز تأیید نشده است. پیوند تأیید را از صندوق ورودی باز کنید."
-            : "ایمیل یا رمز عبور صحیح نیست."
-        );
+        if (code.includes("email_not_verified")) {
+          setVerificationEmail(email.trim().toLowerCase());
+          setSuccessMessage("ایمیل شما هنوز تأیید نشده است. می‌توانید پیوند تأیید را دوباره ارسال کنید.");
+          setErrorMessage("");
+        } else {
+          setErrorMessage("ایمیل یا رمز عبور صحیح نیست.");
+        }
         return;
       }
 
