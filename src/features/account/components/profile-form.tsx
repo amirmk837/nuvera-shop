@@ -3,10 +3,8 @@
 import { useActionState } from "react";
 import { CheckCircle2, LoaderCircle, Save } from "lucide-react";
 
-import {
-  initialAccountActionState,
-  updateCustomerProfile,
-} from "@/features/account/actions";
+import { updateCustomerProfile } from "@/features/account/actions";
+import { initialAccountActionState } from "@/features/account/action-state";
 
 type Props = {
   name: string;
