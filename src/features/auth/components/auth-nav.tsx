@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { LogOut, UserRound } from "lucide-react";
+import { LogOut, ShieldCheck, UserRound } from "lucide-react";
 
 import { authClient } from "@/lib/auth-client";
 
@@ -37,14 +37,16 @@ export function AuthNav() {
     );
   }
 
+  const isAdmin = session.user.role === "admin";
+
   return (
     <div className="flex items-center gap-2">
       <Link
-        href="/account"
+        href={isAdmin ? "/admin" : "/account"}
         className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-[#ead5dd] bg-white/80 px-3 text-xs font-bold text-[#684653] transition hover:border-[#c66f87] dark:border-white/10 dark:bg-white/5 dark:text-[#f6dce5]"
       >
-        <UserRound size={16} />
-        حساب من
+        {isAdmin ? <ShieldCheck size={16} /> : <UserRound size={16} />}
+        {isAdmin ? "پنل مدیریت" : "حساب من"}
       </Link>
       <button
         type="button"
