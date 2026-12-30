@@ -3,10 +3,8 @@
 import { useActionState } from "react";
 import { CheckCircle2, LoaderCircle, Save } from "lucide-react";
 
-import {
-  initialAccountActionState,
-  saveCustomerAddress,
-} from "@/features/account/actions";
+import { saveCustomerAddress } from "@/features/account/actions";
+import { initialAccountActionState } from "@/features/account/action-state";
 import type { CustomerAddress } from "@/lib/db/store-schema";
 
 type Props = {
@@ -94,7 +92,7 @@ export function AddressForm({ address, compact = false }: Props) {
         <input
           type="checkbox"
           name="isDefault"
-          defaultChecked={address?.isDefault ?? !address}
+          defaultChecked={address?.isDefault ?? false}
           className="size-4 accent-[var(--primary)]"
         />
         این نشانی، نشانی پیش‌فرض من باشد
