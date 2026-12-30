@@ -15,6 +15,13 @@
       "when": 1798655400000,
       "tag": "0001_add_username_and_roles",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798767840000,
+      "tag": "0002_customer_addresses",
+      "breakpoints": true
     }
   ]
 }
