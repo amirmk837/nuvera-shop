@@ -11,7 +11,7 @@ const legacyMigrationHash =
   "14b75cc7f6eeb4d433e5359f01999cffed6f1e912cf0cdc3be66fe4adcafae45";
 
 function sha256(value: string) {
-  return createHash("sha256").update(value).digest("hex");
+  return createHash("sha256").update(value.replace(/\r\n/g, "\n")).digest("hex");
 }
 
 function fail(message: string): never {
