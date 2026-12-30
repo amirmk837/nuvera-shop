@@ -17,30 +17,11 @@ import {
 import { authClient } from "@/lib/auth-client";
 
 type AuthMode = "login" | "register";
-type LoginMethod = "email" | "phone";
-
-function toEnglishDigits(value: string) {
-  return value
-    .replace(/[۰-۹]/g, (digit) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(digit)))
-    .replace(/[٠-٩]/g, (digit) => String("٠١٢٣٤٥٦٧٨٩".indexOf(digit)));
-}
-
-function normalizeIranianMobile(value: string) {
-  let digits = toEnglishDigits(value).replace(/\D/g, "");
-
-  if (digits.startsWith("0098")) digits = digits.slice(4);
-  else if (digits.startsWith("98")) digits = digits.slice(2);
-  else if (digits.startsWith("0")) digits = digits.slice(1);
-
-  return `98${digits}`;
-}
 
 export function AuthForm({ mode }: { mode: AuthMode }) {
   const isRegister = mode === "register";
-  const [method, setMethod] = useState<LoginMethod>("email");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-  const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -49,39 +30,19 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setErrorMessage("");
-
-    const normalizedPhone = normalizeIranianMobile(phone);
-    if ((isRegister && phone.trim()) || (!isRegister && method === "phone")) {
-      if (!/^989\d{9}$/.test(normalizedPhone)) {
-        setErrorMessage("شماره موبایل معتبر ایران را وارد کنید.");
-        return;
-      }
-    }
-
     setLoading(true);
+
     try {
       if (isRegister) {
         const result = await authClient.signUp.email({
           name: name.trim(),
           email: email.trim().toLowerCase(),
           password,
-          ...(phone.trim() ? { username: normalizedPhone } : {}),
           callbackURL: "/",
         });
 
         if (result.error) {
           setErrorMessage(result.error.message || "ثبت‌نام انجام نشد. دوباره تلاش کنید.");
-          return;
-        }
-      } else if (method === "phone") {
-        const result = await authClient.signIn.username({
-          username: normalizedPhone,
-          password,
-          callbackURL: "/",
-        });
-
-        if (result.error) {
-          setErrorMessage("شماره موبایل یا رمز عبور صحیح نیست.");
           return;
         }
       } else {
@@ -108,11 +69,13 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
   async function handleGoogleSignIn() {
     setErrorMessage("");
     setLoading(true);
+
     try {
       const result = await authClient.signIn.social({
         provider: "google",
         callbackURL: "/",
       });
+
       if (result.error) {
         setErrorMessage(result.error.message || "ورود با گوگل انجام نشد.");
         setLoading(false);
@@ -163,20 +126,17 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
 
           {!isRegister && (
             <div className="mb-5 grid grid-cols-2 rounded-xl bg-[var(--surface-soft)] p-1">
-              <button
-                type="button"
-                onClick={() => setMethod("email")}
-                className={`rounded-lg px-3 py-2.5 text-sm font-medium transition ${method === "email" ? "bg-[var(--surface)] text-[var(--primary-dark)] shadow-sm" : "text-[var(--muted)]"}`}
-              >
+              <span className="rounded-lg bg-[var(--surface)] px-3 py-2.5 text-center text-sm font-medium text-[var(--primary-dark)] shadow-sm">
                 ورود با ایمیل
-              </button>
-              <button
-                type="button"
-                onClick={() => setMethod("phone")}
-                className={`rounded-lg px-3 py-2.5 text-sm font-medium transition ${method === "phone" ? "bg-[var(--surface)] text-[var(--primary-dark)] shadow-sm" : "text-[var(--muted)]"}`}
+              </span>
+              <span
+                aria-disabled="true"
+                title="پس از راه‌اندازی تأیید شماره موبایل فعال می‌شود"
+                className="flex items-center justify-center gap-1 rounded-lg px-2 py-2.5 text-center text-sm text-[var(--muted)]/60"
               >
-                ورود با موبایل
-              </button>
+                <Phone size={14} />
+                موبایل · به‌زودی
+              </span>
             </div>
           )}
 
@@ -198,68 +158,22 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
               </label>
             )}
 
-            {(isRegister || method === "email") && (
-              <label className="block">
-                <span className="mb-2 block text-sm font-medium">آدرس ایمیل</span>
-                <span className="relative block">
-                  <Mail className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[var(--muted)]" size={18} />
-                  <input
-                    required
-                    type="email"
-                    autoComplete="email"
-                    dir="ltr"
-                    value={email}
-                    onChange={(event) => setEmail(event.target.value)}
-                    placeholder="name@example.com"
-                    className="h-12 w-full rounded-xl border border-[var(--border)] bg-transparent pr-11 pl-4 text-left text-sm outline-none transition placeholder:text-[var(--muted)]/70 focus:border-[var(--primary)] focus:ring-4 focus:ring-[var(--primary)]/10"
-                  />
-                </span>
-              </label>
-            )}
-
-            {isRegister && (
-              <label className="block">
-                <span className="mb-2 block text-sm font-medium">
-                  شماره موبایل <span className="font-normal text-[var(--muted)]">(اختیاری)</span>
-                </span>
-                <span className="relative block">
-                  <Phone className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[var(--muted)]" size={18} />
-                  <input
-                    type="tel"
-                    inputMode="tel"
-                    autoComplete="tel"
-                    dir="ltr"
-                    value={phone}
-                    onChange={(event) => setPhone(event.target.value)}
-                    placeholder="0912 345 6789"
-                    className="h-12 w-full rounded-xl border border-[var(--border)] bg-transparent pr-11 pl-4 text-left text-sm outline-none transition placeholder:text-[var(--muted)]/70 focus:border-[var(--primary)] focus:ring-4 focus:ring-[var(--primary)]/10"
-                  />
-                </span>
-                <span className="mt-1.5 block text-xs leading-5 text-[var(--muted)]">
-                  با ثبت شماره، بعداً می‌توانید با شماره موبایل و همین رمز وارد شوید.
-                </span>
-              </label>
-            )}
-
-            {!isRegister && method === "phone" && (
-              <label className="block">
-                <span className="mb-2 block text-sm font-medium">شماره موبایل</span>
-                <span className="relative block">
-                  <Phone className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[var(--muted)]" size={18} />
-                  <input
-                    required
-                    type="tel"
-                    inputMode="tel"
-                    autoComplete="tel"
-                    dir="ltr"
-                    value={phone}
-                    onChange={(event) => setPhone(event.target.value)}
-                    placeholder="0912 345 6789"
-                    className="h-12 w-full rounded-xl border border-[var(--border)] bg-transparent pr-11 pl-4 text-left text-sm outline-none transition placeholder:text-[var(--muted)]/70 focus:border-[var(--primary)] focus:ring-4 focus:ring-[var(--primary)]/10"
-                  />
-                </span>
-              </label>
-            )}
+            <label className="block">
+              <span className="mb-2 block text-sm font-medium">آدرس ایمیل</span>
+              <span className="relative block">
+                <Mail className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[var(--muted)]" size={18} />
+                <input
+                  required
+                  type="email"
+                  autoComplete="email"
+                  dir="ltr"
+                  value={email}
+                  onChange={(event) => setEmail(event.target.value)}
+                  placeholder="name@example.com"
+                  className="h-12 w-full rounded-xl border border-[var(--border)] bg-transparent pr-11 pl-4 text-left text-sm outline-none transition placeholder:text-[var(--muted)]/70 focus:border-[var(--primary)] focus:ring-4 focus:ring-[var(--primary)]/10"
+                />
+              </span>
+            </label>
 
             <label className="block">
               <span className="mb-2 block text-sm font-medium">رمز عبور</span>
@@ -287,7 +201,10 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
             </label>
 
             {errorMessage && (
-              <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-3 py-2.5 text-sm leading-6 text-red-700 dark:border-red-900/60 dark:bg-red-950/30 dark:text-red-300">
+              <p
+                role="alert"
+                className="rounded-xl border border-red-200 bg-red-50 px-3 py-2.5 text-sm leading-6 text-red-700 dark:border-red-900/60 dark:bg-red-950/30 dark:text-red-300"
+              >
                 {errorMessage}
               </p>
             )}
