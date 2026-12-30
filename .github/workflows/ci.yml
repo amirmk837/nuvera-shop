@@ -62,6 +62,15 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Verify Drizzle schema and migration snapshots are aligned
+        run: |
+          npm run db:generate -- --name=ci_schema_drift
+          if [[ -n "$(git status --porcelain -- drizzle)" ]]; then
+            echo "Drizzle schema drift detected. Commit the generated migration and snapshot."
+            git status --short -- drizzle
+            exit 1
+          fi
+
       - name: Apply migrations to the disposable CI database
         run: npm run db:migrate
 
