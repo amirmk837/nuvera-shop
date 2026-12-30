@@ -1,36 +1,43 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { LogOut, ShieldCheck, UserRound } from "lucide-react";
+import { LoaderCircle, LogOut, ShieldCheck, UserRound } from "lucide-react";
 
 import { authClient } from "@/lib/auth-client";
+
+const actionClass =
+  "inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-xs font-bold text-[var(--foreground)] shadow-sm transition hover:-translate-y-0.5 hover:border-[var(--primary)] hover:bg-[var(--surface-soft)] hover:text-[var(--primary-dark)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)] disabled:translate-y-0 disabled:cursor-wait disabled:opacity-60";
 
 export function AuthNav() {
   const router = useRouter();
   const { data: session, isPending } = authClient.useSession();
+  const [signingOut, setSigningOut] = useState(false);
 
   async function handleSignOut() {
-    await authClient.signOut();
-    router.push("/");
-    router.refresh();
+    setSigningOut(true);
+    try {
+      await authClient.signOut();
+      router.replace("/");
+      router.refresh();
+    } finally {
+      setSigningOut(false);
+    }
   }
 
   if (isPending) {
     return (
       <span
         aria-hidden="true"
-        className="inline-flex h-10 w-16 animate-pulse rounded-xl bg-[#ead5dd]/60 dark:bg-white/10"
+        className="inline-flex h-10 w-20 animate-pulse rounded-xl bg-[var(--surface-soft)]"
       />
     );
   }
 
   if (!session) {
     return (
-      <Link
-        href="/login"
-        className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-[#ead5dd] bg-white/80 px-3 text-xs font-bold text-[#684653] transition hover:border-[#c66f87] dark:border-white/10 dark:bg-white/5 dark:text-[#f6dce5]"
-      >
+      <Link href="/login" className={actionClass}>
         <UserRound size={16} />
         ورود
       </Link>
@@ -40,21 +47,20 @@ export function AuthNav() {
   const isAdmin = session.user.role === "admin";
 
   return (
-    <div className="flex items-center gap-2">
-      <Link
-        href={isAdmin ? "/admin" : "/account"}
-        className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-[#ead5dd] bg-white/80 px-3 text-xs font-bold text-[#684653] transition hover:border-[#c66f87] dark:border-white/10 dark:bg-white/5 dark:text-[#f6dce5]"
-      >
+    <div className="flex items-center gap-1.5 sm:gap-2">
+      <Link href={isAdmin ? "/admin" : "/account"} className={actionClass}>
         {isAdmin ? <ShieldCheck size={16} /> : <UserRound size={16} />}
-        {isAdmin ? "پنل مدیریت" : "حساب من"}
+        <span>{isAdmin ? "پنل مدیریت" : "حساب من"}</span>
       </Link>
       <button
         type="button"
         onClick={() => void handleSignOut()}
-        className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-[#ead5dd] bg-white/70 px-3 text-xs font-bold text-[#806b75] transition hover:border-[#c66f87] dark:border-white/10 dark:bg-white/5 dark:text-[#d4bac5]"
+        disabled={signingOut}
+        aria-label="خروج از حساب کاربری"
+        className={actionClass + " px-2.5"}
       >
-        <LogOut size={15} />
-        خروج
+        {signingOut ? <LoaderCircle size={16} className="animate-spin" /> : <LogOut size={15} />}
+        <span className="hidden sm:inline">{signingOut ? "در حال خروج..." : "خروج"}</span>
       </button>
     </div>
   );
