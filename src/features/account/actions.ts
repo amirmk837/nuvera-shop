@@ -10,16 +10,7 @@ import { user } from "@/lib/db/auth-schema";
 import { db } from "@/lib/db";
 import { requireCustomer } from "@/features/account/access";
 
-export type AccountActionState = {
-  status: "idle" | "success" | "error";
-  message: string;
-  fieldErrors?: Record<string, string[] | undefined>;
-};
-
-export const initialAccountActionState: AccountActionState = {
-  status: "idle",
-  message: "",
-};
+import type { AccountActionState } from "@/features/account/action-state";
 
 function toLatinDigits(value: string): string {
   return value
