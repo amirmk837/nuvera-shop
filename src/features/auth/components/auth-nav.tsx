@@ -14,13 +14,21 @@ export function AuthNav() {
   const router = useRouter();
   const { data: session, isPending } = authClient.useSession();
   const [signingOut, setSigningOut] = useState(false);
+  const [signOutError, setSignOutError] = useState(false);
 
   async function handleSignOut() {
     setSigningOut(true);
+    setSignOutError(false);
     try {
-      await authClient.signOut();
+      const result = await authClient.signOut();
+      if (result.error) {
+        setSignOutError(true);
+        return;
+      }
       router.replace("/");
       router.refresh();
+    } catch {
+      setSignOutError(true);
     } finally {
       setSigningOut(false);
     }
@@ -62,6 +70,7 @@ export function AuthNav() {
         {signingOut ? <LoaderCircle size={16} className="animate-spin" /> : <LogOut size={15} />}
         <span className="hidden sm:inline">{signingOut ? "در حال خروج..." : "خروج"}</span>
       </button>
+      {signOutError && <span role="alert" className="sr-only">خروج انجام نشد. دوباره تلاش کنید.</span>}
     </div>
   );
 }
