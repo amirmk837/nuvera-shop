@@ -1,6 +1,6 @@
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "@better-auth/drizzle-adapter";
-import { phoneNumber } from "better-auth/plugins";
+import { phoneNumber, username } from "better-auth/plugins";
 import { createHash } from "node:crypto";
 
 import { db } from "@/lib/db";
@@ -38,6 +38,11 @@ export const auth = betterAuth({
 
         getTempName: () => "کاربر Nuvera",
       },
+    }),
+    username({
+      immutableUsername: true,
+      displayUsername: false,
+      usernameValidator: (value) => /^\d{8,15}$/.test(value),
     }),
   ],
 });
