@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { Check, CheckCircle2, MapPin, Pencil, Star, Trash2 } from "lucide-react";
+import { Check, MapPin, Pencil, Star, Trash2 } from "lucide-react";
 
 import { deleteCustomerAddress, setDefaultCustomerAddress } from "@/features/account/actions";
 import { initialAccountActionState } from "@/features/account/action-state";
