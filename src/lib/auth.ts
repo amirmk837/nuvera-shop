@@ -24,6 +24,13 @@ export const auth = betterAuth({
   baseURL: process.env.BETTER_AUTH_URL,
 
   plugins: [
+    username({
+      immutableUsername: true,
+      displayUsername: false,
+      minUsernameLength: 8,
+      maxUsernameLength: 15,
+      usernameValidator: (value) => /^\d{8,15}$/.test(value),
+    }),
     phoneNumber({
       sendOTP: () => {
         throw new Error("SMS provider is not configured yet.");
@@ -32,17 +39,11 @@ export const auth = betterAuth({
       signUpOnVerification: {
         getTempEmail: (phoneNumber) => {
           const hash = createHash("sha256").update(phoneNumber).digest("hex");
-
           return `${hash}@phone.nuvera.invalid`;
         },
 
         getTempName: () => "کاربر Nuvera",
       },
-    }),
-    username({
-      immutableUsername: true,
-      displayUsername: false,
-      usernameValidator: (value) => /^\d{8,15}$/.test(value),
     }),
   ],
 });
