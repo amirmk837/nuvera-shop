@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { CheckCircle2, Mail, UserRound } from "lucide-react";
+import { CheckCircle2, Mail, ShieldCheck, UserRound } from "lucide-react";
 
 import { requireCustomer } from "@/features/account/access";
 import { ProfileForm } from "@/features/account/components/profile-form";
@@ -15,7 +15,12 @@ export default function ProfilePage() {
 }
 
 function PageFallback() {
-  return <div className="h-96 animate-pulse rounded-2xl bg-[var(--surface)]" />;
+  return (
+    <div className="grid animate-pulse gap-4">
+      <div className="h-28 rounded-2xl bg-[var(--surface)]" />
+      <div className="h-80 rounded-2xl bg-[var(--surface)]" />
+    </div>
+  );
 }
 
 async function ProfileContent() {
@@ -23,51 +28,60 @@ async function ProfileContent() {
 
   return (
     <div className="grid gap-5">
-      <div>
-        <p className="text-xs font-bold tracking-wide text-[var(--primary)]">PROFILE</p>
-        <h1 className="mt-1 text-2xl font-black">اطلاعات شخصی</h1>
-        <p className="mt-2 text-sm leading-7 text-[var(--muted)]">
-          اطلاعات تماس خود را به‌روز نگه دارید تا فرایند خرید و تحویل سفارش ساده‌تر شود.
+      <header>
+        <p className="text-[10px] font-black tracking-[0.18em] text-[var(--primary)]">YOUR PROFILE</p>
+        <h1 className="mt-1 text-2xl font-black sm:text-3xl">اطلاعات شخصی</h1>
+        <p className="mt-2 max-w-2xl text-sm leading-7 text-[var(--muted)]">
+          اطلاعات تماس خود را به‌روز نگه دارید تا در زمان خرید و تحویل سفارش، همه‌چیز دقیق و بدون دردسر پیش برود.
         </p>
-      </div>
+      </header>
 
-      <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-6">
-        <div className="mb-5 flex items-center gap-3">
-          <span className="grid size-10 place-items-center rounded-xl bg-[var(--surface-soft)] text-[var(--primary)]">
-            <Mail size={19} />
-          </span>
-          <div>
-            <h2 className="font-bold">ایمیل حساب</h2>
-            <p className="mt-1 text-xs text-[var(--muted)]">ایمیل با آن وارد حساب می‌شوید.</p>
+      <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[0_8px_28px_rgba(90,48,64,0.035)] sm:p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-3">
+            <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-[var(--surface-soft)] text-[var(--primary)]">
+              <Mail size={19} />
+            </span>
+            <div className="min-w-0">
+              <h2 className="text-sm font-black">ایمیل حساب</h2>
+              <p className="mt-1 text-[11px] text-[var(--muted)]">شناسهٔ ورود شما به نوورا</p>
+            </div>
           </div>
-        </div>
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--border)] px-4 py-3">
-          <span dir="ltr" className="text-sm font-semibold">{customer.email}</span>
           {customer.emailVerified ? (
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-700 dark:bg-emerald-950/30 dark:text-emerald-300">
-              <CheckCircle2 size={14} /> تأییدشده
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-[11px] font-bold text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950/30 dark:text-emerald-300">
+              <CheckCircle2 size={14} /> ایمیل تأیید شده
             </span>
           ) : (
-            <span className="text-xs font-semibold text-amber-700">تأییدنشده</span>
+            <span className="rounded-full border border-amber-200 bg-amber-50 px-3 py-1.5 text-[11px] font-bold text-amber-800 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-300">
+              نیازمند تأیید
+            </span>
           )}
         </div>
-        <p className="mt-2 text-xs leading-6 text-[var(--muted)]">
-          برای تغییر ایمیل ورود، بعداً فرایند امن تغییر ایمیل را جداگانه اضافه می‌کنیم.
-        </p>
+        <div className="mt-4 flex flex-col gap-2 rounded-xl bg-[var(--background)] px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+          <span dir="ltr" className="break-all text-sm font-semibold text-[var(--foreground)]">{customer.email}</span>
+          <span className="text-[11px] text-[var(--muted)]">برای تغییر ایمیل، تأیید مجدد لازم است.</span>
+        </div>
       </section>
 
-      <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-6">
-        <div className="mb-5 flex items-center gap-3">
+      <section className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-[0_8px_28px_rgba(90,48,64,0.035)]">
+        <div className="flex items-center gap-3 border-b border-[var(--border)] px-5 py-4 sm:px-6">
           <span className="grid size-10 place-items-center rounded-xl bg-[var(--surface-soft)] text-[var(--primary)]">
             <UserRound size={19} />
           </span>
           <div>
-            <h2 className="font-bold">مشخصات تماس</h2>
-            <p className="mt-1 text-xs text-[var(--muted)]">این اطلاعات برای ارتباط و تحویل سفارش استفاده می‌شود.</p>
+            <h2 className="font-black">مشخصات تماس</h2>
+            <p className="mt-1 text-[11px] text-[var(--muted)]">نام و شماره همراهی که برای ارتباط با شما استفاده می‌شود.</p>
           </div>
         </div>
-        <ProfileForm name={customer.name} phoneNumber={customer.phoneNumber ?? null} />
+        <div className="p-5 sm:p-6">
+          <ProfileForm name={customer.name} phoneNumber={customer.phoneNumber ?? null} />
+        </div>
       </section>
+
+      <div className="flex items-start gap-2 rounded-xl bg-[var(--surface-soft)]/65 px-4 py-3 text-xs leading-6 text-[var(--muted)]">
+        <ShieldCheck size={16} className="mt-0.5 shrink-0 text-[var(--primary)]" />
+        اطلاعات این بخش فقط برای حساب واردشده قابل مشاهده و ویرایش است.
+      </div>
     </div>
   );
 }
