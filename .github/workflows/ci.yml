@@ -6,10 +6,12 @@ on:
       - main
       - feature/auth
       - feature/auth-complete
+      - feature/customer-account-admin
   pull_request:
     branches:
       - main
       - feature/auth
+      - feature/auth-complete
 
 permissions:
   contents: read
