@@ -14,6 +14,7 @@ export const user = pgTable("user", {
     .notNull(),
   phoneNumber: text("phone_number").unique(),
   phoneNumberVerified: boolean("phone_number_verified"),
+  username: text("username").unique(),
 });
 
 export const session = pgTable(
