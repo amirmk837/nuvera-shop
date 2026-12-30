@@ -563,7 +563,7 @@
       "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {},
-      "isRLS": false
+      "isRLSEnabled": false
     }
   },
   "enums": {},
