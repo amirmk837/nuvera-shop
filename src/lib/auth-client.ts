@@ -1,16 +1,18 @@
 import { createAuthClient } from "better-auth/react";
-import { phoneNumberClient } from "better-auth/client/plugins";
-import { usernameClient } from "better-auth/client/plugins";
+import {
+  inferAdditionalFields,
+  phoneNumberClient,
+  usernameClient
+} from "better-auth/client/plugins";
+import type { auth } from "@/lib/auth";
 
 export const authClient = createAuthClient({
   baseURL: process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000",
-
   plugins: [
-    phoneNumberClient(),
-    usernameClient({
-      displayUsername: false,
-    }),
-  ],
+    inferAdditionalFields<typeof auth>(),
+    usernameClient({ displayUsername: false }),
+    phoneNumberClient()
+  ]
 });
 
 export const { signIn, signUp, signOut, useSession } = authClient;

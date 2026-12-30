@@ -1,4 +1,5 @@
 ﻿import type { Metadata, Viewport } from "next";
+import type { ReactNode } from "react";
 import "./globals.css";
 import { ThemeProvider } from "@/components/shared/theme-provider";
 
@@ -27,7 +28,7 @@ export const viewport: Viewport = {
   ],
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
     <html lang="fa" dir="rtl" suppressHydrationWarning>
       <body className="min-h-screen antialiased">

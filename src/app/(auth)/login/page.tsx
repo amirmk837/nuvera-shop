@@ -1,7 +1,31 @@
-export default function LoginPage() {
+import { Suspense } from "react";
+import { AuthForm } from "@/features/auth/components/auth-form";
+
+export const metadata = { title: "ورود به حساب" };
+
+export default function LoginPage({
+  searchParams
+}: {
+  searchParams: Promise<{ "password-reset"?: string }>;
+}) {
   return (
-    <main className="flex min-h-dvh items-center justify-center">
-      <h1 className="text-2xl font-bold">ورود به Nuvera</h1>
-    </main>
+    <Suspense fallback={<AuthForm mode="login" />}>
+      <LoginContent searchParams={searchParams} />
+    </Suspense>
+  );
+}
+
+async function LoginContent({
+  searchParams
+}: {
+  searchParams: Promise<{ "password-reset"?: string }>;
+}) {
+  const params = await searchParams;
+
+  return (
+    <AuthForm
+      mode="login"
+      passwordReset={params["password-reset"] === "success"}
+    />
   );
 }
