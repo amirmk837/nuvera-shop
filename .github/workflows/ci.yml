@@ -1,0 +1,76 @@
+name: Nuvera CI
+
+on:
+  push:
+    branches:
+      - main
+      - feature/auth
+      - feature/auth-complete
+  pull_request:
+    branches:
+      - main
+      - feature/auth
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nuvera-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Lint, typecheck, tests and build
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: nuvera
+          POSTGRES_PASSWORD: nuvera_ci_password
+          POSTGRES_DB: nuvera
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U nuvera -d nuvera"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      DATABASE_URL: postgresql://nuvera:nuvera_ci_password@localhost:5432/nuvera
+      BETTER_AUTH_SECRET: ci-only-secret-not-for-any-real-environment-123456
+      BETTER_AUTH_URL: http://localhost:3000
+      BETTER_AUTH_TRUSTED_ORIGINS: http://localhost:3000
+      NEXT_PUBLIC_APP_URL: http://localhost:3000
+      GOOGLE_CLIENT_ID: ci-placeholder.apps.googleusercontent.com
+      GOOGLE_CLIENT_SECRET: ci-placeholder-only
+      NEXT_PUBLIC_GOOGLE_OAUTH_ENABLED: "true"
+      RESEND_API_KEY: re_ci_placeholder
+      EMAIL_FROM: "Nuvera CI <no-reply@example.test>"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Apply migrations to the disposable CI database
+        run: npm run db:migrate
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Type check
+        run: npm run typecheck
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Production build
+        run: npm run build
