@@ -940,41 +940,7 @@ body {
     linear-gradient(145deg, color-mix(in srgb, var(--surface) 95%, #fff 5%), color-mix(in srgb, var(--surface-soft) 24%, var(--surface) 76%));
 }
 
-.auth-form-column input {
-  border-color: color-mix(in srgb, var(--border) 82%, var(--primary) 18%);
-  background-color: color-mix(in srgb, var(--background) 76%, var(--surface) 24%);
-  box-shadow: inset 0 1px 2px rgb(74 42 55 / 4%);
-  transition:
-    border-color 240ms ease,
-    background-color 240ms ease,
-    box-shadow 240ms ease;
-}
 
-.auth-form-column input:focus {
-  background-color: var(--surface);
-  box-shadow:
-    0 0 0 4px color-mix(in srgb, var(--primary) 14%, transparent),
-    0 5px 18px rgb(142 76 101 / 8%);
-}
-
-.auth-form-column form > button[type="submit"] {
-  background: linear-gradient(108deg, #a94f6b 0%, var(--primary) 54%, #d88da4 100%);
-  background-size: 165% 100%;
-  box-shadow:
-    0 9px 22px color-mix(in srgb, var(--primary-dark) 23%, transparent),
-    inset 0 1px 0 rgb(255 255 255 / 20%);
-  transition:
-    background-position 420ms ease,
-    box-shadow 300ms ease,
-    transform 300ms cubic-bezier(.2, .8, .2, 1);
-}
-
-.auth-form-column form > button[type="submit"]:hover:not(:disabled) {
-  background-position: 100% 50%;
-  box-shadow:
-    0 13px 28px color-mix(in srgb, var(--primary-dark) 30%, transparent),
-    inset 0 1px 0 rgb(255 255 255 / 24%);
-}
 
 .auth-brand-panel {
   background:
@@ -1110,6 +1076,10 @@ body {
   }
 }
 
+.dark .auth-form-column form > button[type="submit"] {
+  background-image: linear-gradient(108deg, #8e405d 0%, #9d4968 54%, #a75370 100%);
+}
+
 .dark .auth-paper-underlay {
   border-color: color-mix(in srgb, var(--primary) 34%, var(--border));
   background:
@@ -1141,6 +1111,156 @@ body {
   .auth-paper-stage[data-sheet-state] .auth-paper-underlay,
   .auth-paper-stage[data-sheet-state] .auth-form-column > * {
     animation: none !important;
+  }
+}
+
+
+/* Recovery and reset screens share the same auth atmosphere and motion language. */
+.auth-recovery-card {
+  border-color: color-mix(in srgb, var(--primary) 28%, var(--border));
+  background:
+    linear-gradient(145deg, color-mix(in srgb, var(--surface) 96%, #fff 4%), color-mix(in srgb, var(--surface-soft) 20%, var(--surface) 80%));
+  box-shadow:
+    0 34px 86px rgb(95 48 69 / 16%),
+    0 9px 26px rgb(143 82 104 / 8%),
+    inset 0 1px 0 rgb(255 255 255 / 78%);
+  animation: auth-recovery-enter 860ms cubic-bezier(.16, .84, .22, 1) both;
+}
+
+.auth-recovery-card::before {
+  position: absolute;
+  top: -118px;
+  right: -90px;
+  width: 270px;
+  aspect-ratio: 1;
+  border: 1px solid color-mix(in srgb, var(--primary) 22%, transparent);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 22px color-mix(in srgb, var(--primary) 5%, transparent),
+    0 0 0 48px color-mix(in srgb, var(--primary) 3%, transparent);
+  content: "";
+  pointer-events: none;
+}
+
+.auth-recovery-card::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(112deg, transparent 15%, rgb(255 255 255 / 48%) 48%, transparent 78%);
+  content: "";
+  opacity: 0;
+  pointer-events: none;
+  transform: translate3d(-125%, 0, 0);
+  animation: auth-recovery-glint 900ms 100ms ease-out both;
+}
+
+.auth-recovery-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+.dark .auth-recovery-card {
+  background:
+    linear-gradient(145deg, color-mix(in srgb, var(--surface) 95%, #fff 5%), color-mix(in srgb, var(--surface-soft) 24%, var(--surface) 76%));
+  box-shadow:
+    0 36px 92px rgb(0 0 0 / 42%),
+    0 9px 28px rgb(0 0 0 / 20%),
+    inset 0 1px 0 rgb(255 255 255 / 6%);
+}
+
+.dark .auth-recovery-card::after {
+  background: linear-gradient(112deg, transparent 15%, rgb(229 154 177 / 22%) 48%, transparent 78%);
+}
+
+.auth-form-column input,
+.auth-recovery-card input {
+  border-color: color-mix(in srgb, var(--border) 82%, var(--primary) 18%);
+  background-color: color-mix(in srgb, var(--background) 76%, var(--surface) 24%);
+  box-shadow: inset 0 1px 2px rgb(74 42 55 / 4%);
+  transition:
+    border-color 240ms ease,
+    background-color 240ms ease,
+    box-shadow 240ms ease;
+}
+
+.auth-form-column input:focus,
+.auth-recovery-card input:focus {
+  background-color: var(--surface);
+  box-shadow:
+    0 0 0 4px color-mix(in srgb, var(--primary) 14%, transparent),
+    0 5px 18px rgb(142 76 101 / 8%);
+}
+
+.auth-form-column form > button[type="submit"],
+.auth-recovery-card form > button[type="submit"] {
+  background: linear-gradient(108deg, #a94f6b 0%, #b45772 54%, #bd637d 100%);
+  background-size: 165% 100%;
+  box-shadow:
+    0 9px 22px color-mix(in srgb, var(--primary-dark) 23%, transparent),
+    inset 0 1px 0 rgb(255 255 255 / 20%);
+  transition:
+    background-position 420ms ease,
+    box-shadow 300ms ease,
+    transform 300ms cubic-bezier(.2, .8, .2, 1);
+}
+
+.auth-form-column form > button[type="submit"]:hover:not(:disabled),
+.auth-recovery-card form > button[type="submit"]:hover:not(:disabled) {
+  background-position: 100% 50%;
+  box-shadow:
+    0 13px 28px color-mix(in srgb, var(--primary-dark) 30%, transparent),
+    inset 0 1px 0 rgb(255 255 255 / 24%);
+}
+
+.dark .auth-form-column form > button[type="submit"],
+.dark .auth-recovery-card form > button[type="submit"] {
+  background-image: linear-gradient(108deg, #8e405d 0%, #9d4968 54%, #a75370 100%);
+}
+
+.dark .auth-recovery-card::before {
+  border-color: color-mix(in srgb, var(--primary) 22%, transparent);
+  box-shadow:
+    0 0 0 22px color-mix(in srgb, var(--primary) 6%, transparent),
+    0 0 0 48px color-mix(in srgb, var(--primary) 3%, transparent);
+}
+
+@keyframes auth-recovery-enter {
+  0% {
+    opacity: 0;
+    filter: blur(9px);
+    transform: translate3d(0, 34px, 0) scale(.965);
+  }
+  72% {
+    opacity: 1;
+    filter: blur(0);
+    transform: translate3d(0, -3px, 0) scale(1.008);
+  }
+  100% {
+    opacity: 1;
+    filter: blur(0);
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes auth-recovery-glint {
+  0% { opacity: 0; transform: translate3d(-125%, 0, 0); }
+  32% { opacity: .7; }
+  100% { opacity: 0; transform: translate3d(125%, 0, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-recovery-card,
+  .auth-recovery-card::after {
+    animation: none !important;
+    filter: none;
+    transform: none;
+  }
+
+  .auth-form-column input,
+  .auth-recovery-card input,
+  .auth-form-column form > button[type="submit"],
+  .auth-recovery-card form > button[type="submit"] {
+    transition: none;
   }
 }
 
