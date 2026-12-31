@@ -1,3 +1,4 @@
+import { sql } from "drizzle-orm";
 import type { AnyPgColumn } from "drizzle-orm/pg-core";
 import {
   bigint,
@@ -90,12 +91,14 @@ export const customerAddress = pgTable(
     unit: text("unit"),
     deliveryNote: text("delivery_note"),
     isDefault: boolean("is_default").default(false).notNull(),
+    isActive: boolean("is_active").default(true).notNull(),
     createdAt: timestamp("created_at").defaultNow().notNull(),
     updatedAt: timestamp("updated_at").defaultNow().notNull(),
   },
   (table) => [
     index("customer_address_user_idx").on(table.userId),
     index("customer_address_user_created_idx").on(table.userId, table.createdAt),
+    uniqueIndex("customer_address_active_user_unique").on(table.userId).where(sql`${table.isActive} = true`),
   ],
 );
 
