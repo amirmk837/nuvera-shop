@@ -107,7 +107,9 @@ export function AuthForm({
     }, 420);
   }
   const googleEnabled = process.env.NEXT_PUBLIC_GOOGLE_OAUTH_ENABLED === "true";
-  const [name, setName] = useState("");
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
+  const [contactPhone, setContactPhone] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -126,7 +128,10 @@ export function AuthForm({
       if (isRegister) {
         const normalizedEmail = email.trim().toLowerCase();
         const result = await authClient.signUp.email({
-          name: name.trim(),
+          name: `${firstName.trim()} ${lastName.trim()}`,
+          firstName: firstName.trim(),
+          lastName: lastName.trim(),
+          contactPhone,
           email: normalizedEmail,
           password,
           callbackURL: "/account",
@@ -137,8 +142,8 @@ export function AuthForm({
           return;
         }
 
-        setVerificationEmail(normalizedEmail);
-        setSuccessMessage("حساب شما ایجاد شد. برای فعال‌سازی، پیوند تأیید ارسال‌شده به ایمیل را باز کنید.");
+        router.replace("/account");
+        router.refresh();
         return;
       }
 
@@ -306,7 +311,63 @@ export function AuthForm({
 
             <form onSubmit={handleSubmit} data-mode={isRegister ? "register" : "login"} className="auth-credentials-form grid min-w-0 gap-4 sm:gap-[18px]">
               {isRegister && (
-                <label className="grid min-w-0 gap-2">
+                <>
+                  <label className="grid min-w-0 gap-2">
+                    <span className="text-sm font-semibold">نام</span>
+                    <span className="relative block">
+                      <UserRound aria-hidden="true" className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-[var(--muted)]" size={18} />
+                      <input
+                        required
+                        minLength={2}
+                        maxLength={80}
+                        autoComplete="given-name"
+                        value={firstName}
+                        onChange={(event) => setFirstName(event.target.value)}
+                        placeholder="نام"
+                        className={inputClass + " pr-11"}
+                      />
+                    </span>
+                  </label>
+                  <label className="grid min-w-0 gap-2">
+                    <span className="text-sm font-semibold">نام خانوادگی</span>
+                    <span className="relative block">
+                      <UserRound aria-hidden="true" className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-[var(--muted)]" size={18} />
+                      <input
+                        required
+                        minLength={2}
+                        maxLength={80}
+                        autoComplete="family-name"
+                        value={lastName}
+                        onChange={(event) => setLastName(event.target.value)}
+                        placeholder="نام خانوادگی"
+                        className={inputClass + " pr-11"}
+                      />
+                    </span>
+                  </label>
+                  <label className="grid min-w-0 gap-2">
+                    <span className="text-sm font-semibold">شماره موبایل</span>
+                    <span className="relative block">
+                      <Phone aria-hidden="true" className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-[var(--muted)]" size={18} />
+                      <input
+                        required
+                        type="tel"
+                        inputMode="tel"
+                        dir="ltr"
+                        autoComplete="tel"
+                        value={contactPhone}
+                        onChange={(event) => setContactPhone(event.target.value)}
+                        placeholder="09123456789"
+                        className={inputClass + " pr-11 text-left"}
+                      />
+                    </span>
+                    <span className="text-[11px] leading-5 text-[var(--muted)]">
+                      شماره برای هماهنگی سفارش ثبت می‌شود؛ ورود پیامکی تا فعال‌شدن سرویس در دسترس نیست.
+                    </span>
+                  </label>
+                </>
+              )}
+
+              <label className="grid min-w-0 gap-2">
                   <span className="text-sm font-semibold">نام و نام خانوادگی</span>
                   <span className="relative block">
                     <UserRound aria-hidden="true" className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-[var(--muted)]" size={18} />
