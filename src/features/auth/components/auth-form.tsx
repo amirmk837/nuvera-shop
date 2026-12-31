@@ -27,7 +27,7 @@ const inputClass =
 
 function AuthBrandPanel({ isRegister }: { isRegister: boolean }) {
   return (
-    <aside className="relative hidden min-h-full flex-col justify-between overflow-hidden bg-[var(--surface-soft)] p-9 lg:flex xl:p-11">
+    <aside className="auth-brand-panel relative hidden min-h-full min-w-0 flex-col justify-between overflow-hidden bg-[var(--surface-soft)] p-8 lg:flex xl:p-10 2xl:p-12">
       <div aria-hidden="true" className="pointer-events-none absolute -left-24 -top-24 size-72 rounded-full bg-[var(--primary)]/10 blur-3xl" />
       <div aria-hidden="true" className="pointer-events-none absolute -bottom-28 -right-20 size-80 rounded-full bg-[var(--primary)]/10 blur-3xl" />
 
@@ -46,16 +46,16 @@ function AuthBrandPanel({ isRegister }: { isRegister: boolean }) {
           <Sparkles size={14} />
           مراقبت آگاهانه، انتخاب مطمئن
         </span>
-        <h2 className="mt-6 max-w-sm text-3xl font-black leading-[1.7] text-[var(--foreground)] xl:text-4xl">
+        <h2 className="mt-6 max-w-[13ch] text-[clamp(1.8rem,3vw,2.65rem)] font-black leading-[1.48] tracking-tight text-pretty text-[var(--foreground)]">
           زیبایی، از مراقبت آگاهانه آغاز می‌شود.
         </h2>
-        <p className="mt-4 max-w-sm text-sm leading-8 text-[var(--muted)]">
+        <p className="mt-4 max-w-[36ch] text-[clamp(.875rem,1vw,.98rem)] leading-8 text-pretty text-[var(--muted)]">
           تجربه‌ای آرام و ساده برای انتخاب محصولات مراقبت پوست، مو و زیبایی؛ همراه با اطلاعات حساب و سفارش‌های شما در یک فضای امن.
         </p>
       </div>
 
-      <div className="relative z-10 grid grid-cols-2 gap-3">
-        <div className="rounded-2xl border border-[var(--primary)]/10 bg-[var(--surface)]/75 p-4">
+      <div className="relative z-10 grid min-w-0 grid-cols-2 gap-3">
+        <div className="min-w-0 rounded-2xl border border-[var(--primary)]/15 bg-[var(--surface)]/85 p-3.5 shadow-sm sm:p-4">
           <ShieldCheck size={19} className="text-[var(--primary)]" />
           <p className="mt-3 text-sm font-bold text-[var(--foreground)]">حساب امن</p>
           <p className="mt-1 text-xs leading-6 text-[var(--muted)]">حفاظت از اطلاعات و دسترسی شما</p>
@@ -86,17 +86,26 @@ export function AuthForm({
   const [sheetState, setSheetState] = useState<"idle" | "leaving" | "arriving">("idle");
   const isRegister = activeMode === "register";
 
+  function applyMode(nextMode: AuthMode) {
+    window.history.replaceState(null, "", nextMode === "register" ? "/register" : "/login");
+    setActiveMode(nextMode);
+    setErrorMessage("");
+    setSuccessMessage("");
+    setVerificationEmail("");
+    setPassword("");
+    setShowPassword(false);
+  }
+
   function switchMode(nextMode: AuthMode) {
     if (nextMode === activeMode || sheetState !== "idle" || loading) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      applyMode(nextMode);
+      return;
+    }
+
     setSheetState("leaving");
     window.setTimeout(() => {
-      window.history.replaceState(null, "", nextMode === "register" ? "/register" : "/login");
-      setActiveMode(nextMode);
-      setErrorMessage("");
-      setSuccessMessage("");
-      setVerificationEmail("");
-      setPassword("");
-      setShowPassword(false);
+      applyMode(nextMode);
       setSheetState("arriving");
       window.setTimeout(() => setSheetState("idle"), 390);
     }, 300);
@@ -213,11 +222,11 @@ export function AuthForm({
   }
 
   return (
-    <main className="relative flex min-h-dvh items-center justify-center overflow-hidden bg-[var(--background)] px-3 py-6 sm:px-5 sm:py-10">
+    <main className="auth-page relative flex min-h-dvh items-center justify-center overflow-hidden bg-[var(--background)] px-3 py-[max(1.25rem,env(safe-area-inset-top))] sm:px-5 sm:py-10 lg:px-8">
       <div aria-hidden="true" className="pointer-events-none absolute -right-32 -top-32 size-80 rounded-full bg-[var(--primary)]/8 blur-3xl" />
       <div aria-hidden="true" className="pointer-events-none absolute -bottom-40 -left-28 size-96 rounded-full bg-[var(--primary)]/8 blur-3xl" />
 
-      <div className="relative z-10 w-full max-w-5xl">
+      <div className="auth-page__content relative z-10 w-full max-w-[1100px]">
         <Link
           href="/"
           className="mb-4 inline-flex min-h-10 items-center gap-2 rounded-xl px-3 text-sm font-semibold text-[var(--muted)] transition hover:bg-[var(--surface)] hover:text-[var(--primary-dark)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)]"
@@ -226,12 +235,12 @@ export function AuthForm({
           بازگشت به فروشگاه
         </Link>
 
-        <div className="auth-paper-stage" data-sheet-state={sheetState}>
+        <div className="auth-paper-stage w-full" data-sheet-state={sheetState}>
           <div aria-hidden="true" className="auth-paper-underlay auth-paper-underlay--back" />
           <div aria-hidden="true" className="auth-paper-underlay auth-paper-underlay--middle" />
-          <section className="auth-paper grid overflow-hidden rounded-[28px] border border-[var(--border)] bg-[var(--surface)] shadow-[0_28px_90px_rgba(115,66,82,0.16)] lg:min-h-[650px] lg:grid-cols-2">
-          <div className="min-w-0 p-5 sm:p-8 lg:p-10 xl:p-12">
-            <div className="mb-8 flex items-center gap-3 lg:hidden">
+          <section className="auth-paper grid min-w-0 w-full grid-cols-1 overflow-hidden rounded-[24px] border border-[var(--border)] bg-[var(--surface)] shadow-[0_28px_90px_rgba(115,66,82,0.16)] sm:rounded-[28px] lg:min-h-[650px] lg:grid-cols-[minmax(0,1.04fr)_minmax(320px,.96fr)]">
+          <div className="auth-form-column min-w-0 w-full p-4 sm:p-7 md:p-9 lg:p-8 xl:p-10 2xl:p-12">
+            <div className="mb-6 flex items-center gap-3 sm:mb-8 lg:hidden">
               <span className="grid size-11 place-items-center rounded-xl bg-[var(--primary)] text-xl font-black text-white shadow-md shadow-[var(--primary)]/20">ن</span>
               <div>
                 <p className="text-lg font-black tracking-tight">nuvera</p>
@@ -246,10 +255,10 @@ export function AuthForm({
               <p className="mt-5 text-xs font-bold tracking-[0.18em] text-[var(--primary)]">
                 {isRegister ? "CREATE YOUR ACCOUNT" : "WELCOME BACK"}
               </p>
-              <h1 className="mt-2 text-2xl font-black text-[var(--foreground)] sm:text-3xl">
+              <h1 className="mt-2 max-w-[22ch] text-[clamp(1.45rem,3.2vw,2.15rem)] font-black leading-[1.5] tracking-tight text-pretty text-[var(--foreground)]">
                 {isRegister ? "به خانوادهٔ نوورا بپیوندید" : "خوش برگشتید"}
               </h1>
-              <p className="mt-2 text-sm leading-7 text-[var(--muted)]">
+              <p className="mt-2 max-w-[42ch] text-[clamp(.84rem,1vw,.94rem)] leading-7 text-pretty text-[var(--muted)] sm:leading-8">
                 {isRegister
                   ? "برای مدیریت خریدها و نشانی‌های خود، حساب کاربری بسازید."
                   : "برای ادامهٔ تجربهٔ خرید و دسترسی به حساب خود وارد شوید."}
@@ -257,7 +266,7 @@ export function AuthForm({
             </div>
 
             {!isRegister && (
-              <div className="mb-6 grid grid-cols-2 gap-1 rounded-xl bg-[var(--surface-soft)] p-1">
+              <div className="mb-5 grid min-w-0 grid-cols-2 gap-1 rounded-xl border border-[var(--border)] bg-[var(--surface-soft)] p-1 sm:mb-6">
                 <span className="flex min-h-10 items-center justify-center rounded-lg bg-[var(--surface)] px-3 text-sm font-bold text-[var(--primary-dark)] shadow-sm">
                   <Mail size={15} className="ml-2" />
                   ورود با ایمیل
@@ -299,7 +308,7 @@ export function AuthForm({
               </div>
             )}
 
-            <form onSubmit={handleSubmit} className="grid gap-4">
+            <form onSubmit={handleSubmit} className="grid min-w-0 gap-4 sm:gap-[18px]">
               {isRegister && (
                 <label className="grid gap-2">
                   <span className="text-sm font-semibold">نام و نام خانوادگی</span>
@@ -412,7 +421,7 @@ export function AuthForm({
               </>
             )}
 
-            <p className="mt-7 border-t border-[var(--border)] pt-5 text-center text-sm text-[var(--muted)]">
+            <p className="mt-6 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1 border-t border-[var(--border)] pt-5 text-center text-[13px] leading-7 text-[var(--muted)] sm:mt-7 sm:text-sm">
               {isRegister ? "قبلاً حساب ساخته‌اید؟" : "هنوز حساب کاربری ندارید؟"}{" "}
               <button
                 type="button"
