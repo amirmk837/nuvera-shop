@@ -12,7 +12,7 @@ type Props = {
 };
 
 const inputClass =
-  "h-12 w-full rounded-xl border border-[var(--border)] bg-[var(--background)]/55 px-4 text-sm text-[var(--foreground)] outline-none transition placeholder:text-[var(--muted)]/70 hover:border-[var(--primary)]/45 focus:border-[var(--primary)] focus:bg-[var(--surface)] focus:ring-4 focus:ring-[var(--primary)]/10";
+  "h-12 min-w-0 w-full rounded-xl border border-[var(--border)] bg-[var(--background)]/55 px-3 text-[13px] text-[var(--foreground)] outline-none transition placeholder:text-[var(--muted)]/70 hover:border-[var(--primary)]/45 focus:border-[var(--primary)] focus:bg-[var(--surface)] focus:ring-4 focus:ring-[var(--primary)]/10 sm:px-4 sm:text-sm";
 
 export function ProfileForm({ name, phoneNumber }: Props) {
   const [state, action, pending] = useActionState(
@@ -21,9 +21,9 @@ export function ProfileForm({ name, phoneNumber }: Props) {
   );
 
   return (
-    <form action={action} className="grid gap-5">
+    <form action={action} className="grid min-w-0 gap-4 sm:gap-5">
       <label className="grid gap-2.5">
-        <span className="text-sm font-bold">نام و نام خانوادگی</span>
+        <span className="text-[13px] font-bold sm:text-sm">نام و نام خانوادگی</span>
         <input
           name="name"
           required
@@ -78,11 +78,11 @@ export function ProfileForm({ name, phoneNumber }: Props) {
       )}
 
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border)] pt-5">
-        <p className="text-[11px] text-[var(--muted)]">تغییرات پس از ذخیره در حساب شما ثبت می‌شوند.</p>
+        <p className="max-w-[32ch] text-[11px] leading-6 text-pretty text-[var(--muted)]">تغییرات پس از ذخیره در حساب شما ثبت می‌شوند.</p>
         <button
           type="submit"
           disabled={pending}
-          className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[var(--primary)] px-5 text-sm font-bold text-white shadow-sm shadow-[var(--primary)]/15 transition hover:-translate-y-0.5 hover:bg-[var(--primary-dark)] disabled:translate-y-0 disabled:cursor-wait disabled:opacity-60"
+          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[var(--primary)] px-4 py-2.5 text-[13px] font-bold sm:px-5 sm:text-sm text-white shadow-sm shadow-[var(--primary)]/15 transition hover:-translate-y-0.5 hover:bg-[var(--primary-dark)] disabled:translate-y-0 disabled:cursor-wait disabled:opacity-60"
         >
           {pending ? <LoaderCircle size={17} className="animate-spin" /> : <Save size={17} />}
           {pending ? "در حال ذخیره..." : "ذخیره اطلاعات"}
