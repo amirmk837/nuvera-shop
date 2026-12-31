@@ -45,9 +45,9 @@ export function AuthNav() {
 
   if (!session) {
     return (
-      <Link href="/login" className={actionClass}>
-        <UserRound size={16} />
-        ورود
+      <Link href="/login" aria-label="ورود به حساب کاربری" className={actionClass + " px-2.5 sm:px-3"}>
+        <UserRound size={16} className="shrink-0" />
+        <span className="hidden sm:inline">ورود</span>
       </Link>
     );
   }
@@ -56,9 +56,9 @@ export function AuthNav() {
 
   return (
     <div className="flex items-center gap-1.5 sm:gap-2">
-      <Link href={isAdmin ? "/admin" : "/account"} className={actionClass}>
-        {isAdmin ? <ShieldCheck size={16} /> : <UserRound size={16} />}
-        <span>{isAdmin ? "پنل مدیریت" : "حساب من"}</span>
+      <Link href={isAdmin ? "/admin" : "/account"} aria-label={isAdmin ? "ورود به پنل مدیریت" : "ورود به حساب کاربری"} className={actionClass + " px-2.5 sm:px-3"}>
+        {isAdmin ? <ShieldCheck size={16} className="shrink-0" /> : <UserRound size={16} className="shrink-0" />}
+        <span className="hidden sm:inline">{isAdmin ? "پنل مدیریت" : "حساب من"}</span>
       </Link>
       <button
         type="button"
