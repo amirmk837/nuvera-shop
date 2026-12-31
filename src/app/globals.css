@@ -803,3 +803,49 @@ body {
     will-change: auto;
   }
 }
+
+
+/* Storefront art-safe composition: copy stays in the left negative-space column. */
+.desktop-home-hero {
+  max-width: min(31%, 420px);
+  min-width: 0;
+}
+.desktop-home-hero > section {
+  max-width: 100%;
+}
+.desktop-home-hero a {
+  max-width: 100%;
+}
+.desktop-home-hero a svg {
+  flex: 0 0 auto;
+}
+@media (min-width: 1280px) and (max-height: 680px) {
+  .desktop-home-hero {
+    top: 18% !important;
+    transform: scale(.88);
+    transform-origin: top left;
+  }
+  .desktop-home-hero h1 {
+    line-height: 1.32;
+  }
+  .desktop-home-hero p {
+    line-height: 1.55;
+  }
+  .desktop-home-hero .mt-6 {
+    margin-top: .8rem;
+  }
+  .desktop-home-hero .mt-5 {
+    margin-top: .65rem;
+  }
+}
+@media (min-width: 1280px) and (max-height: 540px) {
+  .desktop-home-hero {
+    top: 15% !important;
+    transform: scale(.78);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .desktop-home-hero a {
+    transition: none;
+  }
+}
