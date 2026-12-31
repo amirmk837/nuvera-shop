@@ -28,8 +28,8 @@ const inputClass =
 function AuthBrandPanel({ isRegister }: { isRegister: boolean }) {
   return (
     <aside className="auth-brand-panel relative hidden min-h-full min-w-0 flex-col justify-between overflow-hidden bg-[var(--surface-soft)] p-8 lg:flex xl:p-10 2xl:p-12">
-      <div aria-hidden="true" className="pointer-events-none absolute -left-24 -top-24 size-72 rounded-full bg-[var(--primary)]/10 blur-3xl" />
-      <div aria-hidden="true" className="pointer-events-none absolute -bottom-28 -right-20 size-80 rounded-full bg-[var(--primary)]/10 blur-3xl" />
+      <div aria-hidden="true" className="auth-brand-glow auth-brand-glow--top pointer-events-none absolute -left-24 -top-24 size-72 rounded-full bg-[var(--primary)]/10 blur-3xl" />
+      <div aria-hidden="true" className="auth-brand-glow auth-brand-glow--bottom pointer-events-none absolute -bottom-28 -right-20 size-80 rounded-full bg-[var(--primary)]/10 blur-3xl" />
 
       <div className="relative z-10 flex items-center gap-3">
         <span className="grid size-12 place-items-center rounded-2xl bg-[var(--primary)] text-2xl font-black text-white shadow-lg shadow-[var(--primary)]/20">
