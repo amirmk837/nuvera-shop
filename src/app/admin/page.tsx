@@ -59,13 +59,13 @@ async function AdminHome() {
         <section className="relative isolate mt-5 overflow-hidden rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-[0_14px_44px_rgba(90,48,64,0.06)] sm:p-9">
           <div aria-hidden="true" className="pointer-events-none absolute -left-24 -top-24 -z-10 size-80 rounded-full bg-[var(--primary)]/8 blur-3xl" />
           <div className="flex flex-wrap items-start justify-between gap-4">
-            <div className="max-w-2xl">
+            <div className="min-w-0 max-w-[62ch]">
               <p className="inline-flex items-center gap-2 text-[10px] font-black tracking-[0.2em] text-[var(--primary)]">
                 <LayoutDashboard size={14} />
                 NUVERA ADMIN
               </p>
-              <h1 className="mt-3 text-3xl font-black sm:text-4xl">پنل مدیریت</h1>
-              <p className="mt-3 text-sm leading-8 text-[var(--muted)]">
+              <h1 className="mt-3 text-[clamp(1.7rem,3.5vw,2.5rem)] font-black leading-[1.45] tracking-tight text-pretty">پنل مدیریت</h1>
+              <p className="mt-3 text-[clamp(.84rem,1vw,.95rem)] leading-7 text-pretty text-[var(--muted)] sm:leading-8">
                 خوش آمدید، {admin.name}. دسترسی مدیریتی شما فعال است. فضای مدیریت نوورا از اینجا آغاز می‌شود.
               </p>
             </div>
@@ -78,7 +78,7 @@ async function AdminHome() {
             <span className="mx-auto grid size-14 place-items-center rounded-2xl bg-[var(--surface-soft)] text-[var(--primary)]">
               <LayoutDashboard size={26} />
             </span>
-            <h2 className="mt-4 text-lg font-black">فضای مدیریت آمادهٔ توسعه است</h2>
+            <h2 className="mt-4 text-[clamp(1rem,2vw,1.2rem)] font-black leading-7 text-pretty">فضای مدیریت آمادهٔ توسعه است</h2>
             <p className="mx-auto mt-2 max-w-lg text-sm leading-7 text-[var(--muted)]">
               در این مرحله فقط صفحهٔ ورودی امن پنل ساخته شده است. بخش‌های مدیریت محصولات، سفارش‌ها، کاربران، پرداخت‌ها و تنظیمات در مراحل بعد به این فضا اضافه می‌شوند.
             </p>
