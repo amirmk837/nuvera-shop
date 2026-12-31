@@ -238,7 +238,7 @@ export function AuthForm({
         <div className="auth-paper-stage w-full" data-sheet-state={sheetState} aria-busy={sheetState !== "idle"}>
           <div aria-hidden="true" className="auth-paper-underlay auth-paper-underlay--back" />
           <div aria-hidden="true" className="auth-paper-underlay auth-paper-underlay--middle" />
-          <section id="auth-paper-form" className="auth-paper grid min-w-0 w-full grid-cols-1 overflow-hidden rounded-[24px] border border-[var(--border)] bg-[var(--surface)] shadow-[0_28px_90px_rgba(115,66,82,0.16)] sm:rounded-[28px] lg:min-h-[650px] lg:grid-cols-[minmax(0,1.04fr)_minmax(320px,.96fr)]">
+          <section id="auth-paper-form" inert={sheetState !== "idle"} className="auth-paper grid min-w-0 w-full grid-cols-1 overflow-hidden rounded-[24px] border border-[var(--border)] bg-[var(--surface)] shadow-[0_28px_90px_rgba(115,66,82,0.16)] sm:rounded-[28px] lg:min-h-[650px] lg:grid-cols-[minmax(0,1.04fr)_minmax(320px,.96fr)]">
           <div className="auth-form-column min-w-0 w-full p-4 sm:p-7 md:p-9 lg:p-8 xl:p-10 2xl:p-12">
             <div className="mb-6 flex items-center gap-3 sm:mb-8 lg:hidden">
               <span className="grid size-11 place-items-center rounded-xl bg-[var(--primary)] text-xl font-black text-white shadow-md shadow-[var(--primary)]/20">ن</span>
