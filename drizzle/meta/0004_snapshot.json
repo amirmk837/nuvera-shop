@@ -589,7 +589,7 @@
           "concurrently": false,
           "method": "btree",
           "with": {},
-          "where": "\"is_active\" = true"
+          "where": "\"customer_address\".\"is_active\" = true"
         }
       },
       "foreignKeys": {
