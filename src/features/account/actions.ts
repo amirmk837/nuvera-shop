@@ -2,7 +2,7 @@
 
 import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
-import { and, eq } from "drizzle-orm";
+import { and, eq, ne, or } from "drizzle-orm";
 import { z } from "zod";
 
 import { customerAddress } from "@/lib/db/store-schema";
@@ -47,6 +47,20 @@ export async function updateCustomerProfile(
   }
 
   const data = parsed.data;
+  const [phoneOwner] = await db
+    .select({ id: user.id })
+    .from(user)
+    .where(
+      and(
+        ne(user.id, customer.id),
+        or(eq(user.contactPhone, data.contactPhone), eq(user.phoneNumber, data.contactPhone)),
+      ),
+    )
+    .limit(1);
+
+  if (phoneOwner) {
+    return { status: "error", message: "این شماره موبایل برای حساب دیگری ثبت شده است." };
+  }
 
   try {
     await db
