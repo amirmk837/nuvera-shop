@@ -82,7 +82,24 @@ export function AuthForm({
   passwordReset?: boolean;
 }) {
   const router = useRouter();
-  const isRegister = mode === "register";
+  const [activeMode, setActiveMode] = useState<AuthMode>(mode);
+  const [sheetState, setSheetState] = useState<"idle" | "leaving" | "arriving">("idle");
+  const isRegister = activeMode === "register";
+
+  function switchMode(nextMode: AuthMode) {
+    if (nextMode === activeMode || sheetState !== "idle" || loading) return;
+    setSheetState("leaving");
+    window.setTimeout(() => {
+      setActiveMode(nextMode);
+      setErrorMessage("");
+      setSuccessMessage("");
+      setVerificationEmail("");
+      setPassword("");
+      setShowPassword(false);
+      setSheetState("arriving");
+      window.setTimeout(() => setSheetState("idle"), 390);
+    }, 300);
+  }
   const googleEnabled = process.env.NEXT_PUBLIC_GOOGLE_OAUTH_ENABLED === "true";
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -208,7 +225,10 @@ export function AuthForm({
           بازگشت به فروشگاه
         </Link>
 
-        <section className="grid overflow-hidden rounded-[28px] border border-[var(--border)] bg-[var(--surface)] shadow-[0_28px_90px_rgba(115,66,82,0.12)] lg:min-h-[650px] lg:grid-cols-2">
+        <div className="auth-paper-stage" data-sheet-state={sheetState}>
+          <div aria-hidden="true" className="auth-paper-underlay auth-paper-underlay--back" />
+          <div aria-hidden="true" className="auth-paper-underlay auth-paper-underlay--middle" />
+          <section className="auth-paper grid overflow-hidden rounded-[28px] border border-[var(--border)] bg-[var(--surface)] shadow-[0_28px_90px_rgba(115,66,82,0.16)] lg:min-h-[650px] lg:grid-cols-2">
           <div className="min-w-0 p-5 sm:p-8 lg:p-10 xl:p-12">
             <div className="mb-8 flex items-center gap-3 lg:hidden">
               <span className="grid size-11 place-items-center rounded-xl bg-[var(--primary)] text-xl font-black text-white shadow-md shadow-[var(--primary)]/20">ن</span>
@@ -393,12 +413,14 @@ export function AuthForm({
 
             <p className="mt-7 border-t border-[var(--border)] pt-5 text-center text-sm text-[var(--muted)]">
               {isRegister ? "قبلاً حساب ساخته‌اید؟" : "هنوز حساب کاربری ندارید؟"}{" "}
-              <Link
-                href={isRegister ? "/login" : "/register"}
-                className="font-black text-[var(--primary-dark)] underline-offset-4 transition hover:underline"
+              <button
+                type="button"
+                onClick={() => switchMode(isRegister ? "login" : "register")}
+                disabled={sheetState !== "idle" || loading}
+                className="font-black text-[var(--primary-dark)] underline-offset-4 transition hover:underline disabled:cursor-wait disabled:opacity-60"
               >
                 {isRegister ? "وارد شوید" : "ثبت‌نام کنید"}
-              </Link>
+              </button>
             </p>
 
             <p className="mt-4 flex items-center justify-center gap-2 text-[11px] text-[var(--muted)]">
@@ -408,7 +430,8 @@ export function AuthForm({
           </div>
 
           <AuthBrandPanel isRegister={isRegister} />
-        </section>
+          </section>
+        </div>
       </div>
     </main>
   );
