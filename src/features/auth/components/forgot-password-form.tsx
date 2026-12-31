@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
-import { ArrowLeft, CheckCircle2, LoaderCircle, LockKeyhole, Mail, Sparkles } from "lucide-react";
+import { ArrowLeft, CheckCircle2, LoaderCircle, LockKeyhole, Mail } from "lucide-react";
 
 import { authClient } from "@/lib/auth-client";
 
@@ -40,11 +40,11 @@ export function ForgotPasswordForm() {
   }
 
   return (
-    <main className="relative flex min-h-dvh items-center justify-center overflow-hidden bg-[var(--background)] px-3 py-8 sm:px-5">
+    <main className="auth-page relative flex min-h-dvh items-center justify-center overflow-hidden bg-[var(--background)] px-3 py-8 sm:px-5">
       <div aria-hidden="true" className="pointer-events-none absolute -right-32 -top-32 size-80 rounded-full bg-[var(--primary)]/8 blur-3xl" />
       <div aria-hidden="true" className="pointer-events-none absolute -bottom-40 -left-28 size-96 rounded-full bg-[var(--primary)]/8 blur-3xl" />
 
-      <section className="relative w-full max-w-[480px] min-w-0 rounded-[24px] border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[0_28px_90px_rgba(115,66,82,0.12)] sm:rounded-[28px] sm:p-9">
+      <section className="auth-recovery-card relative isolate w-full max-w-[480px] min-w-0 overflow-hidden rounded-[24px] border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[0_28px_90px_rgba(115,66,82,0.12)] sm:rounded-[28px] sm:p-9">
         <div className="mb-6 flex min-w-0 items-center justify-between gap-2 sm:mb-7 sm:gap-3">
           <Link href="/login" className="inline-flex min-h-10 min-w-0 items-center gap-1.5 rounded-xl px-2 py-2 text-[11px] font-bold sm:gap-2 sm:px-3 sm:text-xs text-[var(--muted)] transition hover:bg-[var(--surface-soft)] hover:text-[var(--primary-dark)] focus-visible:outline-2 focus-visible:outline-[var(--primary)]">
             <ArrowLeft size={15} />
@@ -60,10 +60,9 @@ export function ForgotPasswordForm() {
           <span className="grid size-12 place-items-center rounded-2xl bg-[var(--surface-soft)] text-[var(--primary)]">
             <LockKeyhole size={23} />
           </span>
-          <p className="mt-5 text-[10px] font-black tracking-[0.18em] text-[var(--primary)]">ACCOUNT RECOVERY</p>
           <h1 className="mt-2 text-[clamp(1.45rem,4vw,1.9rem)] font-black leading-[1.5] tracking-tight text-pretty">بازیابی رمز عبور</h1>
           <p className="mt-2 max-w-[48ch] text-[13px] leading-7 text-pretty text-[var(--muted)] sm:text-sm">
-            ایمیل حساب خود را وارد کنید. اگر حسابی با این ایمیل وجود داشته باشد، پیوند بازیابی برای شما ارسال می‌شود.
+            ایمیل حساب را وارد کنید تا در صورت وجود حساب، پیوند بازیابی ارسال شود.
           </p>
         </div>
 
@@ -108,10 +107,6 @@ export function ForgotPasswordForm() {
           </form>
         )}
 
-        <div className="mt-7 flex items-center justify-center gap-2 border-t border-[var(--border)] pt-5 text-[11px] text-[var(--muted)]">
-          <Sparkles size={13} className="text-[var(--primary)]" />
-          بازیابی امن حساب نوورا
-        </div>
       </section>
     </main>
   );

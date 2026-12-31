@@ -4,16 +4,11 @@ on:
   push:
     branches:
       - main
-      - feature/auth
-      - feature/auth-complete
-      - feature/customer-account-admin
-      - feature/catalog-management
+      - "feature/**"
   pull_request:
     branches:
       - main
-      - feature/auth
-      - feature/auth-complete
-      - feature/customer-account-admin
+      - "feature/**"
 
 permissions:
   contents: read
