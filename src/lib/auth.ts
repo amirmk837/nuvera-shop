@@ -1,11 +1,13 @@
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "@better-auth/drizzle-adapter";
 import { phoneNumber, username } from "better-auth/plugins";
+import { APIError, createAuthMiddleware } from "better-auth/api";
 import { createHash } from "node:crypto";
 
 import { sendAuthEmail } from "@/lib/email";
 import { db } from "@/lib/db";
 import * as authSchema from "@/lib/db/auth-schema";
+import { registrationDetailsSchema } from "@/features/auth/registration-validation";
 
 const baseURL = process.env.BETTER_AUTH_URL || "http://localhost:3000";
 const trustedOrigins = Array.from(
@@ -36,7 +38,7 @@ export const auth = betterAuth({
     disableSignUp: false,
     minPasswordLength: 8,
     maxPasswordLength: 128,
-    requireEmailVerification: true,
+    requireEmailVerification: false,
     revokeSessionsOnPasswordReset: true,
     sendResetPassword: async ({ user, url }) => {
       void sendAuthEmail({
@@ -88,8 +90,40 @@ export const auth = betterAuth({
     }
   },
 
+  hooks: {
+    before: createAuthMiddleware(async (ctx) => {
+      if (ctx.path !== "/sign-up/email") return;
+
+      const parsed = registrationDetailsSchema.safeParse({
+        firstName: ctx.body?.firstName,
+        lastName: ctx.body?.lastName,
+        contactPhone: ctx.body?.contactPhone,
+      });
+
+      if (!parsed.success) {
+        throw new APIError("BAD_REQUEST", {
+          message: "نام، نام خانوادگی و شماره موبایل معتبر برای ثبت‌نام الزامی است.",
+        });
+      }
+
+      return {
+        context: {
+          ...ctx,
+          body: {
+            ...ctx.body,
+            name: `${parsed.data.firstName} ${parsed.data.lastName}`,
+            ...parsed.data,
+          },
+        },
+      };
+    }),
+  },
+
   user: {
     additionalFields: {
+      firstName: { type: "string", required: false, input: true },
+      lastName: { type: "string", required: false, input: true },
+      contactPhone: { type: "string", required: false, input: true },
       role: {
         type: ["customer", "support", "manager", "admin"],
         required: false,
