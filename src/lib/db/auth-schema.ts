@@ -20,6 +20,9 @@ export const user = pgTable(
     phoneNumberVerified: boolean("phone_number_verified"),
     username: text("username").unique(),
     role: text("role").$type<UserRole>().default("customer").notNull(),
+    firstName: text("first_name"),
+    lastName: text("last_name"),
+    contactPhone: text("contact_phone").unique(),
   },
   (table) => [index("user_role_idx").on(table.role)],
 );
