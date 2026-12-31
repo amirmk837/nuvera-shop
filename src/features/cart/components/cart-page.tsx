@@ -46,32 +46,41 @@ export function CartPage() {
   );
 
   useEffect(() => {
-    if (!hydrated) return;
-    if (!idsKey) {
-      setProducts([]);
-      setLoading(false);
-      setFailed(false);
-      return;
-    }
+    if (!hydrated || !idsKey) return;
 
     const controller = new AbortController();
-    const params = new URLSearchParams();
-    idsKey.split(",").forEach((id) => params.append("id", id));
-    setLoading(true);
-    setFailed(false);
+    const allIds = idsKey.split(",");
+    const batches: string[][] = [];
+    for (let index = 0; index < allIds.length; index += 100) {
+      batches.push(allIds.slice(index, index + 100));
+    }
 
-    fetch("/api/cart/products?" + params.toString(), {
-      cache: "no-store",
-      signal: controller.signal,
-    })
-      .then(async (response) => {
-        if (!response.ok) throw new Error("Cart products could not be loaded.");
-        return (await response.json()) as { items: CartProduct[] };
+    void Promise.resolve()
+      .then(async () => {
+        if (controller.signal.aborted) return;
+        setLoading(true);
+        setFailed(false);
+
+        const results = await Promise.all(
+          batches.map(async (batch) => {
+            const params = new URLSearchParams();
+            batch.forEach((id) => params.append("id", id));
+            const response = await fetch("/api/cart/products?" + params.toString(), {
+              cache: "no-store",
+              signal: controller.signal,
+            });
+            if (!response.ok) throw new Error("Cart products could not be loaded.");
+            return (await response.json()) as { items: CartProduct[] };
+          }),
+        );
+
+        if (!controller.signal.aborted) {
+          setProducts(results.flatMap((result) => result.items));
+        }
       })
-      .then((data) => setProducts(data.items))
       .catch((error: unknown) => {
         if (error instanceof Error && error.name === "AbortError") return;
-        setFailed(true);
+        if (!controller.signal.aborted) setFailed(true);
       })
       .finally(() => {
         if (!controller.signal.aborted) setLoading(false);
