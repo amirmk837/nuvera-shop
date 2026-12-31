@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ShoppingBag } from "lucide-react";
+import { CartNavLink } from "@/features/cart/components/cart-nav-link";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
 import { AuthNav } from "@/features/auth/components/auth-nav";
 
@@ -24,9 +24,7 @@ export function HomeHeader() {
         <div className="flex shrink-0 items-center gap-1 sm:gap-2">
           <ThemeToggle />
           <AuthNav />
-          <Link href="/shop" aria-label="ورود به فروشگاه" className="hidden size-10 place-items-center rounded-xl border border-[#ead5dd] bg-white/80 text-[#684653] sm:grid dark:border-white/10 dark:bg-white/5 dark:text-[#f6dce5]">
-            <ShoppingBag size={18} />
-          </Link>
+          <CartNavLink />
         </div>
       </div>
 

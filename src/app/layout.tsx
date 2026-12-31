@@ -2,6 +2,7 @@
 import type { ReactNode } from "react";
 import "./globals.css";
 import { ThemeProvider } from "@/components/shared/theme-provider";
+import { CartProvider } from "@/features/cart/cart-provider";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://nuvera.ir"),
@@ -32,7 +33,9 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
   return (
     <html lang="fa" dir="rtl" suppressHydrationWarning>
       <body className="min-h-screen antialiased">
-        <ThemeProvider>{children}</ThemeProvider>
+        <ThemeProvider>
+          <CartProvider>{children}</CartProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

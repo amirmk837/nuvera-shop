@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowLeft, Search, SlidersHorizontal, X } from "lucide-react";
 
 import { ProductCard } from "@/components/catalog/product-card";
+import { StoreHeader } from "@/components/shared/store-header";
 import {
   getPublicCategories,
   getPublicProducts,
@@ -53,9 +54,12 @@ export default function ShopPage({
   searchParams: Promise<ShopSearchParams>;
 }) {
   return (
-    <Suspense fallback={<ShopFallback />}>
-      <ShopContent searchParams={searchParams} />
-    </Suspense>
+    <>
+      <StoreHeader />
+      <Suspense fallback={<ShopFallback />}>
+        <ShopContent searchParams={searchParams} />
+      </Suspense>
+    </>
   );
 }
 

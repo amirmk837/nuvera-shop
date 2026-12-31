@@ -2,7 +2,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { ImageOff, Sparkles } from "lucide-react";
 
+import { AddToCartButton } from "@/features/cart/components/add-to-cart-button";
+
 type ProductCardData = {
+  id: string;
   title: string;
   slug: string;
   brand: string;
@@ -27,11 +30,11 @@ export function ProductCard({ product }: { product: ProductCardData }) {
     : product.priceToman;
 
   return (
-    <article className="group min-w-0 overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-[0_6px_24px_rgba(90,48,64,0.035)] transition duration-200 hover:-translate-y-1 hover:border-[var(--primary)]/40 hover:shadow-[0_16px_38px_rgba(90,48,64,0.09)]">
+    <article className="group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-[0_6px_24px_rgba(90,48,64,0.035)] transition duration-200 hover:-translate-y-1 hover:border-[var(--primary)]/40 hover:shadow-[0_16px_38px_rgba(90,48,64,0.09)]">
       <Link
-        href={`/products/${product.slug}`}
-        aria-label={`مشاهدهٔ ${product.title}`}
-        className="block focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-[var(--primary)]"
+        href={"/products/" + product.slug}
+        aria-label={"مشاهدهٔ " + product.title}
+        className="block min-w-0 focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-[var(--primary)]"
       >
         <div className="relative aspect-[4/4.35] overflow-hidden bg-[var(--background)]">
           {image ? (
@@ -102,6 +105,9 @@ export function ProductCard({ product }: { product: ProductCardData }) {
           </div>
         </div>
       </Link>
+      <div className="mt-auto px-3.5 pb-3.5 sm:px-4 sm:pb-4">
+        <AddToCartButton productId={product.id} disabled={product.stockQuantity <= 0} compact />
+      </div>
     </article>
   );
 }

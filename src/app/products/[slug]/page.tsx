@@ -5,6 +5,8 @@ import { notFound } from "next/navigation";
 import { ArrowRight, CheckCircle2, ImageOff, Package, Sparkles } from "lucide-react";
 
 import { getPublicProductBySlug } from "@/features/catalog/public-queries";
+import { StoreHeader } from "@/components/shared/store-header";
+import { AddToCartButton } from "@/features/cart/components/add-to-cart-button";
 
 const toman = new Intl.NumberFormat("fa-IR");
 
@@ -30,9 +32,12 @@ export async function generateMetadata({ params }: ProductPageProps) {
 
 export default function ProductPage({ params }: ProductPageProps) {
   return (
-    <Suspense fallback={<ProductFallback />}>
-      <ProductContent params={params} />
-    </Suspense>
+    <>
+      <StoreHeader />
+      <Suspense fallback={<ProductFallback />}>
+        <ProductContent params={params} />
+      </Suspense>
+    </>
   );
 }
 
@@ -145,9 +150,14 @@ async function ProductContent({ params }: ProductPageProps) {
             </div>
           </div>
 
+          {product.stockQuantity > 0 && (
+            <div className="mt-5">
+              <AddToCartButton productId={product.id} />
+            </div>
+          )}
           <Link
             href="/shop"
-            className="mt-5 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-[var(--border)] px-4 text-xs font-bold text-[var(--foreground)] transition hover:border-[var(--primary)] hover:bg-[var(--surface-soft)] hover:text-[var(--primary-dark)]"
+            className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-[var(--border)] px-4 text-xs font-bold text-[var(--foreground)] transition hover:border-[var(--primary)] hover:bg-[var(--surface-soft)] hover:text-[var(--primary-dark)]"
           >
             بازگشت به فروشگاه <ArrowRight size={15} />
           </Link>
