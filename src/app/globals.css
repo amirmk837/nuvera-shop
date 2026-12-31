@@ -1445,7 +1445,7 @@ body {
 }
 
 .auth-brand-panel > div:nth-last-child(2) > span {
-  background: linear-gradient(135deg, #a45f87 0%, #82669d 52%, #9c776d 100%);
+  background: linear-gradient(135deg, #a45f87 0%, #82669d 52%, #8f665f 100%);
   box-shadow:
     0 12px 28px rgb(130 87 126 / 25%),
     inset 0 1px 0 rgb(255 255 255 / 30%);
@@ -1482,7 +1482,7 @@ body {
 }
 
 .dark .auth-brand-panel > div:nth-last-child(2) > span {
-  background: linear-gradient(135deg, #a75f83 0%, #78639c 54%, #967065 100%);
+  background: linear-gradient(135deg, #a75f83 0%, #78639c 54%, #8f665f 100%);
 }
 
 .dark .auth-brand-panel > div:last-child > span {
@@ -1530,7 +1530,7 @@ body {
 
 .auth-form-column form > button[type="submit"] {
   border: 1px solid rgb(255 255 255 / 20%);
-  background: linear-gradient(108deg, #81516f 0%, #96618b 48%, #a96f79 100%);
+  background: linear-gradient(108deg, #81516f 0%, #96618b 48%, #9d6272 100%);
   background-size: 180% 100%;
   box-shadow:
     0 11px 26px rgb(119 75 111 / 22%),
