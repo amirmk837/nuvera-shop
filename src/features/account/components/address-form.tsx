@@ -101,19 +101,6 @@ export function AddressForm({ address, compact = false }: Props) {
         )}
       </label>
 
-      <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-[var(--border)] bg-[var(--background)]/55 px-3.5 py-3 transition hover:border-[var(--primary)]/40">
-        <input
-          type="checkbox"
-          name="isDefault"
-          defaultChecked={address?.isDefault ?? false}
-          className="mt-0.5 size-4 shrink-0 accent-[var(--primary)]"
-        />
-        <span className="min-w-0">
-          <span className="block text-xs font-bold leading-6 text-[var(--foreground)]">نشانی پیش‌فرض من باشد</span>
-          <span className="mt-1 block max-w-[48ch] text-[11px] leading-6 text-pretty text-[var(--muted)]">در خریدهای بعدی این نشانی به‌صورت پیش‌فرض انتخاب می‌شود.</span>
-        </span>
-      </label>
-
       {state.message && (
         <p
           role={state.status === "success" ? "status" : "alert"}
