@@ -30,8 +30,8 @@ export const registrationDetailsSchema = z.object({
   contactPhone: z
     .string()
     .trim()
-    .transform(normalizeIranianMobile)
-    .pipe(z.string().min(1, "شماره موبایل معتبر وارد کنید.")),
+    .refine((value) => normalizeIranianMobile(value) !== null, "شماره موبایل معتبر وارد کنید.")
+    .transform((value) => normalizeIranianMobile(value)!),
 });
 
 export type RegistrationDetails = z.infer<typeof registrationDetailsSchema>;
