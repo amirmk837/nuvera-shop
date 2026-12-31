@@ -25,6 +25,9 @@ function PageFallback() {
 
 async function ProfileContent() {
   const customer = await requireCustomer();
+  const nameParts = customer.name.trim().split(/\s+/);
+  const firstName = customer.firstName || nameParts[0] || "";
+  const lastName = customer.lastName || nameParts.slice(1).join(" ");
 
   return (
     <div className="grid gap-5">
@@ -53,7 +56,7 @@ async function ProfileContent() {
             </span>
           ) : (
             <span className="rounded-full border border-amber-200 bg-amber-50 px-3 py-1.5 text-[11px] font-bold text-amber-800 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-300">
-              نیازمند تأیید
+              تأیید نشده (اختیاری)
             </span>
           )}
         </div>
@@ -74,7 +77,7 @@ async function ProfileContent() {
           </div>
         </div>
         <div className="p-5 sm:p-6">
-          <ProfileForm name={customer.name} phoneNumber={customer.phoneNumber ?? null} />
+          <ProfileForm firstName={firstName} lastName={lastName} contactPhone={customer.contactPhone ?? ""} />
         </div>
       </section>
 
