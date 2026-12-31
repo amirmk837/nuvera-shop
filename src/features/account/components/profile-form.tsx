@@ -7,14 +7,15 @@ import { updateCustomerProfile } from "@/features/account/actions";
 import { initialAccountActionState } from "@/features/account/action-state";
 
 type Props = {
-  name: string;
-  phoneNumber: string | null;
+  firstName: string;
+  lastName: string;
+  contactPhone: string;
 };
 
 const inputClass =
   "h-12 min-w-0 w-full rounded-xl border border-[var(--border)] bg-[var(--background)]/55 px-3 text-[13px] text-[var(--foreground)] outline-none transition placeholder:text-[var(--muted)]/70 hover:border-[var(--primary)]/45 focus:border-[var(--primary)] focus:bg-[var(--surface)] focus:ring-4 focus:ring-[var(--primary)]/10 sm:px-4 sm:text-sm";
 
-export function ProfileForm({ name, phoneNumber }: Props) {
+export function ProfileForm({ firstName, lastName, contactPhone }: Props) {
   const [state, action, pending] = useActionState(
     updateCustomerProfile,
     initialAccountActionState,
@@ -22,44 +23,63 @@ export function ProfileForm({ name, phoneNumber }: Props) {
 
   return (
     <form action={action} className="grid min-w-0 gap-4 sm:gap-5">
-      <label className="grid gap-2.5">
-        <span className="text-[13px] font-bold sm:text-sm">نام و نام خانوادگی</span>
-        <input
-          name="name"
-          required
-          minLength={2}
-          maxLength={100}
-          autoComplete="name"
-          defaultValue={name}
-          aria-invalid={Boolean(state.fieldErrors?.name?.[0])}
-          aria-describedby={state.fieldErrors?.name?.[0] ? "profile-name-error" : undefined}
-          className={inputClass}
-          placeholder="نام شما"
-        />
-        {state.fieldErrors?.name?.[0] && (
-          <span id="profile-name-error" className="text-xs font-medium text-red-600">{state.fieldErrors.name[0]}</span>
-        )}
-      </label>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <label className="grid gap-2.5">
+          <span className="text-[13px] font-bold sm:text-sm">نام</span>
+          <input
+            name="firstName"
+            required
+            minLength={2}
+            maxLength={80}
+            autoComplete="given-name"
+            defaultValue={firstName}
+            aria-invalid={Boolean(state.fieldErrors?.firstName?.[0])}
+            className={inputClass}
+            placeholder="نام"
+          />
+          {state.fieldErrors?.firstName?.[0] && (
+            <span className="text-xs font-medium text-red-600">{state.fieldErrors.firstName[0]}</span>
+          )}
+        </label>
+
+        <label className="grid gap-2.5">
+          <span className="text-[13px] font-bold sm:text-sm">نام خانوادگی</span>
+          <input
+            name="lastName"
+            required
+            minLength={2}
+            maxLength={80}
+            autoComplete="family-name"
+            defaultValue={lastName}
+            aria-invalid={Boolean(state.fieldErrors?.lastName?.[0])}
+            className={inputClass}
+            placeholder="نام خانوادگی"
+          />
+          {state.fieldErrors?.lastName?.[0] && (
+            <span className="text-xs font-medium text-red-600">{state.fieldErrors.lastName[0]}</span>
+          )}
+        </label>
+      </div>
 
       <label className="grid gap-2.5">
-        <span className="text-sm font-bold">شماره همراه</span>
+        <span className="text-sm font-bold">شماره موبایل</span>
         <input
-          name="phoneNumber"
+          name="contactPhone"
           type="tel"
           inputMode="tel"
           dir="ltr"
+          required
           autoComplete="tel"
-          defaultValue={phoneNumber ?? ""}
-          aria-invalid={Boolean(state.fieldErrors?.phoneNumber?.[0])}
-          aria-describedby="profile-phone-hint"
+          defaultValue={contactPhone}
+          aria-invalid={Boolean(state.fieldErrors?.contactPhone?.[0])}
           className={inputClass + " text-left"}
           placeholder="09123456789"
         />
-        <span id="profile-phone-hint" className="text-xs leading-6 text-[var(--muted)]">
-          شماره همراه برای هماهنگی ارسال و پیگیری سفارش استفاده می‌شود. تأیید پیامکی آن در مرحلهٔ نهایی فعال خواهد شد.
+        <span className="text-xs leading-6 text-[var(--muted)]">
+          این شماره برای هماهنگی ارسال و پیگیری سفارش استفاده می‌شود. تأیید پیامکی آن تا فعال‌شدن سرویس پیامک لازم نیست.
         </span>
-        {state.fieldErrors?.phoneNumber?.[0] && (
-          <span className="text-xs font-medium text-red-600">{state.fieldErrors.phoneNumber[0]}</span>
+        {state.fieldErrors?.contactPhone?.[0] && (
+          <span className="text-xs font-medium text-red-600">{state.fieldErrors.contactPhone[0]}</span>
         )}
       </label>
 
