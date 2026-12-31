@@ -69,7 +69,7 @@ export function AddressForm({ address, compact = false }: Props) {
   );
 
   return (
-    <form action={action} className="grid gap-4">
+    <form action={action} className="grid min-w-0 gap-4 sm:gap-5">
       {address && <input type="hidden" name="id" value={address.id} />}
 
       <div className="grid gap-4 sm:grid-cols-2">
@@ -78,7 +78,7 @@ export function AddressForm({ address, compact = false }: Props) {
         <Field label="استان" name="province" defaultValue={address?.province} required placeholder="مثلاً تهران" error={state.fieldErrors?.province?.[0]} />
         <Field label="شهر" name="city" defaultValue={address?.city} required placeholder="مثلاً تهران" error={state.fieldErrors?.city?.[0]} />
         <Field label="کد پستی" name="postalCode" defaultValue={address?.postalCode} required placeholder="۱۰ رقم" dir="ltr" maxLength={10} error={state.fieldErrors?.postalCode?.[0]} />
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid min-w-0 grid-cols-2 gap-2.5 sm:gap-3">
           <Field label="پلاک" name="buildingNumber" defaultValue={address?.buildingNumber} placeholder="اختیاری" error={state.fieldErrors?.buildingNumber?.[0]} />
           <Field label="واحد" name="unit" defaultValue={address?.unit} placeholder="اختیاری" error={state.fieldErrors?.unit?.[0]} />
         </div>
@@ -86,7 +86,7 @@ export function AddressForm({ address, compact = false }: Props) {
 
       <Field label="نشانی کامل" name="addressLine" defaultValue={address?.addressLine} required placeholder="خیابان، کوچه، خیابان فرعی..." maxLength={500} error={state.fieldErrors?.addressLine?.[0]} />
 
-      <label className="grid gap-2">
+      <label className="grid min-w-0 gap-2">
         <span className="text-xs font-bold text-[var(--foreground)]">توضیحات تحویل <span className="font-normal text-[var(--muted)]">(اختیاری)</span></span>
         <textarea
           name="deliveryNote"
@@ -94,7 +94,7 @@ export function AddressForm({ address, compact = false }: Props) {
           maxLength={400}
           rows={compact ? 2 : 3}
           placeholder="مثلاً زنگ واحد سمت راست است."
-          className="w-full resize-y rounded-xl border border-[var(--border)] bg-[var(--background)]/55 px-3.5 py-3 text-sm text-[var(--foreground)] outline-none transition placeholder:text-[var(--muted)]/65 hover:border-[var(--primary)]/45 focus:border-[var(--primary)] focus:bg-[var(--surface)] focus:ring-4 focus:ring-[var(--primary)]/10"
+          className="min-h-20 min-w-0 w-full resize-y rounded-xl border border-[var(--border)] bg-[var(--background)]/55 px-3.5 py-3 text-sm text-[var(--foreground)] outline-none transition placeholder:text-[var(--muted)]/65 hover:border-[var(--primary)]/45 focus:border-[var(--primary)] focus:bg-[var(--surface)] focus:ring-4 focus:ring-[var(--primary)]/10"
         />
         {state.fieldErrors?.deliveryNote?.[0] && (
           <span className="text-[11px] font-medium text-red-600">{state.fieldErrors.deliveryNote[0]}</span>
@@ -108,9 +108,9 @@ export function AddressForm({ address, compact = false }: Props) {
           defaultChecked={address?.isDefault ?? false}
           className="mt-0.5 size-4 shrink-0 accent-[var(--primary)]"
         />
-        <span>
-          <span className="block text-xs font-bold text-[var(--foreground)]">نشانی پیش‌فرض من باشد</span>
-          <span className="mt-1 block text-[11px] leading-5 text-[var(--muted)]">در خریدهای بعدی این نشانی به‌صورت پیش‌فرض انتخاب می‌شود.</span>
+        <span className="min-w-0">
+          <span className="block text-xs font-bold leading-6 text-[var(--foreground)]">نشانی پیش‌فرض من باشد</span>
+          <span className="mt-1 block max-w-[48ch] text-[11px] leading-6 text-pretty text-[var(--muted)]">در خریدهای بعدی این نشانی به‌صورت پیش‌فرض انتخاب می‌شود.</span>
         </span>
       </label>
 
@@ -129,14 +129,14 @@ export function AddressForm({ address, compact = false }: Props) {
       )}
 
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border)] pt-4">
-        <div className="flex items-center gap-2 text-[11px] text-[var(--muted)]">
+        <div className="flex min-w-0 items-start gap-2 text-[11px] leading-6 text-[var(--muted)]">
           <MapPin size={14} className="text-[var(--primary)]" />
           اطلاعات نشانی فقط برای حساب شما ذخیره می‌شود.
         </div>
         <button
           type="submit"
           disabled={pending}
-          className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[var(--primary)] px-5 text-sm font-bold text-white shadow-sm shadow-[var(--primary)]/15 transition hover:-translate-y-0.5 hover:bg-[var(--primary-dark)] disabled:translate-y-0 disabled:cursor-wait disabled:opacity-60"
+          className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-[var(--primary)] px-4 py-2.5 text-[13px] font-bold sm:px-5 sm:text-sm text-white shadow-sm shadow-[var(--primary)]/15 transition hover:-translate-y-0.5 hover:bg-[var(--primary-dark)] disabled:translate-y-0 disabled:cursor-wait disabled:opacity-60"
         >
           {pending ? <LoaderCircle size={16} className="animate-spin" /> : <Save size={16} />}
           {pending ? "در حال ذخیره..." : address ? "ذخیره تغییرات" : "ثبت نشانی"}
