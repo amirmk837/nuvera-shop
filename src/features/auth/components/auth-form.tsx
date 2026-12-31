@@ -29,35 +29,23 @@ function AuthBrandPanel() {
       className="auth-brand-panel relative hidden min-h-full min-w-0 overflow-hidden lg:block"
     >
       <div className="auth-artwork">
-        <div className="auth-artwork__aura" />
-        <div className="auth-artwork__orbit auth-artwork__orbit--outer" />
-        <div className="auth-artwork__orbit auth-artwork__orbit--inner" />
-        <div className="auth-artwork__pedestal auth-artwork__pedestal--back" />
-        <div className="auth-artwork__pedestal auth-artwork__pedestal--front" />
-
-        <div className="auth-artwork__vessel auth-artwork__vessel--cream">
-          <span className="auth-artwork__vessel-lid" />
-          <span className="auth-artwork__vessel-neck" />
-          <span className="auth-artwork__vessel-glow" />
+        <span className="auth-artwork__wash auth-artwork__wash--one" />
+        <span className="auth-artwork__wash auth-artwork__wash--two" />
+        <div className="auth-artwork__rings">
+          <span className="auth-artwork__ring auth-artwork__ring--outer" />
+          <span className="auth-artwork__ring auth-artwork__ring--inner" />
         </div>
-
-        <div className="auth-artwork__vessel auth-artwork__vessel--serum">
-          <span className="auth-artwork__serum-cap" />
-          <span className="auth-artwork__serum-drop" />
-          <span className="auth-artwork__vessel-glow" />
+        <div className="auth-artwork__sculpture">
+          <span className="auth-artwork__petal auth-artwork__petal--one" />
+          <span className="auth-artwork__petal auth-artwork__petal--two" />
+          <span className="auth-artwork__petal auth-artwork__petal--three" />
+          <span className="auth-artwork__petal auth-artwork__petal--four" />
+          <span className="auth-artwork__pearl" />
         </div>
-
-        <div className="auth-artwork__vessel auth-artwork__vessel--jar">
-          <span className="auth-artwork__jar-lid" />
-          <span className="auth-artwork__vessel-glow" />
-        </div>
-
-        <span className="auth-artwork__orb auth-artwork__orb--one" />
-        <span className="auth-artwork__orb auth-artwork__orb--two" />
-        <span className="auth-artwork__orb auth-artwork__orb--three" />
-        <span className="auth-artwork__spark auth-artwork__spark--one" />
-        <span className="auth-artwork__spark auth-artwork__spark--two" />
-        <span className="auth-artwork__spark auth-artwork__spark--three" />
+        <span className="auth-artwork__satellite auth-artwork__satellite--one" />
+        <span className="auth-artwork__satellite auth-artwork__satellite--two" />
+        <span className="auth-artwork__satellite auth-artwork__satellite--three" />
+        <span className="auth-artwork__ground" />
       </div>
     </aside>
   );
@@ -229,10 +217,6 @@ export function AuthForm({
           <div aria-hidden="true" className="auth-paper-underlay auth-paper-underlay--middle" />
           <section id="auth-paper-form" inert={sheetState !== "idle"} className="auth-paper grid min-w-0 w-full grid-cols-1 overflow-hidden rounded-[24px] border border-[var(--border)] bg-[var(--surface)] shadow-[0_28px_90px_rgba(115,66,82,0.16)] sm:rounded-[28px] lg:min-h-[650px] lg:grid-cols-[minmax(0,1.04fr)_minmax(320px,.96fr)]">
           <div className="auth-form-column min-w-0 w-full p-4 sm:p-7 md:p-9 lg:p-8 xl:p-10 2xl:p-12">
-            <div className="auth-form-mark mb-5 lg:hidden" aria-hidden="true">
-              <span />
-            </div>
-
             <h1 className="sr-only">{isRegister ? "ثبت‌نام در نوورا" : "ورود به نوورا"}</h1>
 
             {passwordReset && !isRegister && (
@@ -337,7 +321,7 @@ export function AuthForm({
                 className="mt-1 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[var(--primary)] px-4 text-sm font-bold text-white shadow-md shadow-[var(--primary)]/20 transition hover:-translate-y-0.5 hover:bg-[var(--primary-dark)] hover:shadow-lg hover:shadow-[var(--primary)]/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)] disabled:translate-y-0 disabled:cursor-wait disabled:opacity-65"
               >
                 {loading ? <LoaderCircle size={18} className="animate-spin" /> : null}
-                {loading ? "لطفاً صبر کنید..." : isRegister ? "ساخت حساب کاربری" : "ورود به حساب"}
+                {loading ? "لطفاً صبر کنید..." : isRegister ? "ثبت‌نام" : "ورود"}
                 {!loading && <ArrowLeft size={17} />}
               </button>
             </form>
@@ -345,7 +329,7 @@ export function AuthForm({
             {!isRegister && (
               <div className="mt-3 text-left">
                 <Link href="/forgot-password" className="rounded text-xs font-bold text-[var(--primary-dark)] underline-offset-4 transition hover:underline focus-visible:outline-2 focus-visible:outline-[var(--primary)]">
-                  رمز عبور را فراموش کرده‌اید؟
+                  بازیابی رمز
                 </Link>
               </div>
             )}
@@ -354,33 +338,34 @@ export function AuthForm({
               <>
                 <div className="my-5 flex items-center gap-3">
                   <span className="h-px flex-1 bg-[var(--border)]" />
-                  <span className="text-xs text-[var(--muted)]">یا ادامه با</span>
+                  <span className="text-xs text-[var(--muted)]">یا</span>
                   <span className="h-px flex-1 bg-[var(--border)]" />
                 </div>
                 <button
                   type="button"
+                  aria-label={isRegister ? "ثبت‌نام با Google" : "ورود با Google"}
                   onClick={() => void handleGoogleSignIn()}
                   disabled={loading}
-                  className="flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] text-sm font-semibold transition hover:border-[var(--primary)] hover:bg-[var(--surface-soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)] disabled:opacity-60"
+                  className="auth-google-button flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] text-sm font-semibold transition hover:border-[var(--primary)] hover:bg-[var(--surface-soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)] disabled:opacity-60"
                 >
                   <Globe size={18} />
-                  ادامه با حساب Google
+                  Google
                 </button>
               </>
             )}
 
-            <p className="mt-6 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1 border-t border-[var(--border)] pt-5 text-center text-[13px] leading-7 text-[var(--muted)] sm:mt-7 sm:text-sm">
-              {isRegister ? "قبلاً حساب ساخته‌اید؟" : "هنوز حساب کاربری ندارید؟"}{" "}
+            <div className="auth-mode-switch">
               <button
                 type="button"
+                aria-label={isRegister ? "رفتن به ورود" : "ساخت حساب کاربری"}
                 aria-controls="auth-paper-form"
                 onClick={() => switchMode(isRegister ? "login" : "register")}
                 disabled={sheetState !== "idle" || loading}
-                className="font-black text-[var(--primary-dark)] underline-offset-4 transition hover:underline disabled:cursor-wait disabled:opacity-60"
+                className="font-bold disabled:cursor-wait disabled:opacity-60"
               >
-                {isRegister ? "وارد شوید" : "ثبت‌نام کنید"}
+                {isRegister ? "ورود" : "ایجاد حساب"}
               </button>
-            </p>
+            </div>
 
           </div>
 
