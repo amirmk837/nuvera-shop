@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -27,7 +28,27 @@ export async function generateMetadata({ params }: ProductPageProps) {
   };
 }
 
-export default async function ProductPage({ params }: ProductPageProps) {
+export default function ProductPage({ params }: ProductPageProps) {
+  return (
+    <Suspense fallback={<ProductFallback />}>
+      <ProductContent params={params} />
+    </Suspense>
+  );
+}
+
+function ProductFallback() {
+  return (
+    <main className="mx-auto min-h-[70dvh] max-w-6xl px-3 py-8 sm:px-6">
+      <div className="h-6 w-40 animate-pulse rounded-lg bg-[var(--surface)]" />
+      <div className="mt-6 grid gap-5 lg:grid-cols-2">
+        <div className="aspect-square animate-pulse rounded-3xl bg-[var(--surface)]" />
+        <div className="h-[520px] animate-pulse rounded-3xl bg-[var(--surface)]" />
+      </div>
+    </main>
+  );
+}
+
+async function ProductContent({ params }: ProductPageProps) {
   const { slug } = await params;
   const product = await getPublicProductBySlug(slug);
 
