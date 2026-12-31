@@ -42,9 +42,9 @@ async function AccountShell({ children }: { children: ReactNode }) {
   const initial = session.user.name.trim().charAt(0) || "ن";
 
   return (
-    <main className="min-h-dvh bg-[var(--background)] px-3 py-5 sm:px-5 sm:py-8">
-      <div className="mx-auto max-w-6xl">
-        <header className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3 shadow-[0_8px_28px_rgba(90,48,64,0.045)] sm:px-5">
+    <main className="min-h-dvh bg-[var(--background)] px-3 py-[max(1.25rem,env(safe-area-inset-top))] sm:px-5 sm:py-8">
+      <div className="mx-auto w-full max-w-6xl">
+        <header className="flex min-w-0 flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-3 py-3 shadow-[0_8px_28px_rgba(90,48,64,0.045)] sm:gap-3 sm:px-5">
           <div className="flex min-w-0 items-center gap-3">
             <Link
               href="/"
@@ -54,12 +54,12 @@ async function AccountShell({ children }: { children: ReactNode }) {
               ن
             </Link>
             <div className="min-w-0">
-              <p className="font-black tracking-tight">حساب کاربری نوورا</p>
+              <p className="text-[13px] font-black tracking-tight sm:text-sm">حساب کاربری نوورا</p>
               <p className="mt-0.5 truncate text-xs text-[var(--muted)]">مدیریت اطلاعات و خریدهای شما</p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             <div className="hidden min-w-0 items-center gap-2 rounded-xl bg-[var(--background)] px-3 py-2 sm:flex">
               <span className="grid size-8 shrink-0 place-items-center rounded-full bg-[var(--surface-soft)] text-sm font-black text-[var(--primary-dark)]">
                 {initial}
@@ -68,7 +68,7 @@ async function AccountShell({ children }: { children: ReactNode }) {
             </div>
             <Link
               href="/"
-              className="inline-flex h-10 items-center gap-2 rounded-xl border border-[var(--border)] px-3 text-xs font-bold text-[var(--muted)] transition hover:border-[var(--primary)] hover:bg-[var(--surface-soft)] hover:text-[var(--primary-dark)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)]"
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-[var(--border)] px-2.5 py-2 text-[11px] font-bold sm:gap-2 sm:px-3 sm:text-xs text-[var(--muted)] transition hover:border-[var(--primary)] hover:bg-[var(--surface-soft)] hover:text-[var(--primary-dark)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)]"
             >
               <span className="hidden sm:inline">بازگشت به فروشگاه</span>
               <span className="sm:hidden">فروشگاه</span>
@@ -77,7 +77,7 @@ async function AccountShell({ children }: { children: ReactNode }) {
           </div>
         </header>
 
-        <div className="mt-5 grid items-start gap-5 lg:grid-cols-[248px_minmax(0,1fr)]">
+        <div className="mt-4 grid min-w-0 items-start gap-4 sm:mt-5 sm:gap-5 lg:grid-cols-[248px_minmax(0,1fr)]">
           <aside className="min-w-0 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-2.5 shadow-[0_8px_28px_rgba(90,48,64,0.035)] lg:sticky lg:top-5 lg:p-3">
             <div className="hidden items-center gap-2 px-3 pb-3 pt-2 lg:flex">
               <span className="grid size-8 place-items-center rounded-lg bg-[var(--surface-soft)] text-[var(--primary)]">
