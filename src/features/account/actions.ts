@@ -2,13 +2,14 @@
 
 import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
-import { and, asc, eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 
 import { customerAddress } from "@/lib/db/store-schema";
 import { user } from "@/lib/db/auth-schema";
 import { db } from "@/lib/db";
 import { requireCustomer } from "@/features/account/access";
+import { registrationDetailsSchema } from "@/features/auth/registration-validation";
 
 import type { AccountActionState } from "@/features/account/action-state";
 
@@ -24,17 +25,7 @@ function optionalValue(value: FormDataEntryValue | null): string | undefined {
   return trimmed ? trimmed : undefined;
 }
 
-const profileSchema = z.object({
-  name: z.string().trim().min(2, "نام باید حداقل ۲ نویسه باشد.").max(100, "نام بیش از حد طولانی است."),
-  phoneNumber: z
-    .string()
-    .trim()
-    .transform(toLatinDigits)
-    .refine(
-      (value) => value === "" || /^(09\d{9}|\+?989\d{9})$/.test(value),
-      "شماره همراه را با قالب 09xxxxxxxxx وارد کنید.",
-    ),
-});
+const profileSchema = registrationDetailsSchema;
 
 export async function updateCustomerProfile(
   _previousState: AccountActionState,
@@ -42,24 +33,29 @@ export async function updateCustomerProfile(
 ): Promise<AccountActionState> {
   const customer = await requireCustomer();
   const parsed = profileSchema.safeParse({
-    name: String(formData.get("name") ?? ""),
-    phoneNumber: String(formData.get("phoneNumber") ?? ""),
+    firstName: String(formData.get("firstName") ?? ""),
+    lastName: String(formData.get("lastName") ?? ""),
+    contactPhone: String(formData.get("contactPhone") ?? ""),
   });
 
   if (!parsed.success) {
     return {
       status: "error",
-      message: "لطفاً اطلاعات مشخص‌شده را اصلاح کنید.",
+      message: "لطفاً نام، نام خانوادگی و شماره موبایل را بررسی کنید.",
       fieldErrors: parsed.error.flatten().fieldErrors,
     };
   }
+
+  const data = parsed.data;
 
   try {
     await db
       .update(user)
       .set({
-        name: parsed.data.name,
-        phoneNumber: parsed.data.phoneNumber || null,
+        name: data.firstName + " " + data.lastName,
+        firstName: data.firstName,
+        lastName: data.lastName,
+        contactPhone: data.contactPhone,
         updatedAt: new Date(),
       })
       .where(eq(user.id, customer.id));
@@ -68,7 +64,7 @@ export async function updateCustomerProfile(
     if (code === "23505") {
       return {
         status: "error",
-        message: "این شماره همراه قبلاً برای حساب دیگری ثبت شده است.",
+        message: "این شماره موبایل قبلاً برای حساب دیگری ثبت شده است.",
       };
     }
     console.error("[account] Profile update failed.", {
@@ -100,7 +96,6 @@ const addressSchema = z.object({
   buildingNumber: z.string().trim().max(30),
   unit: z.string().trim().max(30),
   deliveryNote: z.string().trim().max(400, "توضیحات بیش از حد طولانی است."),
-  isDefault: z.boolean(),
 });
 
 function readAddressForm(formData: FormData) {
@@ -115,7 +110,6 @@ function readAddressForm(formData: FormData) {
     buildingNumber: String(formData.get("buildingNumber") ?? "").trim(),
     unit: String(formData.get("unit") ?? "").trim(),
     deliveryNote: String(formData.get("deliveryNote") ?? "").trim(),
-    isDefault: formData.get("isDefault") === "on",
   };
 }
 
@@ -141,23 +135,15 @@ export async function saveCustomerAddress(
     const saved = await db.transaction(async (tx) => {
       await tx.select({ id: user.id }).from(user).where(eq(user.id, customer.id)).for("update");
 
-      const currentAddresses = await tx
+      const [activeAddress] = await tx
         .select({ id: customerAddress.id })
         .from(customerAddress)
-        .where(eq(customerAddress.userId, customer.id));
+        .where(and(eq(customerAddress.userId, customer.id), eq(customerAddress.isActive, true)))
+        .limit(1);
 
       const isEditing = Boolean(raw.id);
-      if (isEditing && !currentAddresses.some((item) => item.id === raw.id)) {
-        return false;
-      }
-
-      const makeDefault = data.isDefault || (!isEditing && currentAddresses.length === 0);
-      if (makeDefault) {
-        await tx
-          .update(customerAddress)
-          .set({ isDefault: false, updatedAt: new Date() })
-          .where(eq(customerAddress.userId, customer.id));
-      }
+      if (isEditing && activeAddress?.id !== raw.id) return false;
+      if (!isEditing && activeAddress) return false;
 
       const values = {
         recipientName: data.recipientName,
@@ -169,7 +155,8 @@ export async function saveCustomerAddress(
         buildingNumber: data.buildingNumber || null,
         unit: data.unit || null,
         deliveryNote: data.deliveryNote || null,
-        isDefault: makeDefault,
+        isDefault: true,
+        isActive: true,
         updatedAt: new Date(),
       };
 
@@ -177,7 +164,13 @@ export async function saveCustomerAddress(
         await tx
           .update(customerAddress)
           .set(values)
-          .where(and(eq(customerAddress.id, raw.id), eq(customerAddress.userId, customer.id)));
+          .where(
+            and(
+              eq(customerAddress.id, raw.id),
+              eq(customerAddress.userId, customer.id),
+              eq(customerAddress.isActive, true),
+            ),
+          );
       } else {
         await tx.insert(customerAddress).values({
           id: randomUUID(),
@@ -190,9 +183,19 @@ export async function saveCustomerAddress(
     });
 
     if (!saved) {
-      return { status: "error", message: "نشانی موردنظر پیدا نشد. صفحه را تازه‌سازی کنید." };
+      return {
+        status: "error",
+        message: "برای هر حساب فقط یک نشانی فعال وجود دارد. صفحه را تازه‌سازی کنید.",
+      };
     }
   } catch (error) {
+    const code = (error as { code?: string } | null)?.code;
+    if (code === "23505") {
+      return {
+        status: "error",
+        message: "نشانی فعال دیگری برای این حساب ثبت شده است. صفحه را تازه‌سازی کنید.",
+      };
+    }
     console.error("[account] Address save failed.", {
       reason: error instanceof Error ? error.message : "UNKNOWN",
     });
@@ -201,51 +204,7 @@ export async function saveCustomerAddress(
 
   revalidatePath("/account");
   revalidatePath("/account/addresses");
-  return { status: "success", message: raw.id ? "نشانی ویرایش شد." : "نشانی جدید ثبت شد." };
-}
-
-export async function setDefaultCustomerAddress(
-  _previousState: AccountActionState,
-  formData: FormData,
-): Promise<AccountActionState> {
-  const customer = await requireCustomer();
-  const addressId = String(formData.get("id") ?? "").trim();
-
-  if (!addressId || addressId.length > 100) {
-    return { status: "error", message: "نشانی انتخاب‌شده معتبر نیست." };
-  }
-
-  const changed = await db.transaction(async (tx) => {
-    await tx.select({ id: user.id }).from(user).where(eq(user.id, customer.id)).for("update");
-
-    const target = await tx
-      .select({ id: customerAddress.id })
-      .from(customerAddress)
-      .where(and(eq(customerAddress.id, addressId), eq(customerAddress.userId, customer.id)))
-      .limit(1);
-
-    if (target.length === 0) return false;
-
-    await tx
-      .update(customerAddress)
-      .set({ isDefault: false, updatedAt: new Date() })
-      .where(eq(customerAddress.userId, customer.id));
-
-    await tx
-      .update(customerAddress)
-      .set({ isDefault: true, updatedAt: new Date() })
-      .where(and(eq(customerAddress.id, addressId), eq(customerAddress.userId, customer.id)));
-
-    return true;
-  });
-
-  if (!changed) {
-    return { status: "error", message: "نشانی انتخاب‌شده پیدا نشد." };
-  }
-
-  revalidatePath("/account");
-  revalidatePath("/account/addresses");
-  return { status: "success", message: "نشانی پیش‌فرض تغییر کرد." };
+  return { status: "success", message: raw.id ? "نشانی پیش‌فرض به‌روزرسانی شد." : "نشانی پیش‌فرض ثبت شد." };
 }
 
 export async function deleteCustomerAddress(
@@ -259,45 +218,36 @@ export async function deleteCustomerAddress(
     return { status: "error", message: "نشانی انتخاب‌شده معتبر نیست." };
   }
 
-  const deleted = await db.transaction(async (tx) => {
+  const archived = await db.transaction(async (tx) => {
     await tx.select({ id: user.id }).from(user).where(eq(user.id, customer.id)).for("update");
 
     const [target] = await tx
-      .select({ id: customerAddress.id, isDefault: customerAddress.isDefault })
+      .select({ id: customerAddress.id })
       .from(customerAddress)
-      .where(and(eq(customerAddress.id, addressId), eq(customerAddress.userId, customer.id)))
+      .where(
+        and(
+          eq(customerAddress.id, addressId),
+          eq(customerAddress.userId, customer.id),
+          eq(customerAddress.isActive, true),
+        ),
+      )
       .limit(1);
 
     if (!target) return false;
 
     await tx
-      .delete(customerAddress)
-      .where(and(eq(customerAddress.id, addressId), eq(customerAddress.userId, customer.id)));
-
-    if (target.isDefault) {
-      const [nextAddress] = await tx
-        .select({ id: customerAddress.id })
-        .from(customerAddress)
-        .where(eq(customerAddress.userId, customer.id))
-        .orderBy(asc(customerAddress.createdAt))
-        .limit(1);
-
-      if (nextAddress) {
-        await tx
-          .update(customerAddress)
-          .set({ isDefault: true, updatedAt: new Date() })
-          .where(eq(customerAddress.id, nextAddress.id));
-      }
-    }
+      .update(customerAddress)
+      .set({ isActive: false, isDefault: false, updatedAt: new Date() })
+      .where(eq(customerAddress.id, target.id));
 
     return true;
   });
 
-  if (!deleted) {
-    return { status: "error", message: "نشانی انتخاب‌شده پیدا نشد." };
+  if (!archived) {
+    return { status: "error", message: "نشانی فعال موردنظر پیدا نشد." };
   }
 
   revalidatePath("/account");
   revalidatePath("/account/addresses");
-  return { status: "success", message: "نشانی حذف شد." };
+  return { status: "success", message: "نشانی از حساب شما حذف شد." };
 }
