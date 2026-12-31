@@ -107,8 +107,8 @@ export function AuthForm({
     window.setTimeout(() => {
       applyMode(nextMode);
       setSheetState("arriving");
-      window.setTimeout(() => setSheetState("idle"), 390);
-    }, 300);
+      window.setTimeout(() => setSheetState("idle"), 640);
+    }, 480);
   }
   const googleEnabled = process.env.NEXT_PUBLIC_GOOGLE_OAUTH_ENABLED === "true";
   const [name, setName] = useState("");
