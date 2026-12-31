@@ -123,17 +123,6 @@ export function CartPage() {
       </div>
 
       {items.length === 0 ? (
-        <section className="mt-6 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-7 text-center">
-          <p className="text-sm font-bold">بارگذاری قیمت و موجودی محصولات انجام نشد.</p>
-          <button
-            type="button"
-            onClick={() => setRetry((value) => value + 1)}
-            className="mt-4 rounded-xl bg-[var(--primary)] px-5 py-2.5 text-xs font-bold text-white"
-          >
-            تلاش دوباره
-          </button>
-        </section>
-      ) : failed ? (
         <section className="mt-7 rounded-3xl border border-dashed border-[var(--border)] bg-[var(--surface)] px-5 py-14 text-center">
           <span className="mx-auto grid size-16 place-items-center rounded-2xl bg-[var(--surface-soft)] text-[var(--primary)]">
             <ShoppingBag size={28} />
@@ -143,6 +132,17 @@ export function CartPage() {
           <Link href="/shop" className="mt-5 inline-flex min-h-11 items-center justify-center rounded-xl bg-[var(--primary)] px-6 text-xs font-bold text-white transition hover:bg-[var(--primary-dark)]">
             مشاهدهٔ فروشگاه
           </Link>
+        </section>
+      ) : failed ? (
+        <section className="mt-6 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-7 text-center">
+          <p className="text-sm font-bold">بارگذاری قیمت و موجودی محصولات انجام نشد.</p>
+          <button
+            type="button"
+            onClick={() => setRetry((value) => value + 1)}
+            className="mt-4 rounded-xl bg-[var(--primary)] px-5 py-2.5 text-xs font-bold text-white"
+          >
+            تلاش دوباره
+          </button>
         </section>
       ) : (
         <div className="mt-6 grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_280px]">
