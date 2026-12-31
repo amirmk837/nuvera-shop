@@ -47,7 +47,7 @@ export async function getPublicProducts({
 
   const normalizedQuery = query?.trim().slice(0, 80);
   if (normalizedQuery) {
-    const pattern = `%${normalizedQuery.replace(/[\\\\%_]/g, "\\\\$&")}%`;
+    const pattern = `%${normalizedQuery.replace(/[\\%_]/g, "\\    const pattern = `%${normalizedQuery.replace(/[\\\\%_]/g, "\\\\$&")}%`;")}%`;
     const searchCondition = or(
       ilike(product.title, pattern),
       ilike(product.brand, pattern),
@@ -57,8 +57,12 @@ export async function getPublicProducts({
   }
 
   const where = and(...conditions);
-  const currentPage = Math.max(1, Math.min(999, Math.floor(page)));
-  const effectivePrice = sql`coalesce(${product.discountedPriceToman}, ${product.priceToman})`;
+  const effectivePrice = sql`case
+    when ${product.discountedPriceToman} is not null
+      and ${product.discountedPriceToman} < ${product.priceToman}
+    then ${product.discountedPriceToman}
+    else ${product.priceToman}
+  end`;
   const orderBy =
     sort === "price-asc"
       ? [asc(effectivePrice), desc(product.createdAt)]
@@ -66,43 +70,47 @@ export async function getPublicProducts({
         ? [desc(effectivePrice), desc(product.createdAt)]
         : [desc(product.isFeatured), desc(product.createdAt), asc(product.title)];
 
-  const [items, totalRows] = await Promise.all([
-    db
-      .select({
-        id: product.id,
-        title: product.title,
-        slug: product.slug,
-        brand: product.brand,
-        shortDescription: product.shortDescription,
-        priceToman: product.priceToman,
-        discountedPriceToman: product.discountedPriceToman,
-        stockQuantity: product.stockQuantity,
-        images: product.images,
-        isFeatured: product.isFeatured,
-        categoryName: category.name,
-        categorySlug: category.slug,
-      })
-      .from(product)
-      .innerJoin(category, eq(product.categoryId, category.id))
-      .where(where)
-      .orderBy(...orderBy)
-      .limit(PAGE_SIZE)
-      .offset((currentPage - 1) * PAGE_SIZE),
-    db
-      .select({ value: count() })
-      .from(product)
-      .innerJoin(category, eq(product.categoryId, category.id))
-      .where(where),
-  ]);
+  const [totalRows] = await db
+    .select({ value: count() })
+    .from(product)
+    .innerJoin(category, eq(product.categoryId, category.id))
+    .where(where);
 
-  const total = totalRows[0]?.value ?? 0;
+  const total = totalRows?.value ?? 0;
+  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const currentPage = Math.min(
+    Math.max(1, Math.floor(Number.isFinite(page) ? page : 1)),
+    totalPages,
+  );
+
+  const items = await db
+    .select({
+      id: product.id,
+      title: product.title,
+      slug: product.slug,
+      brand: product.brand,
+      shortDescription: product.shortDescription,
+      priceToman: product.priceToman,
+      discountedPriceToman: product.discountedPriceToman,
+      stockQuantity: product.stockQuantity,
+      images: product.images,
+      isFeatured: product.isFeatured,
+      categoryName: category.name,
+      categorySlug: category.slug,
+    })
+    .from(product)
+    .innerJoin(category, eq(product.categoryId, category.id))
+    .where(where)
+    .orderBy(...orderBy)
+    .limit(PAGE_SIZE)
+    .offset((currentPage - 1) * PAGE_SIZE);
 
   return {
     items,
     total,
     page: currentPage,
     pageSize: PAGE_SIZE,
-    totalPages: Math.max(1, Math.ceil(total / PAGE_SIZE)),
+    totalPages,
   };
 }
 
