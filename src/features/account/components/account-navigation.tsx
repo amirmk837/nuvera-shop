@@ -16,7 +16,7 @@ export function AccountNavigation() {
   const pathname = usePathname();
 
   return (
-    <nav aria-label="بخش‌های حساب کاربری" className="scrollbar-none flex gap-1 overflow-x-auto lg:grid lg:overflow-visible">
+    <nav aria-label="بخش‌های حساب کاربری" className="account-navigation scrollbar-none flex min-w-0 snap-x snap-proximity touch-pan-x gap-1 overflow-x-auto scroll-px-2 pb-1 lg:grid lg:overflow-visible lg:pb-0">
       {items.map(({ href, label, icon: Icon }) => {
         const active = href === "/account" ? pathname === href : pathname.startsWith(href);
 
@@ -26,7 +26,7 @@ export function AccountNavigation() {
             href={href}
             aria-current={active ? "page" : undefined}
             className={[
-              "group flex min-h-11 shrink-0 items-center gap-2 rounded-xl px-3 py-2.5 text-xs font-semibold transition sm:text-sm",
+              "group flex min-h-11 min-w-max shrink-0 snap-start items-center gap-2 rounded-xl px-3 py-2.5 text-[11px] font-semibold transition sm:text-sm",
               active
                 ? "bg-[var(--surface-soft)] text-[var(--primary-dark)] shadow-sm"
                 : "text-[var(--muted)] hover:bg-[var(--background)] hover:text-[var(--foreground)]",
