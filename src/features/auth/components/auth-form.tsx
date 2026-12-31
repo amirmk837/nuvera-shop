@@ -249,10 +249,10 @@ export function AuthForm({
             </div>
 
             <div className="mb-7">
-              <span className="inline-flex size-12 items-center justify-center rounded-2xl bg-[var(--surface-soft)] text-[var(--primary)]">
+              <span className="inline-flex size-12 shrink-0 items-center justify-center rounded-2xl bg-[var(--surface-soft)] text-[var(--primary)]">
                 {isRegister ? <UserRound size={23} /> : <Sparkles size={23} />}
               </span>
-              <p className="mt-5 text-xs font-bold tracking-[0.18em] text-[var(--primary)]">
+              <p className="mt-5 text-[10px] font-bold tracking-[0.16em] text-[var(--primary)] sm:text-xs sm:tracking-[0.18em]">
                 {isRegister ? "CREATE YOUR ACCOUNT" : "WELCOME BACK"}
               </p>
               <h1 className="mt-2 max-w-[22ch] text-[clamp(1.45rem,3.2vw,2.15rem)] font-black leading-[1.5] tracking-tight text-pretty text-[var(--foreground)]">
@@ -290,9 +290,9 @@ export function AuthForm({
             )}
 
             {successMessage && (
-              <div role="status" className="mb-5 flex gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm leading-7 text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950/30 dark:text-emerald-200">
+              <div role="status" className="mb-5 flex min-w-0 gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-[13px] leading-7 sm:text-sm text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950/30 dark:text-emerald-200">
                 <CheckCircle2 size={18} className="mt-1 shrink-0" />
-                <div>
+                <div className="min-w-0 break-words">
                   {successMessage}
                   {verificationEmail && (
                     <button
@@ -310,7 +310,7 @@ export function AuthForm({
 
             <form onSubmit={handleSubmit} className="grid min-w-0 gap-4 sm:gap-[18px]">
               {isRegister && (
-                <label className="grid gap-2">
+                <label className="grid min-w-0 gap-2">
                   <span className="text-sm font-semibold">نام و نام خانوادگی</span>
                   <span className="relative block">
                     <UserRound aria-hidden="true" className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-[var(--muted)]" size={18} />
@@ -328,7 +328,7 @@ export function AuthForm({
                 </label>
               )}
 
-              <label className="grid gap-2">
+              <label className="grid min-w-0 gap-2">
                 <span className="text-sm font-semibold">آدرس ایمیل</span>
                 <span className="relative block">
                   <Mail aria-hidden="true" className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-[var(--muted)]" size={18} />
@@ -378,7 +378,7 @@ export function AuthForm({
               </label>
 
               {errorMessage && (
-                <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-3 text-sm leading-6 text-red-700 dark:border-red-900/60 dark:bg-red-950/30 dark:text-red-300">
+                <p role="alert" className="break-words rounded-xl border border-red-200 bg-red-50 px-3.5 py-3 text-[13px] leading-6 sm:text-sm text-red-700 dark:border-red-900/60 dark:bg-red-950/30 dark:text-red-300">
                   {errorMessage}
                 </p>
               )}
