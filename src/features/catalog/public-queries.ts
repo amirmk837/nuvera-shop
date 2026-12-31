@@ -47,7 +47,7 @@ export async function getPublicProducts({
 
   const normalizedQuery = query?.trim().slice(0, 80);
   if (normalizedQuery) {
-    const pattern = `%${normalizedQuery.replace(/[\\%_]/g, "\\    const pattern = `%${normalizedQuery.replace(/[\\\\%_]/g, "\\\\$&")}%`;")}%`;
+    const pattern = `%${normalizedQuery.replace(/[\\%_]/g, "\\$&")}%`;
     const searchCondition = or(
       ilike(product.title, pattern),
       ilike(product.brand, pattern),
