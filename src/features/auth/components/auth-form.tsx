@@ -219,7 +219,6 @@ export function AuthForm({
         <Link
           href="/"
           aria-label="بازگشت به فروشگاه"
-          title="بازگشت به فروشگاه"
           className="auth-back-link mb-3 inline-grid size-10 place-items-center rounded-xl text-[var(--muted)] transition hover:text-[var(--primary-dark)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)]"
         >
           <ArrowLeft size={17} />
