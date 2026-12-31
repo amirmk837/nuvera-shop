@@ -57,10 +57,10 @@ function AuthBrandPanel({ isRegister }: { isRegister: boolean }) {
       <div className="relative z-10 grid min-w-0 grid-cols-2 gap-3">
         <div className="min-w-0 rounded-2xl border border-[var(--primary)]/15 bg-[var(--surface)]/85 p-3.5 shadow-sm sm:p-4">
           <ShieldCheck size={19} className="text-[var(--primary)]" />
-          <p className="mt-3 text-sm font-bold text-[var(--foreground)]">حساب امن</p>
-          <p className="mt-1 text-xs leading-6 text-[var(--muted)]">حفاظت از اطلاعات و دسترسی شما</p>
+          <p className="mt-3 text-sm font-bold leading-6 text-[var(--foreground)]">حساب امن</p>
+          <p className="mt-1 text-xs leading-6 text-pretty text-[var(--muted)]">حفاظت از اطلاعات و دسترسی شما</p>
         </div>
-        <div className="rounded-2xl border border-[var(--primary)]/10 bg-[var(--surface)]/75 p-4">
+        <div className="min-w-0 rounded-2xl border border-[var(--primary)]/15 bg-[var(--surface)]/85 p-3.5 shadow-sm sm:p-4">
           <UserRound size={19} className="text-[var(--primary)]" />
           <p className="mt-3 text-sm font-bold text-[var(--foreground)]">
             {isRegister ? "شروعی ساده" : "همراه همیشگی"}
