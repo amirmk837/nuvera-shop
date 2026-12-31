@@ -62,13 +62,13 @@ export const auth = betterAuth({
         to: user.email,
         subject: "تأیید آدرس ایمیل نوورا",
         heading: "ایمیل خود را تأیید کنید",
-        message: "برای فعال‌سازی حساب کاربری نوورا، آدرس ایمیل خود را با استفاده از پیوند زیر تأیید کنید.",
+        message: "تأیید آدرس ایمیل اختیاری است. برای تأیید مالکیت ایمیل خود، پیوند زیر را باز کنید.",
         actionLabel: "تأیید ایمیل",
         url
       });
     },
     sendOnSignUp: true,
-    sendOnSignIn: true,
+    sendOnSignIn: false,
     autoSignInAfterVerification: true,
     expiresIn: 60 * 60
   },
