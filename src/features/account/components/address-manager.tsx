@@ -48,18 +48,18 @@ function AddressActionForm({
 
 export function AddressManager({ addresses }: { addresses: CustomerAddress[] }) {
   return (
-    <div className="grid gap-5">
+    <div className="grid min-w-0 gap-5">
       <section className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-[0_8px_28px_rgba(90,48,64,0.035)]">
-        <div className="flex items-center gap-3 border-b border-[var(--border)] px-5 py-4 sm:px-6">
+        <div className="flex min-w-0 items-center gap-3 border-b border-[var(--border)] px-4 py-4 sm:px-6">
           <span className="grid size-10 place-items-center rounded-xl bg-[var(--surface-soft)] text-[var(--primary)]">
             <MapPin size={19} />
           </span>
-          <div>
+          <div className="min-w-0">
             <h2 className="font-black">افزودن نشانی جدید</h2>
-            <p className="mt-1 text-[11px] text-[var(--muted)]">نشانی محل تحویل سفارش را ذخیره کنید.</p>
+            <p className="mt-1 text-[11px] leading-5 text-pretty text-[var(--muted)]">نشانی محل تحویل سفارش را ذخیره کنید.</p>
           </div>
         </div>
-        <div className="p-5 sm:p-6">
+        <div className="p-4 sm:p-6">
           <AddressForm />
         </div>
       </section>
@@ -96,7 +96,7 @@ export function AddressManager({ addresses }: { addresses: CustomerAddress[] }) 
                   </span>
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <h3 className="font-black">{address.recipientName}</h3>
+                      <h3 className="break-words font-black">{address.recipientName}</h3>
                       {address.isDefault && (
                         <span className="inline-flex items-center gap-1 rounded-full bg-[var(--surface-soft)] px-2.5 py-1 text-[10px] font-bold text-[var(--primary-dark)]">
                           <Check size={12} /> نشانی پیش‌فرض
@@ -104,7 +104,7 @@ export function AddressManager({ addresses }: { addresses: CustomerAddress[] }) 
                       )}
                       <span className="text-[10px] text-[var(--muted)]">نشانی {index + 1}</span>
                     </div>
-                    <p className="mt-2 text-sm leading-7 text-[var(--foreground)]">
+                    <p className="mt-2 break-words text-[13px] leading-7 text-[var(--foreground)] sm:text-sm">
                       {address.province}، {address.city}، {address.addressLine}
                     </p>
                     <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[11px] leading-6 text-[var(--muted)]">
@@ -114,7 +114,7 @@ export function AddressManager({ addresses }: { addresses: CustomerAddress[] }) 
                       {address.unit && <span>واحد: {address.unit}</span>}
                     </div>
                     {address.deliveryNote && (
-                      <p className="mt-2 rounded-lg bg-[var(--background)] px-3 py-2 text-xs leading-6 text-[var(--muted)]">
+                      <p className="mt-2 break-words rounded-lg bg-[var(--background)] px-3 py-2 text-xs leading-6 text-[var(--muted)]">
                         توضیحات تحویل: {address.deliveryNote}
                       </p>
                     )}
@@ -122,17 +122,17 @@ export function AddressManager({ addresses }: { addresses: CustomerAddress[] }) 
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2 border-t border-[var(--border)] bg-[var(--background)]/65 px-4 py-3 sm:px-5">
+              <div className="flex flex-wrap items-center gap-2 border-t border-[var(--border)] bg-[var(--background)]/65 px-3 py-3 sm:px-5">
                 {!address.isDefault && (
                   <AddressActionForm addressId={address.id} actionType="default" />
                 )}
                 <AddressActionForm addressId={address.id} actionType="delete" />
-                <details className="group min-w-0">
-                  <summary className="flex h-9 cursor-pointer list-none items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 text-xs font-bold transition hover:border-[var(--primary)] hover:text-[var(--primary-dark)] [&::-webkit-details-marker]:hidden">
+                <details className="group min-w-0 max-w-full">
+                  <summary className="flex min-h-9 max-w-full cursor-pointer list-none items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-xs font-bold transition hover:border-[var(--primary)] hover:text-[var(--primary-dark)] [&::-webkit-details-marker]:hidden">
                     <Pencil size={13} />
                     ویرایش
                   </summary>
-                  <div className="mt-3 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5">
+                  <div className="mt-3 w-full min-w-0 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3 sm:p-5">
                     <AddressForm address={address} compact />
                   </div>
                 </details>
