@@ -17,7 +17,7 @@ import {
 import { authClient } from "@/lib/auth-client";
 
 const inputClass =
-  "h-12 w-full rounded-xl border border-[var(--border)] bg-[var(--background)]/55 px-11 text-sm text-[var(--foreground)] outline-none transition placeholder:text-[var(--muted)]/70 hover:border-[var(--primary)]/45 focus:border-[var(--primary)] focus:bg-[var(--surface)] focus:ring-4 focus:ring-[var(--primary)]/10";
+  "h-12 min-w-0 w-full rounded-xl border border-[var(--border)] bg-[var(--background)]/55 px-11 text-[13px] text-[var(--foreground)] outline-none transition placeholder:text-[var(--muted)]/70 hover:border-[var(--primary)]/45 focus:border-[var(--primary)] focus:bg-[var(--surface)] focus:ring-4 focus:ring-[var(--primary)]/10 sm:text-sm";
 
 export function ResetPasswordForm({ token }: { token: string | null }) {
   const router = useRouter();
@@ -67,13 +67,13 @@ export function ResetPasswordForm({ token }: { token: string | null }) {
       <div aria-hidden="true" className="pointer-events-none absolute -right-32 -top-32 size-80 rounded-full bg-[var(--primary)]/8 blur-3xl" />
       <div aria-hidden="true" className="pointer-events-none absolute -bottom-40 -left-28 size-96 rounded-full bg-[var(--primary)]/8 blur-3xl" />
 
-      <section className="relative w-full max-w-[480px] overflow-hidden rounded-[28px] border border-[var(--border)] bg-[var(--surface)] p-5 shadow-[0_28px_90px_rgba(115,66,82,0.12)] sm:p-9">
-        <div className="mb-7 flex items-center justify-between gap-3">
-          <Link href="/login" className="inline-flex min-h-10 items-center gap-2 rounded-xl px-3 text-xs font-bold text-[var(--muted)] transition hover:bg-[var(--surface-soft)] hover:text-[var(--primary-dark)] focus-visible:outline-2 focus-visible:outline-[var(--primary)]">
+      <section className="relative w-full max-w-[480px] min-w-0 rounded-[24px] border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[0_28px_90px_rgba(115,66,82,0.12)] sm:rounded-[28px] sm:p-9">
+        <div className="mb-6 flex min-w-0 items-center justify-between gap-2 sm:mb-7 sm:gap-3">
+          <Link href="/login" className="inline-flex min-h-10 min-w-0 items-center gap-1.5 rounded-xl px-2 py-2 text-[11px] font-bold sm:gap-2 sm:px-3 sm:text-xs text-[var(--muted)] transition hover:bg-[var(--surface-soft)] hover:text-[var(--primary-dark)] focus-visible:outline-2 focus-visible:outline-[var(--primary)]">
             <ArrowLeft size={15} />
             بازگشت به ورود
           </Link>
-          <span className="flex items-center gap-2 text-sm font-black tracking-tight">
+          <span className="flex shrink-0 items-center gap-2 text-sm font-black tracking-tight">
             <span className="grid size-9 place-items-center rounded-xl bg-[var(--surface-soft)] text-lg text-[var(--primary)]">ن</span>
             nuvera
           </span>
@@ -84,14 +84,14 @@ export function ResetPasswordForm({ token }: { token: string | null }) {
             <LockKeyhole size={23} />
           </span>
           <p className="mt-5 text-[10px] font-black tracking-[0.18em] text-[var(--primary)]">SECURE YOUR ACCOUNT</p>
-          <h1 className="mt-2 text-2xl font-black sm:text-3xl">انتخاب رمز عبور جدید</h1>
-          <p className="mt-2 text-sm leading-7 text-[var(--muted)]">
+          <h1 className="mt-2 text-[clamp(1.45rem,4vw,1.9rem)] font-black leading-[1.5] tracking-tight text-pretty">انتخاب رمز عبور جدید</h1>
+          <p className="mt-2 max-w-[48ch] text-[13px] leading-7 text-pretty text-[var(--muted)] sm:text-sm">
             رمز تازه‌ای انتخاب کنید که حداقل ۸ نویسه داشته باشد و در حساب دیگری از آن استفاده نکرده باشید.
           </p>
         </div>
 
         {!token && (
-          <div role="alert" className="mb-4 flex gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-3 text-sm leading-6 text-amber-800 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-300">
+          <div role="alert" className="mb-4 flex min-w-0 gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-3 text-sm leading-6 text-amber-800 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-300">
             <ShieldCheck size={17} className="mt-0.5 shrink-0" />
             پیوند بازیابی معتبر نیست یا منقضی شده است. درخواست پیوند تازه بدهید.
           </div>
@@ -99,7 +99,7 @@ export function ResetPasswordForm({ token }: { token: string | null }) {
 
         <form onSubmit={handleSubmit} className="grid gap-4">
           <label className="grid gap-2">
-            <span className="text-sm font-bold">رمز عبور جدید</span>
+            <span className="text-[13px] font-bold sm:text-sm">رمز عبور جدید</span>
             <span className="relative block">
               <LockKeyhole aria-hidden="true" className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-[var(--muted)]" size={18} />
               <input
@@ -159,7 +159,7 @@ export function ResetPasswordForm({ token }: { token: string | null }) {
           <button
             type="submit"
             disabled={loading || !token}
-            className="mt-1 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[var(--primary)] px-4 text-sm font-bold text-white shadow-md shadow-[var(--primary)]/20 transition hover:-translate-y-0.5 hover:bg-[var(--primary-dark)] disabled:translate-y-0 disabled:cursor-not-allowed disabled:opacity-60"
+            className="mt-1 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[var(--primary)] px-4 py-3 text-[13px] font-bold sm:text-sm text-white shadow-md shadow-[var(--primary)]/20 transition hover:-translate-y-0.5 hover:bg-[var(--primary-dark)] disabled:translate-y-0 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {loading ? <LoaderCircle size={18} className="animate-spin" /> : <CheckCircle2 size={17} />}
             {loading ? "در حال ذخیره..." : "ثبت رمز عبور جدید"}
