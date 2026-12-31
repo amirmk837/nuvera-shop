@@ -80,10 +80,10 @@ async function AccountOverview() {
               <span className="size-1.5 rounded-full bg-[var(--primary)]" />
               MY NUVERA
             </span>
-            <h1 className="mt-4 text-2xl font-black leading-relaxed sm:text-3xl">
+            <h1 className="mt-4 max-w-[24ch] break-words text-[clamp(1.45rem,3vw,2rem)] font-black leading-[1.55] tracking-tight text-pretty">
               سلام، {session.user.name}
             </h1>
-            <p className="mt-2 max-w-2xl text-sm leading-7 text-[var(--muted)]">
+            <p className="mt-2 max-w-[62ch] text-[clamp(.84rem,1vw,.95rem)] leading-7 text-pretty text-[var(--muted)] sm:leading-8">
               خوشحالیم که همراه نوورا هستید. از این بخش می‌توانید اطلاعات شخصی، نشانی‌های ارسال و سفارش‌های خود را یکجا مدیریت کنید.
             </p>
           </div>
@@ -101,7 +101,7 @@ async function AccountOverview() {
             <CalendarDays size={13} />
             عضویت از {joinedDate}
           </span>
-          <span className="max-w-full rounded-full border border-[var(--border)] px-3 py-1.5 text-xs text-[var(--muted)]" dir="ltr">
+          <span className="max-w-full break-all rounded-full border border-[var(--border)] px-3 py-1.5 text-[11px] text-[var(--muted)] sm:text-xs" dir="ltr">
             {session.user.email}
           </span>
         </div>
@@ -121,7 +121,7 @@ async function AccountOverview() {
             <Link
               key={href}
               href={href}
-              className="group rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-[0_6px_24px_rgba(90,48,64,0.035)] transition duration-200 hover:-translate-y-0.5 hover:border-[var(--primary)]/50 hover:shadow-[0_14px_32px_rgba(115,66,82,0.09)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)]"
+              className="group min-w-0 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[0_6px_24px_rgba(90,48,64,0.035)] sm:p-5 transition duration-200 hover:-translate-y-0.5 hover:border-[var(--primary)]/50 hover:shadow-[0_14px_32px_rgba(115,66,82,0.09)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)]"
             >
               <div className="flex items-start justify-between gap-3">
                 <span className="grid size-11 place-items-center rounded-xl bg-[var(--surface-soft)] text-[var(--primary)] transition group-hover:scale-105">
@@ -129,8 +129,8 @@ async function AccountOverview() {
                 </span>
                 <ArrowLeft size={17} className="mt-1 text-[var(--muted)] transition group-hover:-translate-x-1 group-hover:text-[var(--primary)]" />
               </div>
-              <h3 className="mt-5 font-black">{title}</h3>
-              <p className="mt-1 min-h-12 text-xs leading-6 text-[var(--muted)]">{description}</p>
+              <h3 className="mt-5 break-words text-[15px] font-black sm:text-base">{title}</h3>
+              <p className="mt-1 min-h-12 text-xs leading-6 text-pretty text-[var(--muted)]">{description}</p>
               <span className="mt-4 inline-flex rounded-lg bg-[var(--background)] px-3 py-2 text-[11px] font-bold text-[var(--primary-dark)]">
                 {accent}
               </span>
