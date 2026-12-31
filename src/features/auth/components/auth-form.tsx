@@ -12,8 +12,6 @@ import {
   LockKeyhole,
   LoaderCircle,
   Mail,
-  Phone,
-  ShieldCheck,
   Sparkles,
   UserRound,
 } from "lucide-react";
@@ -25,9 +23,9 @@ type AuthMode = "login" | "register";
 const inputClass =
   "h-12 w-full rounded-xl border border-[var(--border)] bg-[var(--background)]/55 px-4 text-sm text-[var(--foreground)] outline-none transition placeholder:text-[var(--muted)]/70 hover:border-[var(--primary)]/45 focus:border-[var(--primary)] focus:bg-[var(--surface)] focus:ring-4 focus:ring-[var(--primary)]/10 disabled:cursor-not-allowed disabled:opacity-60";
 
-function AuthBrandPanel({ isRegister }: { isRegister: boolean }) {
+function AuthBrandPanel() {
   return (
-    <aside className="auth-brand-panel relative hidden min-h-full min-w-0 flex-col justify-between overflow-hidden bg-[var(--surface-soft)] p-8 lg:flex xl:p-10 2xl:p-12">
+    <aside className="auth-brand-panel relative hidden min-h-full min-w-0 flex-col overflow-hidden bg-[var(--surface-soft)] p-8 lg:flex xl:p-10 2xl:p-12">
       <div aria-hidden="true" className="auth-brand-glow auth-brand-glow--top pointer-events-none absolute -left-24 -top-24 size-72 rounded-full bg-[var(--primary)]/10 blur-3xl" />
       <div aria-hidden="true" className="auth-brand-glow auth-brand-glow--bottom pointer-events-none absolute -bottom-28 -right-20 size-80 rounded-full bg-[var(--primary)]/10 blur-3xl" />
 
@@ -35,40 +33,13 @@ function AuthBrandPanel({ isRegister }: { isRegister: boolean }) {
         <span className="grid size-12 place-items-center rounded-2xl bg-[var(--primary)] text-2xl font-black text-white shadow-lg shadow-[var(--primary)]/20">
           ن
         </span>
-        <div>
-          <p className="text-xl font-black tracking-tight text-[var(--foreground)]">nuvera</p>
-          <p className="text-[10px] font-semibold tracking-[0.2em] text-[var(--primary-dark)]">BEAUTY, WITH CARE</p>
-        </div>
+        <p className="text-xl font-black tracking-tight text-[var(--foreground)]">nuvera</p>
       </div>
 
-      <div className="relative z-10 my-12">
-        <span className="inline-flex items-center gap-2 rounded-full border border-[var(--primary)]/20 bg-[var(--surface)]/70 px-3 py-1.5 text-xs font-semibold text-[var(--primary-dark)]">
-          <Sparkles size={14} />
-          مراقبت آگاهانه، انتخاب مطمئن
+      <div aria-hidden="true" className="relative z-10 flex flex-1 items-center justify-center">
+        <span className="grid size-40 place-items-center rounded-[2.5rem] border border-[var(--primary)]/15 bg-[var(--surface)]/35 text-7xl font-black text-[var(--primary)]/75 shadow-[0_24px_70px_rgba(115,66,82,0.10)] backdrop-blur-sm">
+          ن
         </span>
-        <h2 className="mt-6 max-w-[13ch] text-[clamp(1.8rem,3vw,2.65rem)] font-black leading-[1.48] tracking-tight text-pretty text-[var(--foreground)]">
-          زیبایی، از مراقبت آگاهانه آغاز می‌شود.
-        </h2>
-        <p className="mt-4 max-w-[36ch] text-[clamp(.875rem,1vw,.98rem)] leading-8 text-pretty text-[var(--muted)]">
-          تجربه‌ای آرام و ساده برای انتخاب محصولات مراقبت پوست، مو و زیبایی؛ همراه با اطلاعات حساب و سفارش‌های شما در یک فضای امن.
-        </p>
-      </div>
-
-      <div className="relative z-10 grid min-w-0 grid-cols-2 gap-3">
-        <div className="min-w-0 rounded-2xl border border-[var(--primary)]/15 bg-[var(--surface)]/85 p-3.5 shadow-sm sm:p-4">
-          <ShieldCheck size={19} className="text-[var(--primary)]" />
-          <p className="mt-3 text-sm font-bold leading-6 text-[var(--foreground)]">حساب امن</p>
-          <p className="mt-1 text-xs leading-6 text-pretty text-[var(--muted)]">حفاظت از اطلاعات و دسترسی شما</p>
-        </div>
-        <div className="min-w-0 rounded-2xl border border-[var(--primary)]/15 bg-[var(--surface)]/85 p-3.5 shadow-sm sm:p-4">
-          <UserRound size={19} className="text-[var(--primary)]" />
-          <p className="mt-3 text-sm font-bold text-[var(--foreground)]">
-            {isRegister ? "شروعی ساده" : "همراه همیشگی"}
-          </p>
-          <p className="mt-1 text-xs leading-6 text-[var(--muted)]">
-            {isRegister ? "ساخت حساب در چند قدم کوتاه" : "دسترسی سریع به حساب شما"}
-          </p>
-        </div>
       </div>
     </aside>
   );
@@ -244,7 +215,6 @@ export function AuthForm({
               <span className="grid size-11 place-items-center rounded-xl bg-[var(--primary)] text-xl font-black text-white shadow-md shadow-[var(--primary)]/20">ن</span>
               <div>
                 <p className="text-lg font-black tracking-tight">nuvera</p>
-                <p className="text-[9px] font-bold tracking-[0.2em] text-[var(--primary)]">BEAUTY, WITH CARE</p>
               </div>
             </div>
 
@@ -252,35 +222,10 @@ export function AuthForm({
               <span className="inline-flex size-12 shrink-0 items-center justify-center rounded-2xl bg-[var(--surface-soft)] text-[var(--primary)]">
                 {isRegister ? <UserRound size={23} /> : <Sparkles size={23} />}
               </span>
-              <p className="mt-5 text-[10px] font-bold tracking-[0.16em] text-[var(--primary)] sm:text-xs sm:tracking-[0.18em]">
-                {isRegister ? "CREATE YOUR ACCOUNT" : "WELCOME BACK"}
-              </p>
               <h1 className="mt-2 max-w-[22ch] text-[clamp(1.45rem,3.2vw,2.15rem)] font-black leading-[1.5] tracking-tight text-pretty text-[var(--foreground)]">
                 {isRegister ? "به خانوادهٔ نوورا بپیوندید" : "خوش برگشتید"}
               </h1>
-              <p className="mt-2 max-w-[42ch] text-[clamp(.84rem,1vw,.94rem)] leading-7 text-pretty text-[var(--muted)] sm:leading-8">
-                {isRegister
-                  ? "برای مدیریت خریدها و نشانی‌های خود، حساب کاربری بسازید."
-                  : "برای ادامهٔ تجربهٔ خرید و دسترسی به حساب خود وارد شوید."}
-              </p>
             </div>
-
-            {!isRegister && (
-              <div className="auth-method-switch mb-5 grid min-w-0 grid-cols-2 gap-1 rounded-xl border border-[var(--border)] bg-[var(--surface-soft)] p-1 sm:mb-6">
-                <span className="flex min-h-10 items-center justify-center rounded-lg bg-[var(--surface)] px-3 text-sm font-bold text-[var(--primary-dark)] shadow-sm">
-                  <Mail size={15} className="ml-2" />
-                  ورود با ایمیل
-                </span>
-                <span
-                  aria-disabled="true"
-                  title="ورود موبایلی در مرحله نهایی فعال می‌شود"
-                  className="flex min-h-10 items-center justify-center gap-2 rounded-lg px-2 text-xs font-medium text-[var(--muted)]/75"
-                >
-                  <Phone size={14} />
-                  موبایل · مرحله آخر
-                </span>
-              </div>
-            )}
 
             {passwordReset && !isRegister && (
               <div role="status" className="mb-5 flex gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm leading-6 text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950/30 dark:text-emerald-200">
@@ -434,13 +379,9 @@ export function AuthForm({
               </button>
             </p>
 
-            <p className="mt-4 flex items-center justify-center gap-2 text-[11px] text-[var(--muted)]">
-              <ShieldCheck size={14} />
-              اطلاعات حساب شما به‌صورت امن نگهداری می‌شود.
-            </p>
           </div>
 
-          <AuthBrandPanel isRegister={isRegister} />
+          <AuthBrandPanel />
           </section>
         </div>
       </div>
