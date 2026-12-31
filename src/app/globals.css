@@ -918,11 +918,11 @@ body {
   animation: auth-underlay-middle-settle 640ms ease-out both;
 }
 
-.auth-paper-stage[data-sheet-state="arriving"] .auth-form-column > :nth-child(2) {
+.auth-paper-stage[data-sheet-state="arriving"] .auth-form-column > .auth-heading {
   animation: auth-content-reveal 540ms 100ms cubic-bezier(.2, .75, .25, 1) both;
 }
 
-.auth-paper-stage[data-sheet-state="arriving"] .auth-form-column > :nth-child(3) {
+.auth-paper-stage[data-sheet-state="arriving"] .auth-form-column > .auth-method-switch {
   animation: auth-content-reveal 540ms 165ms cubic-bezier(.2, .75, .25, 1) both;
 }
 
