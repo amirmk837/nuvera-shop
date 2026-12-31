@@ -7,7 +7,7 @@ import { ArrowLeft, CheckCircle2, LoaderCircle, LockKeyhole, Mail, Sparkles } fr
 import { authClient } from "@/lib/auth-client";
 
 const inputClass =
-  "h-12 w-full rounded-xl border border-[var(--border)] bg-[var(--background)]/55 pr-11 pl-4 text-left text-sm text-[var(--foreground)] outline-none transition placeholder:text-[var(--muted)]/70 hover:border-[var(--primary)]/45 focus:border-[var(--primary)] focus:bg-[var(--surface)] focus:ring-4 focus:ring-[var(--primary)]/10";
+  "h-12 min-w-0 w-full rounded-xl border border-[var(--border)] bg-[var(--background)]/55 pr-11 pl-4 text-left text-[13px] text-[var(--foreground)] outline-none transition placeholder:text-[var(--muted)]/70 hover:border-[var(--primary)]/45 focus:border-[var(--primary)] focus:bg-[var(--surface)] focus:ring-4 focus:ring-[var(--primary)]/10 sm:text-sm";
 
 export function ForgotPasswordForm() {
   const [email, setEmail] = useState("");
@@ -44,13 +44,13 @@ export function ForgotPasswordForm() {
       <div aria-hidden="true" className="pointer-events-none absolute -right-32 -top-32 size-80 rounded-full bg-[var(--primary)]/8 blur-3xl" />
       <div aria-hidden="true" className="pointer-events-none absolute -bottom-40 -left-28 size-96 rounded-full bg-[var(--primary)]/8 blur-3xl" />
 
-      <section className="relative w-full max-w-[480px] overflow-hidden rounded-[28px] border border-[var(--border)] bg-[var(--surface)] p-5 shadow-[0_28px_90px_rgba(115,66,82,0.12)] sm:p-9">
-        <div className="mb-7 flex items-center justify-between gap-3">
-          <Link href="/login" className="inline-flex min-h-10 items-center gap-2 rounded-xl px-3 text-xs font-bold text-[var(--muted)] transition hover:bg-[var(--surface-soft)] hover:text-[var(--primary-dark)] focus-visible:outline-2 focus-visible:outline-[var(--primary)]">
+      <section className="relative w-full max-w-[480px] min-w-0 rounded-[24px] border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[0_28px_90px_rgba(115,66,82,0.12)] sm:rounded-[28px] sm:p-9">
+        <div className="mb-6 flex min-w-0 items-center justify-between gap-2 sm:mb-7 sm:gap-3">
+          <Link href="/login" className="inline-flex min-h-10 min-w-0 items-center gap-1.5 rounded-xl px-2 py-2 text-[11px] font-bold sm:gap-2 sm:px-3 sm:text-xs text-[var(--muted)] transition hover:bg-[var(--surface-soft)] hover:text-[var(--primary-dark)] focus-visible:outline-2 focus-visible:outline-[var(--primary)]">
             <ArrowLeft size={15} />
             بازگشت به ورود
           </Link>
-          <span className="flex items-center gap-2 text-sm font-black tracking-tight">
+          <span className="flex shrink-0 items-center gap-2 text-sm font-black tracking-tight">
             <span className="grid size-9 place-items-center rounded-xl bg-[var(--surface-soft)] text-lg text-[var(--primary)]">ن</span>
             nuvera
           </span>
@@ -61,16 +61,16 @@ export function ForgotPasswordForm() {
             <LockKeyhole size={23} />
           </span>
           <p className="mt-5 text-[10px] font-black tracking-[0.18em] text-[var(--primary)]">ACCOUNT RECOVERY</p>
-          <h1 className="mt-2 text-2xl font-black sm:text-3xl">بازیابی رمز عبور</h1>
-          <p className="mt-2 text-sm leading-7 text-[var(--muted)]">
+          <h1 className="mt-2 text-[clamp(1.45rem,4vw,1.9rem)] font-black leading-[1.5] tracking-tight text-pretty">بازیابی رمز عبور</h1>
+          <p className="mt-2 max-w-[48ch] text-[13px] leading-7 text-pretty text-[var(--muted)] sm:text-sm">
             ایمیل حساب خود را وارد کنید. اگر حسابی با این ایمیل وجود داشته باشد، پیوند بازیابی برای شما ارسال می‌شود.
           </p>
         </div>
 
         {sent ? (
-          <div role="status" className="flex gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm leading-7 text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950/30 dark:text-emerald-200">
+          <div role="status" className="flex min-w-0 gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-3.5 text-[13px] leading-7 sm:p-4 sm:text-sm text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950/30 dark:text-emerald-200">
             <CheckCircle2 size={20} className="mt-1 shrink-0" />
-            <span>در صورت وجود حساب با این ایمیل، پیوند بازیابی ارسال شده است. صندوق ورودی و پوشهٔ هرزنامه را بررسی کنید.</span>
+            <span className="min-w-0 text-pretty">در صورت وجود حساب با این ایمیل، پیوند بازیابی ارسال شده است. صندوق ورودی و پوشهٔ هرزنامه را بررسی کنید.</span>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="grid gap-4">
