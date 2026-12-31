@@ -1193,7 +1193,7 @@ body {
 
 .auth-form-column form > button[type="submit"],
 .auth-recovery-card form > button[type="submit"] {
-  background: linear-gradient(108deg, #a94f6b 0%, #b45772 54%, #bd637d 100%);
+  background: linear-gradient(108deg, #a94f6b 0%, #ae5571 54%, #b45772 100%);
   background-size: 165% 100%;
   box-shadow:
     0 9px 22px color-mix(in srgb, var(--primary-dark) 23%, transparent),
