@@ -248,7 +248,7 @@ export function AuthForm({
               </div>
             </div>
 
-            <div className="mb-7">
+            <div className="auth-heading mb-7">
               <span className="inline-flex size-12 shrink-0 items-center justify-center rounded-2xl bg-[var(--surface-soft)] text-[var(--primary)]">
                 {isRegister ? <UserRound size={23} /> : <Sparkles size={23} />}
               </span>
@@ -266,7 +266,7 @@ export function AuthForm({
             </div>
 
             {!isRegister && (
-              <div className="mb-5 grid min-w-0 grid-cols-2 gap-1 rounded-xl border border-[var(--border)] bg-[var(--surface-soft)] p-1 sm:mb-6">
+              <div className="auth-method-switch mb-5 grid min-w-0 grid-cols-2 gap-1 rounded-xl border border-[var(--border)] bg-[var(--surface-soft)] p-1 sm:mb-6">
                 <span className="flex min-h-10 items-center justify-center rounded-lg bg-[var(--surface)] px-3 text-sm font-bold text-[var(--primary-dark)] shadow-sm">
                   <Mail size={15} className="ml-2" />
                   ورود با ایمیل
