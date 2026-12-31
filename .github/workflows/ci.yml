@@ -65,6 +65,18 @@ jobs:
           if [[ -n "$(git status --porcelain -- drizzle)" ]]; then
             echo "Drizzle schema drift detected. Commit the generated migration and snapshot."
             git status --short -- drizzle
+            echo "=== Generated schema drift SQL ==="
+            cat drizzle/0005_ci_schema_drift.sql || true
+            echo "=== Generated schema snapshot (user/customer_address) ==="
+            python - <<'PY'
+            import json
+            with open("drizzle/meta/0005_snapshot.json", encoding="utf-8") as file:
+                snapshot = json.load(file)
+            for name in ("public.user", "public.customer_address"):
+                print(json.dumps({name: snapshot["tables"][name]}, ensure_ascii=False, indent=2))
+            PY
+            echo "=== Current snapshot metadata ==="
+            cat drizzle/meta/_journal.json
             exit 1
           fi
 
