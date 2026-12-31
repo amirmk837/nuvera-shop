@@ -30,8 +30,8 @@ async function ProfileContent() {
     <div className="grid gap-5">
       <header>
         <p className="text-[10px] font-black tracking-[0.18em] text-[var(--primary)]">YOUR PROFILE</p>
-        <h1 className="mt-1 text-2xl font-black sm:text-3xl">اطلاعات شخصی</h1>
-        <p className="mt-2 max-w-2xl text-sm leading-7 text-[var(--muted)]">
+        <h1 className="mt-1 text-[clamp(1.5rem,3vw,2rem)] font-black leading-[1.5] tracking-tight text-pretty">اطلاعات شخصی</h1>
+        <p className="mt-2 max-w-[62ch] text-[clamp(.84rem,1vw,.95rem)] leading-7 text-pretty text-[var(--muted)] sm:leading-8">
           اطلاعات تماس خود را به‌روز نگه دارید تا در زمان خرید و تحویل سفارش، همه‌چیز دقیق و بدون دردسر پیش برود.
         </p>
       </header>
@@ -43,7 +43,7 @@ async function ProfileContent() {
               <Mail size={19} />
             </span>
             <div className="min-w-0">
-              <h2 className="text-sm font-black">ایمیل حساب</h2>
+              <h2 className="text-[13px] font-black sm:text-sm">ایمیل حساب</h2>
               <p className="mt-1 text-[11px] text-[var(--muted)]">شناسهٔ ورود شما به نوورا</p>
             </div>
           </div>
@@ -58,7 +58,7 @@ async function ProfileContent() {
           )}
         </div>
         <div className="mt-4 flex flex-col gap-2 rounded-xl bg-[var(--background)] px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-          <span dir="ltr" className="break-all text-sm font-semibold text-[var(--foreground)]">{customer.email}</span>
+          <span dir="ltr" className="min-w-0 break-all text-[13px] font-semibold text-[var(--foreground)] sm:text-sm">{customer.email}</span>
           <span className="text-[11px] text-[var(--muted)]">برای تغییر ایمیل، تأیید مجدد لازم است.</span>
         </div>
       </section>
