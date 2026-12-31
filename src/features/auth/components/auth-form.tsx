@@ -90,6 +90,7 @@ export function AuthForm({
     if (nextMode === activeMode || sheetState !== "idle" || loading) return;
     setSheetState("leaving");
     window.setTimeout(() => {
+      window.history.replaceState(null, "", nextMode === "register" ? "/register" : "/login");
       setActiveMode(nextMode);
       setErrorMessage("");
       setSuccessMessage("");
