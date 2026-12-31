@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, asc, count, desc, eq, ilike, or } from "drizzle-orm";
+import { and, asc, count, desc, eq, ilike, or, sql } from "drizzle-orm";
 
 import { db } from "@/lib/db";
 import { category, product } from "@/lib/db/store-schema";
@@ -58,11 +58,12 @@ export async function getPublicProducts({
 
   const where = and(...conditions);
   const currentPage = Math.max(1, Math.min(999, Math.floor(page)));
+  const effectivePrice = sql`coalesce(${product.discountedPriceToman}, ${product.priceToman})`;
   const orderBy =
     sort === "price-asc"
-      ? asc(product.discountedPriceToman ?? product.priceToman)
+      ? [asc(effectivePrice), desc(product.createdAt)]
       : sort === "price-desc"
-        ? desc(product.discountedPriceToman ?? product.priceToman)
+        ? [desc(effectivePrice), desc(product.createdAt)]
         : [desc(product.isFeatured), desc(product.createdAt), asc(product.title)];
 
   const [items, totalRows] = await Promise.all([
@@ -84,7 +85,7 @@ export async function getPublicProducts({
       .from(product)
       .innerJoin(category, eq(product.categoryId, category.id))
       .where(where)
-      .orderBy(...(Array.isArray(orderBy) ? orderBy : [orderBy]))
+      .orderBy(...orderBy)
       .limit(PAGE_SIZE)
       .offset((currentPage - 1) * PAGE_SIZE),
     db
