@@ -38,10 +38,10 @@ export function HomeFeatures({ mobile = false }: HomeFeaturesProps) {
           </span>
 
           <span className="flex min-w-0 flex-col text-center sm:text-right">
-            <strong className="break-words text-[9px] font-extrabold leading-4 sm:text-[11px]">
+            <strong className="break-words text-[10px] font-extrabold leading-4 sm:text-[11px]">
               {title}
             </strong>
-            <span className="break-words text-[8px] leading-4 text-[var(--muted)] sm:text-[10px]">
+            <span className="break-words text-[9px] leading-4 text-[var(--muted)] sm:text-[10px]">
               {sub}
             </span>
           </span>
