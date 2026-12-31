@@ -368,24 +368,6 @@ export function AuthForm({
               )}
 
               <label className="grid min-w-0 gap-2">
-                  <span className="text-sm font-semibold">نام و نام خانوادگی</span>
-                  <span className="relative block">
-                    <UserRound aria-hidden="true" className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-[var(--muted)]" size={18} />
-                    <input
-                      required
-                      minLength={2}
-                      maxLength={100}
-                      autoComplete="name"
-                      value={name}
-                      onChange={(event) => setName(event.target.value)}
-                      placeholder="نام شما"
-                      className={inputClass + " pr-11"}
-                    />
-                  </span>
-                </label>
-              )}
-
-              <label className="grid min-w-0 gap-2">
                 <span className="text-sm font-semibold">آدرس ایمیل</span>
                 <span className="relative block">
                   <Mail aria-hidden="true" className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-[var(--muted)]" size={18} />
@@ -400,6 +382,9 @@ export function AuthForm({
                     className={inputClass + " pr-11 text-left"}
                   />
                 </span>
+                {isRegister && (
+                  <span className="text-[11px] leading-5 text-[var(--muted)]">تأیید ایمیل اختیاری است و مانع ورود یا استفاده از حساب نمی‌شود.</span>
+                )}
               </label>
 
               <label className="grid gap-2">
