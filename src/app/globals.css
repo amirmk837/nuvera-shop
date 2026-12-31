@@ -843,6 +843,9 @@ body {
     top: 15% !important;
     transform: scale(.78);
   }
+  .desktop-home-hero > div {
+    display: none;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .desktop-home-hero a {
