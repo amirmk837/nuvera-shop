@@ -12,7 +12,6 @@ import {
   LockKeyhole,
   LoaderCircle,
   Mail,
-  Sparkles,
   UserRound,
 } from "lucide-react";
 
@@ -25,21 +24,40 @@ const inputClass =
 
 function AuthBrandPanel() {
   return (
-    <aside className="auth-brand-panel relative hidden min-h-full min-w-0 flex-col overflow-hidden bg-[var(--surface-soft)] p-8 lg:flex xl:p-10 2xl:p-12">
-      <div aria-hidden="true" className="auth-brand-glow auth-brand-glow--top pointer-events-none absolute -left-24 -top-24 size-72 rounded-full bg-[var(--primary)]/10 blur-3xl" />
-      <div aria-hidden="true" className="auth-brand-glow auth-brand-glow--bottom pointer-events-none absolute -bottom-28 -right-20 size-80 rounded-full bg-[var(--primary)]/10 blur-3xl" />
+    <aside
+      aria-hidden="true"
+      className="auth-brand-panel relative hidden min-h-full min-w-0 overflow-hidden lg:block"
+    >
+      <div className="auth-artwork">
+        <div className="auth-artwork__aura" />
+        <div className="auth-artwork__orbit auth-artwork__orbit--outer" />
+        <div className="auth-artwork__orbit auth-artwork__orbit--inner" />
+        <div className="auth-artwork__pedestal auth-artwork__pedestal--back" />
+        <div className="auth-artwork__pedestal auth-artwork__pedestal--front" />
 
-      <div className="relative z-10 flex items-center gap-3">
-        <span className="grid size-12 place-items-center rounded-2xl bg-[var(--primary)] text-2xl font-black text-white shadow-lg shadow-[var(--primary)]/20">
-          ن
-        </span>
-        <p className="text-xl font-black tracking-tight text-[var(--foreground)]">nuvera</p>
-      </div>
+        <div className="auth-artwork__vessel auth-artwork__vessel--cream">
+          <span className="auth-artwork__vessel-lid" />
+          <span className="auth-artwork__vessel-neck" />
+          <span className="auth-artwork__vessel-glow" />
+        </div>
 
-      <div aria-hidden="true" className="relative z-10 flex flex-1 items-center justify-center">
-        <span className="grid size-40 place-items-center rounded-[2.5rem] border border-[var(--primary)]/15 bg-[var(--surface)]/35 text-7xl font-black text-[var(--primary)]/75 shadow-[0_24px_70px_rgba(115,66,82,0.10)] backdrop-blur-sm">
-          ن
-        </span>
+        <div className="auth-artwork__vessel auth-artwork__vessel--serum">
+          <span className="auth-artwork__serum-cap" />
+          <span className="auth-artwork__serum-drop" />
+          <span className="auth-artwork__vessel-glow" />
+        </div>
+
+        <div className="auth-artwork__vessel auth-artwork__vessel--jar">
+          <span className="auth-artwork__jar-lid" />
+          <span className="auth-artwork__vessel-glow" />
+        </div>
+
+        <span className="auth-artwork__orb auth-artwork__orb--one" />
+        <span className="auth-artwork__orb auth-artwork__orb--two" />
+        <span className="auth-artwork__orb auth-artwork__orb--three" />
+        <span className="auth-artwork__spark auth-artwork__spark--one" />
+        <span className="auth-artwork__spark auth-artwork__spark--two" />
+        <span className="auth-artwork__spark auth-artwork__spark--three" />
       </div>
     </aside>
   );
@@ -200,10 +218,11 @@ export function AuthForm({
       <div className="auth-page__content relative z-10 w-full max-w-[1100px]">
         <Link
           href="/"
-          className="mb-4 inline-flex min-h-10 items-center gap-2 rounded-xl px-3 text-sm font-semibold text-[var(--muted)] transition hover:bg-[var(--surface)] hover:text-[var(--primary-dark)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)]"
+          aria-label="بازگشت به فروشگاه"
+          title="بازگشت به فروشگاه"
+          className="auth-back-link mb-3 inline-grid size-10 place-items-center rounded-xl text-[var(--muted)] transition hover:text-[var(--primary-dark)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)]"
         >
-          <ArrowLeft size={16} />
-          بازگشت به فروشگاه
+          <ArrowLeft size={17} />
         </Link>
 
         <div className="auth-paper-stage w-full" data-sheet-state={sheetState} aria-busy={sheetState !== "idle"}>
@@ -211,21 +230,11 @@ export function AuthForm({
           <div aria-hidden="true" className="auth-paper-underlay auth-paper-underlay--middle" />
           <section id="auth-paper-form" inert={sheetState !== "idle"} className="auth-paper grid min-w-0 w-full grid-cols-1 overflow-hidden rounded-[24px] border border-[var(--border)] bg-[var(--surface)] shadow-[0_28px_90px_rgba(115,66,82,0.16)] sm:rounded-[28px] lg:min-h-[650px] lg:grid-cols-[minmax(0,1.04fr)_minmax(320px,.96fr)]">
           <div className="auth-form-column min-w-0 w-full p-4 sm:p-7 md:p-9 lg:p-8 xl:p-10 2xl:p-12">
-            <div className="mb-6 flex items-center gap-3 sm:mb-8 lg:hidden">
-              <span className="grid size-11 place-items-center rounded-xl bg-[var(--primary)] text-xl font-black text-white shadow-md shadow-[var(--primary)]/20">ن</span>
-              <div>
-                <p className="text-lg font-black tracking-tight">nuvera</p>
-              </div>
+            <div className="auth-form-mark mb-5 lg:hidden" aria-hidden="true">
+              <span />
             </div>
 
-            <div className="auth-heading mb-7">
-              <span className="inline-flex size-12 shrink-0 items-center justify-center rounded-2xl bg-[var(--surface-soft)] text-[var(--primary)]">
-                {isRegister ? <UserRound size={23} /> : <Sparkles size={23} />}
-              </span>
-              <h1 className="mt-2 max-w-[22ch] text-[clamp(1.45rem,3.2vw,2.15rem)] font-black leading-[1.5] tracking-tight text-pretty text-[var(--foreground)]">
-                {isRegister ? "ثبت‌نام" : "ورود"}
-              </h1>
-            </div>
+            <h1 className="sr-only">{isRegister ? "ثبت‌نام در نوورا" : "ورود به نوورا"}</h1>
 
             {passwordReset && !isRegister && (
               <div role="status" className="mb-5 flex gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm leading-6 text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950/30 dark:text-emerald-200">
