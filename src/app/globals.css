@@ -998,3 +998,58 @@ body {
   .auth-paper-stage[data-sheet-state] .auth-form-column > * { animation: none !important; }
   .auth-form-column input, .auth-form-column form > button[type="submit"], .auth-form-topbar .theme-toggle { transition: none !important; }
 }
+
+
+/* Password recovery screens use the same calm auth surface as the main form. */
+.auth-recovery-card {
+  border: 1px solid transparent;
+  background:
+    linear-gradient(var(--surface), var(--surface)) padding-box,
+    linear-gradient(135deg, color-mix(in srgb, var(--primary) 48%, #eadce1), color-mix(in srgb, var(--border) 82%, #fff)) border-box;
+  box-shadow: 0 24px 68px rgb(93 53 67 / 11%), 0 5px 18px rgb(93 53 67 / 5%), inset 0 1px 0 rgb(255 255 255 / 75%);
+  animation: auth-recovery-appear-soft 480ms cubic-bezier(.18, .78, .24, 1) both;
+}
+.auth-recovery-card::before {
+  position: absolute;
+  top: -126px;
+  right: -112px;
+  width: 270px;
+  aspect-ratio: 1;
+  border: 1px solid color-mix(in srgb, var(--primary) 18%, transparent);
+  border-radius: 50%;
+  box-shadow: 0 0 0 22px color-mix(in srgb, var(--primary) 4%, transparent);
+  content: "";
+  pointer-events: none;
+}
+.auth-recovery-card > * { position: relative; z-index: 1; }
+.dark .auth-recovery-card {
+  background:
+    linear-gradient(var(--surface), var(--surface)) padding-box,
+    linear-gradient(135deg, color-mix(in srgb, var(--primary) 44%, #5a3a49), #493641) border-box;
+  box-shadow: 0 26px 72px rgb(0 0 0 / 32%), 0 5px 18px rgb(0 0 0 / 18%), inset 0 1px 0 rgb(255 255 255 / 5%);
+}
+.auth-recovery-card input {
+  border-color: color-mix(in srgb, var(--border) 84%, var(--primary) 16%);
+  background: color-mix(in srgb, var(--background) 75%, var(--surface) 25%);
+  transition: border-color 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
+}
+.auth-recovery-card input:focus {
+  background: var(--surface);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary) 12%, transparent);
+}
+.auth-recovery-card form > button[type="submit"] {
+  background: linear-gradient(105deg, #b15d78 0%, #c66f87 52%, #bd6682 100%);
+  box-shadow: 0 8px 18px rgb(169 79 107 / 16%), inset 0 1px 0 rgb(255 255 255 / 18%);
+}
+.dark .auth-recovery-card form > button[type="submit"] {
+  background: linear-gradient(105deg, #954d68 0%, #ac5c78 52%, #984d68 100%);
+}
+@keyframes auth-recovery-appear-soft {
+  from { opacity: 0; filter: blur(3px); transform: translateY(12px); }
+  to { opacity: 1; filter: blur(0); transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .auth-recovery-card { animation: none !important; }
+  .auth-recovery-card input,
+  .auth-recovery-card form > button[type="submit"] { transition: none !important; }
+}
