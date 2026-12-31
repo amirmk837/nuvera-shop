@@ -11,7 +11,6 @@ import {
   LoaderCircle,
   LockKeyhole,
   ShieldCheck,
-  Sparkles,
 } from "lucide-react";
 
 import { authClient } from "@/lib/auth-client";
@@ -83,11 +82,7 @@ export function ResetPasswordForm({ token }: { token: string | null }) {
           <span className="grid size-12 place-items-center rounded-2xl bg-[var(--surface-soft)] text-[var(--primary)]">
             <LockKeyhole size={23} />
           </span>
-          <p className="mt-5 text-[10px] font-black tracking-[0.18em] text-[var(--primary)]">SECURE YOUR ACCOUNT</p>
           <h1 className="mt-2 text-[clamp(1.45rem,4vw,1.9rem)] font-black leading-[1.5] tracking-tight text-pretty">انتخاب رمز عبور جدید</h1>
-          <p className="mt-2 max-w-[48ch] text-[13px] leading-7 text-pretty text-[var(--muted)] sm:text-sm">
-            رمز تازه‌ای انتخاب کنید که حداقل ۸ نویسه داشته باشد و در حساب دیگری از آن استفاده نکرده باشید.
-          </p>
         </div>
 
         {!token && (
@@ -166,10 +161,6 @@ export function ResetPasswordForm({ token }: { token: string | null }) {
           </button>
         </form>
 
-        <div className="mt-7 flex items-center justify-center gap-2 border-t border-[var(--border)] pt-5 text-[11px] text-[var(--muted)]">
-          <Sparkles size={13} className="text-[var(--primary)]" />
-          امنیت حساب شما برای نوورا اهمیت دارد.
-        </div>
       </section>
     </main>
   );
