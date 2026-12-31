@@ -9,6 +9,7 @@ export type AuthPermission =
   | "products.create"
   | "products.update"
   | "products.delete"
+  | "categories.manage"
   | "orders.read"
   | "orders.update"
   | "orders.cancel"
@@ -30,7 +31,7 @@ const rolePermissions: Record<UserRole, ReadonlySet<AuthPermission>> = {
     "profile.read.self",
     "profile.update.self",
     "orders.read.self",
-    "support.create"
+    "support.create",
   ]),
   support: new Set([
     "profile.read.self",
@@ -42,7 +43,7 @@ const rolePermissions: Record<UserRole, ReadonlySet<AuthPermission>> = {
     "users.read",
     "reviews.read",
     "support.read",
-    "support.reply"
+    "support.reply",
   ]),
   manager: new Set([
     "profile.read.self",
@@ -53,6 +54,7 @@ const rolePermissions: Record<UserRole, ReadonlySet<AuthPermission>> = {
     "products.create",
     "products.update",
     "products.delete",
+    "categories.manage",
     "orders.read",
     "orders.update",
     "orders.cancel",
@@ -66,7 +68,7 @@ const rolePermissions: Record<UserRole, ReadonlySet<AuthPermission>> = {
     "promotions.manage",
     "support.read",
     "support.reply",
-    "settings.manage"
+    "settings.manage",
   ]),
   admin: new Set([
     "profile.read.self",
@@ -77,6 +79,7 @@ const rolePermissions: Record<UserRole, ReadonlySet<AuthPermission>> = {
     "products.create",
     "products.update",
     "products.delete",
+    "categories.manage",
     "orders.read",
     "orders.update",
     "orders.cancel",
@@ -91,13 +94,13 @@ const rolePermissions: Record<UserRole, ReadonlySet<AuthPermission>> = {
     "promotions.manage",
     "support.read",
     "support.reply",
-    "settings.manage"
-  ])
+    "settings.manage",
+  ]),
 };
 
 export function hasPermission(
   role: UserRole | string | null | undefined,
-  permission: AuthPermission
+  permission: AuthPermission,
 ): boolean {
   if (!role || !Object.hasOwn(rolePermissions, role)) {
     return false;

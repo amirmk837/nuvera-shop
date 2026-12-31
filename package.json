@@ -12,7 +12,7 @@
     "db:studio": "drizzle-kit studio",
     "db:reconcile-local-auth-migration": "tsx scripts/reconcile-local-auth-migration.ts",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test tests/auth-permissions.test.ts",
+    "test": "tsx --test tests/auth-permissions.test.ts tests/catalog-validation.test.ts",
     "auth:bootstrap-admin": "tsx scripts/bootstrap-admin.ts"
   },
   "dependencies": {
