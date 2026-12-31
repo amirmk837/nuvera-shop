@@ -22,6 +22,13 @@
       "when": 1798767840000,
       "tag": "0002_customer_addresses",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798769000000,
+      "tag": "0003_catalog",
+      "breakpoints": true
     }
   ]
 }

@@ -7,11 +7,13 @@ on:
       - feature/auth
       - feature/auth-complete
       - feature/customer-account-admin
+      - feature/catalog-management
   pull_request:
     branches:
       - main
       - feature/auth
       - feature/auth-complete
+      - feature/customer-account-admin
 
 permissions:
   contents: read
