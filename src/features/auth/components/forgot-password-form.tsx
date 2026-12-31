@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
-import { ArrowLeft, CheckCircle2, LoaderCircle, LockKeyhole, Mail, Sparkles } from "lucide-react";
+import { ArrowLeft, CheckCircle2, LoaderCircle, LockKeyhole, Mail } from "lucide-react";
 
 import { authClient } from "@/lib/auth-client";
 
@@ -60,10 +60,9 @@ export function ForgotPasswordForm() {
           <span className="grid size-12 place-items-center rounded-2xl bg-[var(--surface-soft)] text-[var(--primary)]">
             <LockKeyhole size={23} />
           </span>
-          <p className="mt-5 text-[10px] font-black tracking-[0.18em] text-[var(--primary)]">ACCOUNT RECOVERY</p>
           <h1 className="mt-2 text-[clamp(1.45rem,4vw,1.9rem)] font-black leading-[1.5] tracking-tight text-pretty">بازیابی رمز عبور</h1>
           <p className="mt-2 max-w-[48ch] text-[13px] leading-7 text-pretty text-[var(--muted)] sm:text-sm">
-            ایمیل حساب خود را وارد کنید. اگر حسابی با این ایمیل وجود داشته باشد، پیوند بازیابی برای شما ارسال می‌شود.
+            ایمیل حساب را وارد کنید تا در صورت وجود حساب، پیوند بازیابی ارسال شود.
           </p>
         </div>
 
@@ -108,10 +107,6 @@ export function ForgotPasswordForm() {
           </form>
         )}
 
-        <div className="mt-7 flex items-center justify-center gap-2 border-t border-[var(--border)] pt-5 text-[11px] text-[var(--muted)]">
-          <Sparkles size={13} className="text-[var(--primary)]" />
-          بازیابی امن حساب نوورا
-        </div>
       </section>
     </main>
   );
