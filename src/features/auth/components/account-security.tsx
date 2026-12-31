@@ -42,13 +42,13 @@ function PanelHeading({
   description: string;
 }) {
   return (
-    <div className="mb-5 flex items-center gap-3 border-b border-[var(--border)] pb-4">
+    <div className="mb-5 flex min-w-0 items-start gap-3 border-b border-[var(--border)] pb-4">
       <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[var(--surface-soft)] text-[var(--primary)]">
         <Icon size={19} />
       </span>
-      <div>
-        <h2 className="font-black">{title}</h2>
-        <p className="mt-1 text-[11px] leading-5 text-[var(--muted)]">{description}</p>
+      <div className="min-w-0 flex-1">
+        <h2 className="break-words font-black">{title}</h2>
+        <p className="mt-1 max-w-[58ch] text-[11px] leading-6 text-pretty text-[var(--muted)]">{description}</p>
       </div>
     </div>
   );
@@ -195,19 +195,19 @@ export function AccountSecurity() {
   }
 
   return (
-    <div className="grid gap-5">
+    <div className="grid min-w-0 gap-5">
       <section className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-[0_8px_28px_rgba(90,48,64,0.035)] sm:p-6">
         <PanelHeading
           icon={MonitorSmartphone}
           title="نشست‌های فعال"
           description="دستگاه‌هایی را که به حساب شما وارد شده‌اند بررسی و مدیریت کنید."
         />
-        <div className="mb-4 rounded-xl bg-[var(--surface-soft)]/65 px-3.5 py-3 text-xs leading-6 text-[var(--muted)]">
+        <div className="mb-4 rounded-xl border border-[var(--primary)]/10 bg-[var(--surface-soft)]/75 px-3.5 py-3 text-[11px] leading-6 text-pretty text-[var(--muted)] sm:text-xs">
           نشست فعلی قابل خاتمه از این فهرست نیست. در صورت مشاهدهٔ دستگاه ناشناس، دسترسی آن را قطع کنید و رمز عبور خود را تغییر دهید.
         </div>
 
         {loadingSessions ? (
-          <div className="flex items-center gap-2 rounded-xl bg-[var(--background)] px-4 py-5 text-sm text-[var(--muted)]">
+          <div className="flex min-w-0 items-center gap-2 rounded-xl bg-[var(--background)] px-3 py-5 text-[13px] text-[var(--muted)] sm:px-4 sm:text-sm">
             <LoaderCircle size={16} className="animate-spin" />
             در حال دریافت نشست‌ها...
           </div>
@@ -222,7 +222,7 @@ export function AccountSecurity() {
               return (
                 <div
                   key={item.token}
-                  className="flex flex-col gap-3 rounded-xl border border-[var(--border)] bg-[var(--background)]/55 p-4 transition hover:border-[var(--primary)]/35 sm:flex-row sm:items-center sm:justify-between"
+                  className="flex min-w-0 flex-col gap-3 rounded-xl border border-[var(--border)] bg-[var(--background)]/55 p-3.5 transition hover:border-[var(--primary)]/35 sm:p-4 md:flex-row md:items-center md:justify-between"
                 >
                   <div className="flex min-w-0 items-start gap-3">
                     <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-[var(--surface)] text-[var(--muted)]">
@@ -237,10 +237,10 @@ export function AccountSecurity() {
                           </span>
                         )}
                       </div>
-                      <p className="mt-1 break-all text-[11px] leading-6 text-[var(--muted)]">
+                      <p className="mt-1 break-words text-[11px] leading-6 text-[var(--muted)]">
                         {item.userAgent || "مرورگر ناشناخته"}
                       </p>
-                      <p className="text-[10px] leading-5 text-[var(--muted)]">
+                      <p className="break-words text-[10px] leading-6 text-[var(--muted)]">
                         شروع: {formatDate(item.createdAt)} · انقضا: {formatDate(item.expiresAt)}
                       </p>
                     </div>
@@ -250,7 +250,7 @@ export function AccountSecurity() {
                       type="button"
                       disabled={busy}
                       onClick={() => void revokeSession(item.token)}
-                      className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 self-start rounded-lg border border-red-200 bg-[var(--surface)] px-3 text-xs font-bold text-red-600 transition hover:bg-red-50 disabled:opacity-50 dark:border-red-900/60 dark:hover:bg-red-950/30 sm:self-center"
+                      className="inline-flex min-h-9 max-w-full shrink-0 flex-wrap items-center justify-center gap-1.5 self-start rounded-lg border border-red-200 bg-[var(--surface)] px-3 py-2 text-[11px] font-bold text-red-600 transition hover:bg-red-50 disabled:opacity-50 dark:border-red-900/60 dark:hover:bg-red-950/30 md:self-center sm:text-xs"
                     >
                       <LogOut size={14} />
                       خروج از این دستگاه
@@ -266,7 +266,7 @@ export function AccountSecurity() {
           type="button"
           disabled={busy || sessions.length < 2}
           onClick={() => void revokeOtherSessions()}
-          className="mt-4 inline-flex h-10 items-center justify-center rounded-xl border border-[var(--border)] px-4 text-xs font-bold transition hover:border-[var(--primary)] hover:bg-[var(--surface-soft)] disabled:cursor-not-allowed disabled:opacity-50"
+          className="mt-4 inline-flex min-h-10 max-w-full items-center justify-center rounded-xl border border-[var(--border)] px-3 py-2 text-[11px] font-bold leading-5 transition hover:border-[var(--primary)] hover:bg-[var(--surface-soft)] disabled:cursor-not-allowed disabled:opacity-50 sm:px-4 sm:text-xs"
         >
           خروج از همهٔ دستگاه‌های دیگر
         </button>
@@ -278,7 +278,7 @@ export function AccountSecurity() {
           title="تغییر رمز عبور"
           description="برای امنیت بیشتر، از رمز طولانی و غیرقابل حدس استفاده کنید."
         />
-        <form onSubmit={changePassword} className="grid gap-4 sm:grid-cols-2">
+        <form onSubmit={changePassword} className="grid min-w-0 gap-4 sm:grid-cols-2">
           <label className="grid gap-2 sm:col-span-2">
             <span className="text-xs font-bold">رمز عبور فعلی</span>
             <input
@@ -324,7 +324,7 @@ export function AccountSecurity() {
             <button
               type="submit"
               disabled={busy}
-              className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[var(--primary)] px-5 text-sm font-bold text-white shadow-sm shadow-[var(--primary)]/15 transition hover:-translate-y-0.5 hover:bg-[var(--primary-dark)] disabled:translate-y-0 disabled:cursor-wait disabled:opacity-50"
+              className="inline-flex min-h-11 max-w-full items-center justify-center gap-2 rounded-xl bg-[var(--primary)] px-4 py-2.5 text-[13px] font-bold sm:px-5 sm:text-sm text-white shadow-sm shadow-[var(--primary)]/15 transition hover:-translate-y-0.5 hover:bg-[var(--primary-dark)] disabled:translate-y-0 disabled:cursor-wait disabled:opacity-50"
             >
               {busy && <LoaderCircle size={16} className="animate-spin" />}
               {busy ? "در حال انجام..." : "ذخیره رمز عبور"}
