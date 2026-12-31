@@ -2,6 +2,7 @@ import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "@better-auth/drizzle-adapter";
 import { phoneNumber, username } from "better-auth/plugins";
 import { APIError, createAuthMiddleware } from "better-auth/api";
+import { eq, or } from "drizzle-orm";
 import { createHash } from "node:crypto";
 
 import { sendAuthEmail } from "@/lib/email";
@@ -58,14 +59,20 @@ export const auth = betterAuth({
 
   emailVerification: {
     sendVerificationEmail: async ({ user, url }) => {
-      await sendAuthEmail({
-        to: user.email,
-        subject: "تأیید آدرس ایمیل نوورا",
-        heading: "ایمیل خود را تأیید کنید",
-        message: "تأیید آدرس ایمیل اختیاری است. برای تأیید مالکیت ایمیل خود، پیوند زیر را باز کنید.",
-        actionLabel: "تأیید ایمیل",
-        url
-      });
+      try {
+        await sendAuthEmail({
+          to: user.email,
+          subject: "تأیید آدرس ایمیل نوورا",
+          heading: "ایمیل خود را تأیید کنید",
+          message: "تأیید آدرس ایمیل اختیاری است. برای تأیید مالکیت ایمیل خود، پیوند زیر را باز کنید.",
+          actionLabel: "تأیید ایمیل",
+          url
+        });
+      } catch (error) {
+        console.error("[auth-email] Optional verification email could not be sent.", {
+          reason: error instanceof Error ? error.message : "UNKNOWN",
+        });
+      }
     },
     sendOnSignUp: true,
     sendOnSignIn: false,
@@ -103,6 +110,23 @@ export const auth = betterAuth({
       if (!parsed.success) {
         throw new APIError("BAD_REQUEST", {
           message: "نام، نام خانوادگی و شماره موبایل معتبر برای ثبت‌نام الزامی است.",
+        });
+      }
+
+      const [phoneOwner] = await db
+        .select({ id: authSchema.user.id })
+        .from(authSchema.user)
+        .where(
+          or(
+            eq(authSchema.user.contactPhone, parsed.data.contactPhone),
+            eq(authSchema.user.phoneNumber, parsed.data.contactPhone),
+          ),
+        )
+        .limit(1);
+
+      if (phoneOwner) {
+        throw new APIError("BAD_REQUEST", {
+          message: "این شماره موبایل برای حساب دیگری ثبت شده است.",
         });
       }
 
