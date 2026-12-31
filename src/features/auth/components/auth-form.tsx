@@ -223,7 +223,7 @@ export function AuthForm({
                 {isRegister ? <UserRound size={23} /> : <Sparkles size={23} />}
               </span>
               <h1 className="mt-2 max-w-[22ch] text-[clamp(1.45rem,3.2vw,2.15rem)] font-black leading-[1.5] tracking-tight text-pretty text-[var(--foreground)]">
-                {isRegister ? "به خانوادهٔ نوورا بپیوندید" : "خوش برگشتید"}
+                {isRegister ? "ثبت‌نام" : "ورود"}
               </h1>
             </div>
 
@@ -315,11 +315,6 @@ export function AuthForm({
                     {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
                   </button>
                 </span>
-                {isRegister && (
-                  <span className="text-[11px] leading-5 text-[var(--muted)]">
-                    حداقل ۸ نویسه انتخاب کنید و از رمز عبور قابل حدس استفاده نکنید.
-                  </span>
-                )}
               </label>
 
               {errorMessage && (
