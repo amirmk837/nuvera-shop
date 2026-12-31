@@ -23,8 +23,8 @@ test("product validation converts Persian digits to exact toman BigInt values", 
   const parsed = productFormSchema.safeParse(validProduct);
   assert.equal(parsed.success, true);
   if (!parsed.success) return;
-  assert.equal(parsed.data.priceToman, 250000n);
-  assert.equal(parsed.data.discountedPriceToman, 200000n);
+  assert.equal(parsed.data.priceToman, BigInt("250000"));
+  assert.equal(parsed.data.discountedPriceToman, BigInt("200000"));
   assert.equal(parsed.data.stockQuantity, 12);
 });
 
