@@ -30,7 +30,7 @@ function finalPrice(product: CartProduct) {
   const discounted = product.discountedPriceToman
     ? BigInt(product.discountedPriceToman)
     : null;
-  return discounted !== null && discounted > 0n && discounted < price ? discounted : price;
+  return discounted !== null && discounted > BigInt(0) && discounted < price ? discounted : price;
 }
 
 export function CartPage() {
@@ -89,7 +89,7 @@ export function CartPage() {
     const product = productById.get(item.productId);
     if (!product || product.stockQuantity <= 0) return total;
     return total + finalPrice(product) * BigInt(Math.min(item.quantity, product.stockQuantity));
-  }, 0n);
+  }, BigInt(0));
 
   if (!hydrated || loading) {
     return (
