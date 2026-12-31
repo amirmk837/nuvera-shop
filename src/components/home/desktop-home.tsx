@@ -57,7 +57,7 @@ export function DesktopHome() {
             <span className="nuvera-lighting__floor" />
           </div>
 
-          <div className="absolute left-[3.2%] top-[22%] z-30 w-[min(31%,420px)]">
+          <div className="desktop-home-hero absolute left-[3.2%] top-[22%] z-30 w-[min(31%,420px)]">
             <HeroCopy />
             <HomeFeatures />
           </div>

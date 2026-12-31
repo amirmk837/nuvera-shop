@@ -101,8 +101,8 @@ async function main() {
         ORDER BY id ASC
       `;
 
-      if (history.length !== 2 || history[0]?.id !== "1" || history[1]?.id !== "2") {
-        fail("Unexpected migration history. Expected exactly the two known local migrations; no changes were made.");
+      if (history.length < 2 || history[0]?.id !== "1" || history[1]?.id !== "2") {
+        fail("Unexpected migration history. Expected the two known base migrations at positions one and two; no changes were made.");
       }
 
       const [first, second] = history;
