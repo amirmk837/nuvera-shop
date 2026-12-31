@@ -3,8 +3,6 @@ import { and, eq, inArray } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { category, product } from "@/lib/db/store-schema";
 
-export const dynamic = "force-dynamic";
-
 const responseHeaders = { "Cache-Control": "private, no-store, max-age=0" };
 
 export async function GET(request: Request) {
