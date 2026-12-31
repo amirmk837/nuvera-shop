@@ -11,7 +11,7 @@ export async function GET(request: Request) {
   const url = new URL(request.url);
   const ids = Array.from(new Set(url.searchParams.getAll("id").flatMap((value) => value.split(","))));
 
-  if (ids.length > 24 || ids.some((id) => !id || id.length > 128)) {
+  if (ids.length > 100 || ids.some((id) => !id || id.length > 128)) {
     return Response.json(
       { error: "فهرست محصولات معتبر نیست." },
       { status: 400, headers: responseHeaders },

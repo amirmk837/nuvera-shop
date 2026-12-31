@@ -62,13 +62,21 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
+    let active = true;
+    let initialItems: CartItem[] = [];
+
     try {
       const stored = window.localStorage.getItem(STORAGE_KEY);
-      if (stored) setItems(normalizeItems(JSON.parse(stored)));
+      if (stored) initialItems = normalizeItems(JSON.parse(stored));
     } catch {
-      setItems([]);
+      initialItems = [];
     }
-    setHydrated(true);
+
+    void Promise.resolve().then(() => {
+      if (!active) return;
+      setItems(initialItems);
+      setHydrated(true);
+    });
 
     const onStorage = (event: StorageEvent) => {
       if (event.key !== STORAGE_KEY) return;
@@ -80,7 +88,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
     };
 
     window.addEventListener("storage", onStorage);
-    return () => window.removeEventListener("storage", onStorage);
+    return () => {
+      active = false;
+      window.removeEventListener("storage", onStorage);
+    };
   }, []);
 
   useEffect(() => {

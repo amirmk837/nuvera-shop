@@ -122,7 +122,7 @@ export function CartPage() {
         )}
       </div>
 
-      {failed ? (
+      {items.length === 0 ? (
         <section className="mt-6 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-7 text-center">
           <p className="text-sm font-bold">بارگذاری قیمت و موجودی محصولات انجام نشد.</p>
           <button
@@ -133,7 +133,7 @@ export function CartPage() {
             تلاش دوباره
           </button>
         </section>
-      ) : items.length === 0 ? (
+      ) : failed ? (
         <section className="mt-7 rounded-3xl border border-dashed border-[var(--border)] bg-[var(--surface)] px-5 py-14 text-center">
           <span className="mx-auto grid size-16 place-items-center rounded-2xl bg-[var(--surface-soft)] text-[var(--primary)]">
             <ShoppingBag size={28} />
