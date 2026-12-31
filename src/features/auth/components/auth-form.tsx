@@ -103,8 +103,8 @@ export function AuthForm({
     window.setTimeout(() => {
       applyMode(nextMode);
       setSheetState("arriving");
-      window.setTimeout(() => setSheetState("idle"), 390);
-    }, 300);
+      window.setTimeout(() => setSheetState("idle"), 620);
+    }, 420);
   }
   const googleEnabled = process.env.NEXT_PUBLIC_GOOGLE_OAUTH_ENABLED === "true";
   const [name, setName] = useState("");
@@ -223,24 +223,24 @@ export function AuthForm({
       <div aria-hidden="true" className="pointer-events-none absolute -bottom-40 -left-28 size-96 rounded-full bg-[var(--primary)]/8 blur-3xl" />
 
       <div className="auth-page__content relative z-10 w-full max-w-[1100px]">
-        <Link
-          href="/"
-          className="mb-4 inline-flex min-h-10 items-center gap-2 rounded-xl px-3 text-sm font-semibold text-[var(--muted)] transition hover:bg-[var(--surface)] hover:text-[var(--primary-dark)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)]"
-        >
-          <ArrowLeft size={16} />
-          بازگشت به فروشگاه
-        </Link>
-
         <div className="auth-paper-stage w-full" data-sheet-state={sheetState} aria-busy={sheetState !== "idle"}>
           <div aria-hidden="true" className="auth-paper-underlay auth-paper-underlay--back" />
           <div aria-hidden="true" className="auth-paper-underlay auth-paper-underlay--middle" />
-          <section id="auth-paper-form" inert={sheetState !== "idle"} className="auth-paper grid min-w-0 w-full grid-cols-1 overflow-hidden rounded-[24px] border border-[var(--border)] bg-[var(--surface)] shadow-[0_28px_90px_rgba(115,66,82,0.16)] sm:rounded-[28px] lg:min-h-[650px] lg:grid-cols-[minmax(0,1.04fr)_minmax(320px,.96fr)]">
+          <section id="auth-paper-form" inert={sheetState !== "idle"} className="auth-paper grid min-w-0 w-full grid-cols-1 overflow-hidden rounded-[24px] border border-[var(--border)] bg-[var(--surface)] shadow-[0_28px_90px_rgba(115,66,82,0.16)] sm:rounded-[28px] lg:min-h-0 lg:grid-cols-[minmax(0,1.04fr)_minmax(320px,.96fr)]">
           <div className="auth-form-column min-w-0 w-full p-4 sm:p-7 md:p-9 lg:p-8 xl:p-10 2xl:p-12">
             <div className="auth-form-topbar">
               <div className="auth-mobile-brand lg:hidden">
                 <span className="auth-mobile-brand__mark">ن</span>
                 <span className="text-lg font-black tracking-tight">nuvera</span>
               </div>
+              <Link
+                href="/"
+                aria-label="بازگشت به فروشگاه"
+                className="auth-store-link"
+              >
+                <ArrowLeft size={15} />
+                <span>بازگشت به فروشگاه</span>
+              </Link>
               <ThemeToggle />
             </div>
             <div className="auth-heading mb-7">
@@ -257,23 +257,6 @@ export function AuthForm({
                 {isRegister
                   ? "برای مدیریت خریدها و نشانی‌های خود، حساب کاربری بسازید."
                   : "برای ادامهٔ خرید و دسترسی به حساب و سفارش‌های خود وارد شوید."}
-              </p>
-            </div>
-
-            <div className="mb-7">
-              <span className="inline-flex size-12 shrink-0 items-center justify-center rounded-2xl bg-[var(--surface-soft)] text-[var(--primary)]">
-                {isRegister ? <UserRound size={23} /> : <Sparkles size={23} />}
-              </span>
-              <p className="mt-5 text-[10px] font-bold tracking-[0.16em] text-[var(--primary)] sm:text-xs sm:tracking-[0.18em]">
-                {isRegister ? "CREATE YOUR ACCOUNT" : "WELCOME BACK"}
-              </p>
-              <h1 className="mt-2 max-w-[22ch] text-[clamp(1.45rem,3.2vw,2.15rem)] font-black leading-[1.5] tracking-tight text-pretty text-[var(--foreground)]">
-                {isRegister ? "به خانوادهٔ نوورا بپیوندید" : "خوش برگشتید"}
-              </h1>
-              <p className="mt-2 max-w-[42ch] text-[clamp(.84rem,1vw,.94rem)] leading-7 text-pretty text-[var(--muted)] sm:leading-8">
-                {isRegister
-                  ? "برای مدیریت خریدها و نشانی‌های خود، حساب کاربری بسازید."
-                  : "برای ادامهٔ تجربهٔ خرید و دسترسی به حساب خود وارد شوید."}
               </p>
             </div>
 
@@ -321,7 +304,7 @@ export function AuthForm({
               </div>
             )}
 
-            <form onSubmit={handleSubmit} className="grid min-w-0 gap-4 sm:gap-[18px]">
+            <form onSubmit={handleSubmit} data-mode={isRegister ? "register" : "login"} className="auth-credentials-form grid min-w-0 gap-4 sm:gap-[18px]">
               {isRegister && (
                 <label className="grid min-w-0 gap-2">
                   <span className="text-sm font-semibold">نام و نام خانوادگی</span>
@@ -408,7 +391,7 @@ export function AuthForm({
             </form>
 
             {!isRegister && (
-              <div className="mt-3 text-left">
+              <div className="auth-forgot-link mt-3 text-left">
                 <Link href="/forgot-password" className="rounded text-xs font-bold text-[var(--primary-dark)] underline-offset-4 transition hover:underline focus-visible:outline-2 focus-visible:outline-[var(--primary)]">
                   رمز عبور را فراموش کرده‌اید؟
                 </Link>
@@ -416,7 +399,7 @@ export function AuthForm({
             )}
 
             {googleEnabled && (
-              <>
+              <div className="auth-google-method">
                 <div className="my-5 flex items-center gap-3">
                   <span className="h-px flex-1 bg-[var(--border)]" />
                   <span className="text-xs text-[var(--muted)]">یا ادامه با</span>
@@ -431,7 +414,7 @@ export function AuthForm({
                   <Globe size={18} />
                   ادامه با حساب Google
                 </button>
-              </>
+              </div>
             )}
 
             <p className="auth-mode-switch mt-6 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1 border-t border-[var(--border)] pt-5 text-center text-[13px] leading-7 text-[var(--muted)] sm:mt-7 sm:text-sm">
