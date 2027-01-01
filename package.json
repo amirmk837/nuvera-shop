@@ -13,7 +13,8 @@
     "db:reconcile-local-auth-migration": "tsx scripts/reconcile-local-auth-migration.ts",
     "typecheck": "tsc --noEmit",
     "test": "tsx --test tests/auth-permissions.test.ts tests/auth-registration.test.ts tests/catalog-validation.test.ts",
-    "auth:bootstrap-admin": "tsx scripts/bootstrap-admin.ts"
+    "auth:bootstrap-admin": "tsx scripts/bootstrap-admin.ts",
+    "test:integration": "tsx --test tests/admin-roles.integration.test.ts"
   },
   "dependencies": {
     "@better-auth/drizzle-adapter": "^1.7.32",
