@@ -25,7 +25,7 @@ function CategoriesFallback() {
 }
 
 async function CategoriesContent({ searchParams }: { searchParams: Promise<{ created?: string }> }) {
-  await requirePermission("products.read");
+  await requirePermission("categories.manage");
   const [categories, params] = await Promise.all([getAdminCategories(), searchParams]);
   const parentNames = new Map(categories.map((item) => [item.id, item.name]));
 
