@@ -44,6 +44,18 @@ test("customer can register, update profile and save a single delivery address",
   }
   await expect(page.getByRole("heading", { name: /حساب کاربری|سلام/ })).toBeVisible();
 
+  for (const restrictedPath of [
+    "/admin/roles",
+    "/admin/audit",
+    "/admin/products/new",
+    "/admin/categories",
+  ]) {
+    await page.goto(restrictedPath);
+    await expect(page).toHaveURL(/\/account\/?$/, {
+      message: "a signed-in customer must not access " + restrictedPath,
+    });
+  }
+
   await page.goto("/account/profile");
   await expect(page.getByRole("heading", { name: "اطلاعات شخصی" })).toBeVisible();
   const profileForm = page.locator('form:has(input[name="firstName"]):visible').first();
