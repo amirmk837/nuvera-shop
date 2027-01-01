@@ -4,10 +4,7 @@ import { randomUUID } from "node:crypto";
 import {
   and,
   eq,
-  gt,
   inArray,
-  isNull,
-  sql,
 } from "drizzle-orm";
 
 import { db } from "@/lib/db";
@@ -49,6 +46,7 @@ export type ZarinpalCallbackResult = {
     | "PAID_REVIEW"
     | "CANCELLED"
     | "VERIFY_ERROR"
+    | "VERIFY_PENDING"
     | "NOT_FOUND";
 };
 
@@ -351,19 +349,53 @@ export async function handleZarinpalCallback(
     return { orderId: payment.orderId, status: "CANCELLED" };
   }
 
-  await db
-    .update(customerPayment)
-    .set({
-      status: "VERIFYING",
-      callbackStatus: "OK",
-      updatedAt: new Date(),
-    })
-    .where(
-      and(
-        eq(customerPayment.id, payment.id),
-        inArray(customerPayment.status, ["PENDING", "VERIFY_ERROR", "CANCELLED"]),
-      ),
-    );
+  const claim = await db.transaction(async (tx) => {
+    // Use the same order -> payment lock order as the successful callback
+    // transition. A concurrent callback must not run verify twice.
+    await tx
+      .select({ id: customerOrder.id })
+      .from(customerOrder)
+      .where(eq(customerOrder.id, payment.orderId))
+      .limit(1)
+      .for("update");
+
+    const [locked] = await tx
+      .select({
+        status: customerPayment.status,
+        updatedAt: customerPayment.updatedAt,
+      })
+      .from(customerPayment)
+      .where(eq(customerPayment.id, payment.id))
+      .limit(1)
+      .for("update");
+
+    if (!locked) return "NOT_FOUND" as const;
+    if (locked.status === "PAID") return "PAID" as const;
+    if (locked.status === "PAID_REVIEW") return "PAID_REVIEW" as const;
+    if (
+      locked.status === "VERIFYING" &&
+      locked.updatedAt.getTime() > Date.now() - 60_000
+    ) {
+      return "VERIFY_PENDING" as const;
+    }
+
+    await tx
+      .update(customerPayment)
+      .set({
+        status: "VERIFYING",
+        callbackStatus: "OK",
+        updatedAt: new Date(),
+      })
+      .where(eq(customerPayment.id, payment.id));
+    return "CLAIMED" as const;
+  });
+
+  if (claim !== "CLAIMED") {
+    return {
+      orderId: payment.orderId,
+      status: claim,
+    };
+  }
 
   let verification;
   try {
