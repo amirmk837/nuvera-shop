@@ -10,6 +10,7 @@ test("customer can register, update profile and save a single delivery address",
   const contactPhone = "09" + String(randomInt(100000000, 1_000_000_000));
   const password = "Nuvera-E2E-2027!";
 
+  await page.addInitScript(() => localStorage.setItem("theme", "light"));
   await page.goto("/register");
   await expect(page.getByRole("heading", { name: "به خانوادهٔ نوورا بپیوندید" })).toBeVisible();
 
@@ -67,6 +68,16 @@ test("customer can register, update profile and save a single delivery address",
   await profileForm.locator('input[name="contactPhone"]:visible').first().fill(contactPhone);
   await page.getByRole("button", { name: "ذخیره اطلاعات" }).click();
   await expect(page.getByRole("status")).toContainText("اطلاعات حساب ذخیره شد.");
+  await page.screenshot({
+    path: testInfo.outputPath("account-profile-light.png"),
+    fullPage: true,
+  });
+  await page.evaluate(() => document.documentElement.classList.add("dark"));
+  await page.screenshot({
+    path: testInfo.outputPath("account-profile-dark.png"),
+    fullPage: true,
+  });
+  await page.evaluate(() => document.documentElement.classList.remove("dark"));
 
   await page.goto("/account/addresses");
   await expect(page.getByRole("heading", { name: "نشانی ارسال" })).toBeVisible();
@@ -87,6 +98,15 @@ test("customer can register, update profile and save a single delivery address",
   const savedAddressForm = page.locator('form:has(input[name="recipientName"]):visible').first();
   await expect(savedAddressForm.locator('input[name="recipientName"]:visible').first()).toHaveValue("گیرنده آزمایشی");
   await expect(savedAddressForm.locator('input[name="addressLine"]:visible').first()).toHaveValue("خیابان آزمایش، کوچه نمونه، پلاک ۱۲");
+  await page.screenshot({
+    path: testInfo.outputPath("account-address-light.png"),
+    fullPage: true,
+  });
+  await page.evaluate(() => document.documentElement.classList.add("dark"));
+  await page.screenshot({
+    path: testInfo.outputPath("account-address-dark.png"),
+    fullPage: true,
+  });
 });
 
 test("login and registration mode switch remains usable", async ({ page }) => {
