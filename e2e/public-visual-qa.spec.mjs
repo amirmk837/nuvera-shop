@@ -1,10 +1,10 @@
 import { test, expect } from "@playwright/test";
 
 const routes = [
-  { path: "/", name: "homepage" },
-  { path: "/login", name: "login" },
-  { path: "/shop", name: "shop" },
-  { path: "/cart", name: "cart" },
+  { path: "/", name: "homepage", heading: "قفسه‌ی مراقبت نوورا" },
+  { path: "/login", name: "login", heading: "خوش برگشتید" },
+  { path: "/shop", name: "shop", heading: "فروشگاه محصولات" },
+  { path: "/cart", name: "cart", heading: "سبد خرید" },
 ];
 
 test("public storefront routes render in light and dark themes without horizontal overflow", async ({ page }, testInfo) => {
@@ -13,7 +13,7 @@ test("public storefront routes render in light and dark themes without horizonta
   for (const route of routes) {
     const response = await page.goto(route.path);
     expect(response?.status(), route.path + " should return HTTP 200").toBe(200);
-    await expect(page.locator("body")).toBeVisible();
+    await expect(page.getByRole("heading", { name: route.heading, exact: true })).toBeVisible();
     await page.evaluate(() => document.fonts.ready.then(() => true));
 
     await expect(page.getByRole("button", { name: "فعال کردن تم تاریک" })).toBeVisible();
@@ -42,7 +42,6 @@ test("public storefront routes render in light and dark themes without horizonta
       fullPage: true,
     });
 
-    // Reset through the site's own theme control before navigating to the next route.
     await page.getByRole("button", { name: "فعال کردن تم روشن" }).click();
     await expect(page.getByRole("button", { name: "فعال کردن تم تاریک" })).toBeVisible();
   }
