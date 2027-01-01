@@ -47,7 +47,7 @@ test("private account and admin routes redirect anonymous requests to login", as
     assert.equal(response.status, 200, path + " should not return a server error");
     const html = await response.text();
     assert.match(html, /http-equiv=["']refresh["']/i, path + " should use Next.js streaming redirect");
-    assert.match(html, /\/login(?:[/?#]|&|$)/, path + " should redirect to login");
+    assert.ok(html.includes("url=/login"), path + " should redirect to login");
 
   }
 });
