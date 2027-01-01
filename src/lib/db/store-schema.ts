@@ -325,7 +325,8 @@ export type CustomerPaymentStatus =
   | "FAILED"
   | "CANCELLED"
   | "PAID_REVIEW"
-  | "VERIFY_ERROR";
+  | "VERIFY_ERROR"
+  | "REQUEST_UNKNOWN";
 
 export const customerPayment = pgTable(
   "customer_payment",
@@ -382,7 +383,7 @@ export const customerPayment = pgTable(
     ),
     check(
       "customer_payment_status_valid",
-      sql`${table.status} IN ('REQUESTING', 'PENDING', 'VERIFYING', 'PAID', 'FAILED', 'CANCELLED', 'PAID_REVIEW', 'VERIFY_ERROR')`,
+      sql`${table.status} IN ('REQUESTING', 'PENDING', 'VERIFYING', 'PAID', 'FAILED', 'CANCELLED', 'PAID_REVIEW', 'VERIFY_ERROR', 'REQUEST_UNKNOWN')`,
     ),
   ],
 );
