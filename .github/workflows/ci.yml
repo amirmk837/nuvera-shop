@@ -5,10 +5,12 @@ on:
     branches:
       - main
       - "feature/**"
+      - develop
   pull_request:
     branches:
       - main
       - "feature/**"
+      - develop
 
 permissions:
   contents: read
@@ -116,6 +118,17 @@ jobs:
           test "$PLAYWRIGHT_BASE_URL" = "$NEXT_PUBLIC_APP_URL"
           test "$PLAYWRIGHT_BASE_URL" = "$BETTER_AUTH_URL"
           npm run test:e2e
+
+      - name: Upload browser QA screenshots and traces
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nuvera-browser-qa-${{ github.run_id }}
+          path: |
+            test-results/e2e/
+            playwright-report/
+          if-no-files-found: warn
+          retention-days: 7
 
       - name: Print Next.js server log on failure
         if: failure()
