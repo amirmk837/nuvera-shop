@@ -68,6 +68,12 @@ test("root administrator can manage custom roles and inspect audit records", asy
   expect(signInResponse.ok(), "root administrator should be able to sign in").toBe(true);
   await expect(page).toHaveURL(/\/admin\/?$/, { timeout: 25_000 });
   await expect(page.getByRole("heading", { name: /سلام/ })).toBeVisible();
+
+  const administratorCart = await page.evaluate(async () => {
+    const response = await fetch("/api/cart", { cache: "no-store" });
+    return { status: response.status };
+  });
+  expect(administratorCart.status).toBe(403);
   await page.screenshot({ path: testInfo.outputPath("admin-dashboard-desktop.png"), fullPage: true });
 
   await page.goto("/admin/roles");
