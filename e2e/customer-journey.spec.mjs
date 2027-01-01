@@ -31,7 +31,17 @@ test("customer can register, update profile and save a single delivery address",
     "email sign-up should be accepted by Better Auth: " + signUpResponseBody,
   ).toBe(true);
 
-  await expect(page).toHaveURL(/\/account\/?$/, { timeout: 25_000 });
+  try {
+    await expect(page).toHaveURL(/\/account\/?$/, { timeout: 25_000 });
+  } catch {
+    const formError = await page.getByRole("alert").textContent().catch(() => null);
+    throw new Error(
+      "Customer sign-up did not establish the account session. " +
+      "HTTP " + signUpResponse.status() +
+      "; response=" + signUpResponseBody +
+      "; formError=" + (formError || "none"),
+    );
+  }
   await expect(page.getByRole("heading", { name: /حساب کاربری|سلام/ })).toBeVisible();
 
   await page.goto("/account/profile");
