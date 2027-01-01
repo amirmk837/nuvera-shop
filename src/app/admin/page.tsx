@@ -100,7 +100,7 @@ async function AdminHome() {
               <p className="mt-2 text-xs leading-6 text-[var(--muted)]">ثبت اطلاعات محصول، کنترل قیمت و موجودی، تعیین وضعیت انتشار و مدیریت تصاویر.</p>
               <div className="mt-5 flex flex-wrap gap-2">
                 <Link href="/admin/products" className="inline-flex h-10 items-center gap-2 rounded-xl border border-[var(--border)] px-4 text-xs font-bold transition hover:border-[var(--primary)]/50 hover:text-[var(--primary-dark)]">مشاهده محصولات <ArrowLeft size={14} /></Link>
-                <Link href="/admin/products/new" className="inline-flex h-10 items-center gap-2 rounded-xl bg-[var(--surface-soft)] px-4 text-xs font-bold text-[var(--primary-dark)] transition hover:bg-[var(--primary)]/10"><Plus size={14} /> محصول جدید</Link>
+                {canCreateProducts && <Link href="/admin/products/new" className="inline-flex h-10 items-center gap-2 rounded-xl bg-[var(--surface-soft)] px-4 text-xs font-bold text-[var(--primary-dark)] transition hover:bg-[var(--primary)]/10"><Plus size={14} /> محصول جدید</Link>}
               </div>
             </div>
             {canManageCategories && (
