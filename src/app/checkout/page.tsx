@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { ArrowRight, MapPin, PackageCheck, ShieldCheck, Truck } from "lucide-react";
 
@@ -7,7 +8,6 @@ import { getCheckoutQuote } from "@/features/checkout/quote";
 
 export const metadata = { title: "بررسی خرید" };
 
-export const dynamic = "force-dynamic";
 
 const toman = new Intl.NumberFormat("fa-IR");
 
@@ -24,7 +24,7 @@ const issueText: Record<string, string> = {
   INSUFFICIENT_STOCK: "موجودی فعلی برای تعداد درخواستی بعضی محصولات کافی نیست.",
 };
 
-export default async function CheckoutPage() {
+async function CheckoutContent() {
   const session = await getCurrentSession();
   if (!session) redirect("/login");
   if (session.user.role !== "customer") redirect("/account");
@@ -161,5 +161,21 @@ export default async function CheckoutPage() {
         </aside>
       </div>
     </main>
+  );
+}
+
+export default function CheckoutPage() {
+  return (
+    <Suspense fallback={
+      <main className="mx-auto min-h-[70dvh] w-full max-w-5xl px-3 py-8 sm:px-6">
+        <div className="h-10 w-48 animate-pulse rounded-lg bg-[var(--surface)]" />
+        <div className="mt-6 grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
+          <div className="h-80 animate-pulse rounded-2xl bg-[var(--surface)]" />
+          <div className="h-72 animate-pulse rounded-2xl bg-[var(--surface)]" />
+        </div>
+      </main>
+    }>
+      <CheckoutContent />
+    </Suspense>
   );
 }
