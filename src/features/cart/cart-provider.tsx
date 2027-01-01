@@ -9,7 +9,6 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { usePathname } from "next/navigation";
 
 export type CartItem = {
   productId: string;
@@ -104,7 +103,6 @@ async function requestCart(signal?: AbortSignal): Promise<CartSnapshot> {
 }
 
 export function CartProvider({ children }: { children: ReactNode }) {
-  const pathname = usePathname();
   const [items, setItems] = useState<CartItem[]>([]);
   const [hydrated, setHydrated] = useState(false);
   const [authenticated, setAuthenticated] = useState<boolean | null>(null);
@@ -133,25 +131,45 @@ export function CartProvider({ children }: { children: ReactNode }) {
       // Browser storage may be unavailable; it is not required by the cart.
     }
 
-    void requestCart(controller.signal)
-      .then((snapshot) => {
-        if (active) applySnapshot(snapshot);
-      })
-      .catch((error: unknown) => {
-        if (error instanceof Error && error.name === "AbortError") return;
-        if (active) {
-          setErrorMessage("بارگذاری سبد خرید انجام نشد. صفحه را دوباره بارگذاری کنید.");
-        }
-      })
-      .finally(() => {
-        if (active) setHydrated(true);
-      });
+    const loadCart = () => {
+      void requestCart(controller.signal)
+        .then((snapshot) => {
+          if (active) applySnapshot(snapshot);
+        })
+        .catch((error: unknown) => {
+          if (error instanceof Error && error.name === "AbortError") return;
+          if (active) {
+            setErrorMessage("بارگذاری سبد خرید انجام نشد. صفحه را دوباره بارگذاری کنید.");
+          }
+        })
+        .finally(() => {
+          if (active) setHydrated(true);
+        });
+    };
+
+    const refreshAfterAuthChange = () => {
+      void requestCart()
+        .then((snapshot) => {
+          if (active) applySnapshot(snapshot);
+        })
+        .catch(() => {
+          if (active) {
+            setErrorMessage("به‌روزرسانی سبد خرید انجام نشد. دوباره تلاش کنید.");
+          }
+        });
+    };
+
+    loadCart();
+    window.addEventListener("nuvera:auth-changed", refreshAfterAuthChange);
+    window.addEventListener("focus", refreshAfterAuthChange);
 
     return () => {
       active = false;
       controller.abort();
+      window.removeEventListener("nuvera:auth-changed", refreshAfterAuthChange);
+      window.removeEventListener("focus", refreshAfterAuthChange);
     };
-  }, [pathname, applySnapshot]);
+  }, [applySnapshot]);
 
   const sendMutation = useCallback(
     async (
