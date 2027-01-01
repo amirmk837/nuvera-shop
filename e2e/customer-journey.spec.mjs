@@ -47,6 +47,9 @@ test("customer can register, update profile and save a single delivery address",
     "INSERT INTO product (id, sku, title, slug, brand, price_toman, stock_quantity, category_id, status) VALUES ($1, $2, $3, $4, $5, $6, 10, $7, 'PUBLISHED')",
     [seededProductId, "CART-E2E-" + seededProductId, "Cart integration product", "cart-e2e-" + seededProductId, "Nuvera", "100000", seededCategoryId],
   );
+  await integrationSql.unsafe(
+    "INSERT INTO shipping_config (id, is_enabled, fee_toman, free_shipping_threshold_toman) VALUES ('default', TRUE, 25000, 300000) ON CONFLICT (id) DO UPDATE SET is_enabled = TRUE, fee_toman = 25000, free_shipping_threshold_toman = 300000",
+  );
 
   await page.addInitScript(({ productId }) => {
     localStorage.setItem("theme", "light");
@@ -179,6 +182,18 @@ test("customer can register, update profile and save a single delivery address",
   const savedAddressForm = page.locator('form:has(input[name="recipientName"]):visible').first();
   await expect(savedAddressForm.locator('input[name="recipientName"]:visible').first()).toHaveValue("گیرنده آزمایشی");
   await expect(savedAddressForm.locator('input[name="addressLine"]:visible').first()).toHaveValue("خیابان آزمایش، کوچه نمونه، پلاک ۱۲");
+
+  const checkoutQuote = await page.evaluate(async () => {
+    const response = await fetch("/api/checkout/quote", { cache: "no-store" });
+    if (!response.ok) throw new Error("Checkout quote failed: " + response.status);
+    return response.json();
+  });
+  expect(checkoutQuote.canProceed).toBe(true);
+  expect(checkoutQuote.issues).toEqual([]);
+  expect(checkoutQuote.subtotalToman).toBe("600000");
+  expect(checkoutQuote.shippingFeeToman).toBe("0");
+  expect(checkoutQuote.totalToman).toBe("600000");
+
   const addressOverflow = await page.evaluate(
     () => document.documentElement.scrollWidth > window.innerWidth,
   );
