@@ -14,7 +14,7 @@ import { db } from "@/lib/db";
 
 export async function hasUserPermission(
   userId: string,
-  role: string,
+  role: string | null | undefined,
   permission: AuthPermission,
 ): Promise<boolean> {
   if (role === "admin" || role === "customer") {
@@ -56,7 +56,7 @@ export async function hasUserPermission(
 
 export async function hasAdminPanelAccess(
   userId: string,
-  role: string,
+  role: string | null | undefined,
 ): Promise<boolean> {
   if (role === "admin") return true;
   if (role !== "support" && role !== "manager") return false;
