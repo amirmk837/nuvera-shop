@@ -28,11 +28,13 @@ test("private account and admin routes redirect anonymous requests to login", as
     "/account",
     "/account/profile",
     "/account/addresses",
+    "/checkout",
     "/admin",
     "/admin/products",
     "/admin/categories",
     "/admin/roles",
     "/admin/audit",
+    "/admin/shipping",
   ];
 
   for (const path of paths) {
@@ -50,4 +52,27 @@ test("private account and admin routes redirect anonymous requests to login", as
     assert.ok(html.includes("url=/login"), path + " should redirect to login");
 
   }
+});
+
+
+test("checkout quote and order creation endpoints require an authenticated customer", async () => {
+  const quote = await fetch(new URL("/api/checkout/quote", baseUrl), {
+    headers: { accept: "application/json" },
+    redirect: "manual",
+  });
+  assert.equal(quote.status, 401, "anonymous quote requests must be rejected");
+  assert.match(quote.headers.get("cache-control") || "", /private.*no-store/i);
+  await quote.body?.cancel();
+
+  const order = await fetch(new URL("/api/checkout/orders", baseUrl), {
+    method: "POST",
+    headers: {
+      accept: "application/json",
+      "idempotency-key": "d1e5f3b6-e9de-4f15-9e2a-2a7f2cbd4f63",
+    },
+    redirect: "manual",
+  });
+  assert.equal(order.status, 401, "anonymous order creation must be rejected");
+  assert.match(order.headers.get("cache-control") || "", /private.*no-store/i);
+  await order.body?.cancel();
 });
