@@ -102,7 +102,8 @@ test("root administrator can manage custom roles and inspect audit records", asy
 
   await page.goto("/admin/audit");
   await expect(page.getByRole("heading", { name: "گزارش رویدادهای مدیریتی" })).toBeVisible();
-  await expect(page.getByText("ایجاد نقش", { exact: true })).toBeVisible();
+  const roleCreatedEvent = page.locator("article").filter({ has: page.getByRole("heading", { name: "ایجاد نقش", exact: true }) }).first();
+  await expect(roleCreatedEvent).toBeVisible();
   await page.screenshot({ path: testInfo.outputPath("admin-audit-desktop.png"), fullPage: true });
 
   await page.setViewportSize({ width: 390, height: 844 });
