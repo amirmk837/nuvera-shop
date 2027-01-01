@@ -1,9 +1,11 @@
 import "server-only";
 
-import { and, eq } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import { notFound } from "next/navigation";
 
 import {
+  ADMIN_PANEL_PERMISSIONS,
+  hasAdminPanelPermission,
   hasAssignedPermission,
   type AuthPermission,
 } from "@/features/auth/permissions";
@@ -67,7 +69,10 @@ export async function hasAdminPanelAccess(
     .innerJoin(adminRole, eq(user.adminRoleId, adminRole.id))
     .innerJoin(
       adminRolePermission,
-      eq(adminRolePermission.roleId, adminRole.id),
+      and(
+        eq(adminRolePermission.roleId, adminRole.id),
+        inArray(adminRolePermission.permissionCode, ADMIN_PANEL_PERMISSIONS),
+      ),
     )
     .where(
       and(
@@ -78,7 +83,12 @@ export async function hasAdminPanelAccess(
     )
     .limit(1);
 
-  return Boolean(grant);
+  return hasAdminPanelPermission(
+    role,
+    grant
+      ? { isActive: true, permissionCodes: [grant.permissionCode] }
+      : null,
+  );
 }
 
 export async function requirePermission(permission: AuthPermission) {

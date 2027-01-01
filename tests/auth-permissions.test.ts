@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 
 import {
   getDefaultRolePermissions,
+  hasAdminPanelPermission,
   hasAssignedPermission,
   hasPermission,
 } from "../src/features/auth/permissions";
@@ -69,4 +70,32 @@ test("unknown and customer roles fail closed for staff permissions", () => {
   assert.equal(hasAssignedPermission("customer", "users.read", null), false);
   assert.equal(hasPermission(null, "orders.read"), false);
   assert.equal(hasPermission(undefined, "users.read"), false);
+});
+
+
+test("admin panel access requires at least one management permission", () => {
+  assert.equal(
+    hasAdminPanelPermission("support", {
+      isActive: true,
+      permissionCodes: ["profile.read.self", "orders.read.self", "support.create"],
+    }),
+    false,
+  );
+  assert.equal(
+    hasAdminPanelPermission("support", {
+      isActive: true,
+      permissionCodes: ["support.reply"],
+    }),
+    true,
+  );
+  assert.equal(
+    hasAdminPanelPermission("manager", {
+      isActive: false,
+      permissionCodes: ["products.read"],
+    }),
+    false,
+  );
+  assert.equal(hasAdminPanelPermission("customer", null), false);
+  assert.equal(hasAdminPanelPermission("owner", null), false);
+  assert.equal(hasAdminPanelPermission("admin", null), true);
 });

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { ArrowLeft, ImageIcon, PackagePlus, Pencil, Plus } from "lucide-react";
 
-import { requirePermission } from "@/lib/authorization";
+import { hasUserPermission, requirePermission } from "@/lib/authorization";
 import { getAdminProducts } from "@/features/catalog/queries";
 
 export const metadata = { title: "مدیریت محصولات" };
@@ -30,8 +30,13 @@ function ProductsFallback() {
 }
 
 async function ProductsContent({ searchParams }: { searchParams: Promise<{ status?: string; created?: string; updated?: string }> }) {
-  await requirePermission("products.read");
-  const [products, params] = await Promise.all([getAdminProducts(), searchParams]);
+  const currentUser = await requirePermission("products.read");
+  const [products, params, canCreateProducts, canUpdateProducts] = await Promise.all([
+    getAdminProducts(),
+    searchParams,
+    hasUserPermission(currentUser.id, currentUser.role, "products.create"),
+    hasUserPermission(currentUser.id, currentUser.role, "products.update"),
+  ]);
 
   const selectedStatus = ["DRAFT", "PUBLISHED", "ARCHIVED"].includes(params.status ?? "") ? params.status : "ALL";
   const filteredProducts = selectedStatus === "ALL" ? products : products.filter((item) => item.status === selectedStatus);
@@ -45,9 +50,11 @@ async function ProductsContent({ searchParams }: { searchParams: Promise<{ statu
           <h1 className="mt-2 text-2xl font-black sm:text-3xl">محصولات</h1>
           <p className="mt-2 text-xs leading-6 text-[var(--muted)]">مشاهده و ویرایش اطلاعات پایه، قیمت و موجودی محصولات.</p>
         </div>
-        <Link href="/admin/products/new" className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[var(--primary)] px-4 text-xs font-bold text-white shadow-sm shadow-[var(--primary)]/15 transition hover:-translate-y-0.5 hover:bg-[var(--primary-dark)]">
-          <Plus size={16} /> افزودن محصول
-        </Link>
+        {canCreateProducts && (
+          <Link href="/admin/products/new" className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[var(--primary)] px-4 text-xs font-bold text-white shadow-sm shadow-[var(--primary)]/15 transition hover:-translate-y-0.5 hover:bg-[var(--primary-dark)]">
+            <Plus size={16} /> افزودن محصول
+          </Link>
+        )}
       </header>
 
       {notice && <p role="status" className="mt-5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950/30 dark:text-emerald-300">{notice}</p>}
@@ -75,8 +82,12 @@ async function ProductsContent({ searchParams }: { searchParams: Promise<{ statu
           <div className="px-5 py-14 text-center">
             <span className="mx-auto grid size-12 place-items-center rounded-2xl bg-[var(--surface-soft)] text-[var(--primary)]"><PackagePlus size={23} /></span>
             <h2 className="mt-4 text-sm font-black">محصولی در این بخش وجود ندارد</h2>
-            <p className="mt-2 text-xs text-[var(--muted)]">می‌توانید اولین محصول را ثبت کنید.</p>
-            <Link href="/admin/products/new" className="mt-5 inline-flex h-10 items-center gap-2 rounded-xl bg-[var(--primary)] px-4 text-xs font-bold text-white"><Plus size={14} /> افزودن محصول</Link>
+            <p className="mt-2 text-xs text-[var(--muted)]">
+              {canCreateProducts ? "می‌توانید اولین محصول را ثبت کنید." : "هنوز محصولی برای نمایش ثبت نشده است."}
+            </p>
+            {canCreateProducts && (
+              <Link href="/admin/products/new" className="mt-5 inline-flex h-10 items-center gap-2 rounded-xl bg-[var(--primary)] px-4 text-xs font-bold text-white"><Plus size={14} /> افزودن محصول</Link>
+            )}
           </div>
         ) : (
           <>
@@ -102,7 +113,11 @@ async function ProductsContent({ searchParams }: { searchParams: Promise<{ statu
                         <td className="px-4 py-3.5 font-bold tabular-nums">{new Intl.NumberFormat("fa-IR").format(item.discountedPriceToman ?? item.priceToman)} <span className="text-[10px] font-normal text-[var(--muted)]">تومان</span></td>
                         <td className="px-4 py-3.5 tabular-nums">{new Intl.NumberFormat("fa-IR").format(item.stockQuantity)}</td>
                         <td className="px-4 py-3.5"><span className={`rounded-full px-2.5 py-1 text-[10px] font-bold ${status.className}`}>{status.label}</span></td>
-                        <td className="px-4 py-3.5"><Link href={`/admin/products/${item.id}/edit`} className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] px-3 py-2 font-bold transition hover:border-[var(--primary)]/50 hover:text-[var(--primary-dark)]"><Pencil size={13} /> ویرایش <ArrowLeft size={12} /></Link></td>
+                        <td className="px-4 py-3.5">
+                          {canUpdateProducts && (
+                            <Link href={`/admin/products/${item.id}/edit`} className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] px-3 py-2 font-bold transition hover:border-[var(--primary)]/50 hover:text-[var(--primary-dark)]"><Pencil size={13} /> ویرایش <ArrowLeft size={12} /></Link>
+                          )}
+                        </td>
                       </tr>
                     );
                   })}
@@ -127,7 +142,7 @@ async function ProductsContent({ searchParams }: { searchParams: Promise<{ statu
                     </div>
                     <div className="mt-3 flex items-center justify-between gap-3">
                       <div><p className="text-sm font-black tabular-nums">{new Intl.NumberFormat("fa-IR").format(item.discountedPriceToman ?? item.priceToman)} <span className="text-[10px] font-normal text-[var(--muted)]">تومان</span></p><p className="mt-1 text-[10px] text-[var(--muted)]">موجودی: {new Intl.NumberFormat("fa-IR").format(item.stockQuantity)}</p></div>
-                      <Link href={`/admin/products/${item.id}/edit`} className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-[var(--border)] px-3 text-xs font-bold"><Pencil size={13} /> ویرایش</Link>
+                      {canUpdateProducts && <Link href={`/admin/products/${item.id}/edit`} className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-[var(--border)] px-3 text-xs font-bold"><Pencil size={13} /> ویرایش</Link>}
                     </div>
                   </article>
                 );

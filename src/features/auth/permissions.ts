@@ -29,6 +29,49 @@ export const AUTH_PERMISSIONS = [
 
 export type AuthPermission = (typeof AUTH_PERMISSIONS)[number];
 
+export const ADMIN_PANEL_PERMISSIONS = [
+  "products.read",
+  "products.create",
+  "products.update",
+  "products.delete",
+  "categories.manage",
+  "orders.read",
+  "orders.update",
+  "orders.cancel",
+  "users.read",
+  "users.update",
+  "users.manage_roles",
+  "payments.read",
+  "payments.reconcile",
+  "shipping.manage",
+  "reviews.read",
+  "reviews.moderate",
+  "promotions.manage",
+  "support.read",
+  "support.reply",
+  "settings.manage",
+] as const satisfies readonly AuthPermission[];
+
+const adminPanelPermissionCodes = new Set<string>(ADMIN_PANEL_PERMISSIONS);
+
+export function hasAdminPanelPermission(
+  role: UserRole | string | null | undefined,
+  assignedRole: {
+    isActive: boolean;
+    permissionCodes: readonly string[];
+  } | null,
+): boolean {
+  if (role === "admin") return true;
+  if (role !== "support" && role !== "manager") return false;
+
+  return Boolean(
+    assignedRole?.isActive &&
+      assignedRole.permissionCodes.some((permission) =>
+        adminPanelPermissionCodes.has(permission),
+      ),
+  );
+}
+
 export const AUTH_PERMISSION_LABELS: Record<AuthPermission, string> = {
   "profile.read.self": "مشاهدهٔ پروفایل خود",
   "profile.update.self": "ویرایش پروفایل خود",
