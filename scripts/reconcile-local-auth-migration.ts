@@ -98,7 +98,7 @@ async function main() {
       const history = await tx`
         SELECT id::text AS id, hash, created_at::text AS created_at
         FROM drizzle.__drizzle_migrations
-        ORDER BY id ASC
+        ORDER BY id::bigint ASC
       `;
 
       const observedMigrationIds = history
