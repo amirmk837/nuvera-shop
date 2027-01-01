@@ -5,10 +5,14 @@ import { redirect } from "next/navigation";
 import { getCurrentSession } from "@/lib/auth-session";
 import { db } from "@/lib/db";
 import { customerOrder, customerPayment } from "@/lib/db/store-schema";
+import { ResumeZarinpalPaymentButton } from "@/features/payments/components/resume-zarinpal-payment-button";
 
 export const metadata = { title: "نتیجه پرداخت" };
 
 const amount = new Intl.NumberFormat("fa-IR");
+const paymentEnabled =
+  process.env.CHECKOUT_ORDER_CREATION_ENABLED === "true" &&
+  process.env.ZARINPAL_PAYMENTS_ENABLED === "true";
 
 const statusCopy: Record<string, { title: string; description: string }> = {
   PAID: {
@@ -30,6 +34,10 @@ const statusCopy: Record<string, { title: string; description: string }> = {
   VERIFY_PENDING: {
     title: "در حال بررسی پرداخت",
     description: "درخواست تأیید در حال پردازش است. از پرداخت مجدد خودداری کنید و چند لحظه بعد وضعیت سفارش را تازه‌سازی کنید.",
+  },
+  PAYMENT_FAILED: {
+    title: "درخواست پرداخت به درگاه نرسید",
+    description: "برای این تلاش authority پرداخت ثبت نشده است. می‌توانید با همان سفارش، تلاش پرداخت تازه‌ای ایجاد کنید.",
   },
   INVALID_CALLBACK: {
     title: "اطلاعات بازگشت معتبر نیست",
@@ -60,6 +68,8 @@ export default async function CheckoutResultPage({ searchParams }: PageProps) {
           paymentStatus: customerOrder.paymentStatus,
           totalToman: customerOrder.totalToman,
           paidAt: customerOrder.paidAt,
+          expiresAt: customerOrder.expiresAt,
+          inventoryReleasedAt: customerOrder.inventoryReleasedAt,
         })
         .from(customerOrder)
         .where(
@@ -96,8 +106,12 @@ export default async function CheckoutResultPage({ searchParams }: PageProps) {
             : payment?.status === "VERIFY_ERROR"
               ? "VERIFY_ERROR"
               : payment?.status === "CANCELLED"
-              ? "CANCELLED"
-              : "VERIFY_ERROR"
+                ? "CANCELLED"
+                : payment?.status === "FAILED"
+                  ? "PAYMENT_FAILED"
+                  : payment?.status === "REQUESTING"
+                    ? "VERIFY_PENDING"
+                    : "VERIFY_ERROR"
     : (params.state ?? "INVALID_CALLBACK").toUpperCase();
 
   const copy = statusCopy[state] ?? statusCopy.INVALID_CALLBACK;
@@ -130,6 +144,28 @@ export default async function CheckoutResultPage({ searchParams }: PageProps) {
               <dd className="mt-1 font-black">{order.status}</dd>
             </div>
           </dl>
+        )}
+
+        {order &&
+          paymentEnabled &&
+          order.status === "PENDING_PAYMENT" &&
+          order.inventoryReleasedAt === null &&
+          order.expiresAt > new Date() &&
+          payment?.status === "PENDING" && (
+            <ResumeZarinpalPaymentButton orderId={order.id} mode="resume" />
+          )}
+        {order &&
+          paymentEnabled &&
+          order.status === "PENDING_PAYMENT" &&
+          order.inventoryReleasedAt === null &&
+          order.expiresAt > new Date() &&
+          (payment?.status === "CANCELLED" || payment?.status === "FAILED") && (
+            <ResumeZarinpalPaymentButton orderId={order.id} mode="retry" />
+          )}
+        {payment?.status === "VERIFY_ERROR" && (
+          <p className="mt-4 rounded-xl border border-amber-500/30 bg-amber-500/5 p-3 text-xs leading-6">
+            تأیید از درگاه پاسخ قطعی نداد. برای جلوگیری از پرداخت تکراری، تلاش تازه‌ای آغاز نکنید؛ ابتدا وضعیت همین سفارش باید دوباره verify یا دستی بررسی شود.
+          </p>
         )}
 
         <div className="mt-7 flex flex-wrap gap-3">
