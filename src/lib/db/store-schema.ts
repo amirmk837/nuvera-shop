@@ -152,6 +152,26 @@ export const customerCartMerge = pgTable(
   ],
 );
 
+
+export const shippingConfig = pgTable(
+  "shipping_config",
+  {
+    id: text("id").primaryKey(),
+    isEnabled: boolean("is_enabled").default(false).notNull(),
+    feeToman: bigint("fee_toman", { mode: "bigint" }).default(0n).notNull(),
+    freeShippingThresholdToman: bigint("free_shipping_threshold_toman", { mode: "bigint" }),
+    updatedBy: text("updated_by").references(() => user.id, { onDelete: "set null" }),
+    updatedAt: timestamp("updated_at")
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [
+    index("shipping_config_enabled_idx").on(table.isEnabled),
+    index("shipping_config_updated_idx").on(table.updatedAt),
+  ],
+);
+
 export type Category = typeof category.$inferSelect;
 export type NewCategory = typeof category.$inferInsert;
 export type Product = typeof product.$inferSelect;
@@ -163,3 +183,6 @@ export type CustomerCartItem = typeof customerCartItem.$inferSelect;
 export type NewCustomerCartItem = typeof customerCartItem.$inferInsert;
 export type CustomerCartMerge = typeof customerCartMerge.$inferSelect;
 export type NewCustomerCartMerge = typeof customerCartMerge.$inferInsert;
+
+export type ShippingConfig = typeof shippingConfig.$inferSelect;
+export type NewShippingConfig = typeof shippingConfig.$inferInsert;
