@@ -30,21 +30,21 @@ test("customer can register, update profile and save a single delivery address",
 
   await page.goto("/account/addresses");
   await expect(page.getByRole("heading", { name: "نشانی ارسال" })).toBeVisible();
-  await page.getByLabel("نام گیرنده", { exact: true }).fill("گیرنده آزمایشی");
-  await page.getByLabel("شماره همراه گیرنده", { exact: true }).fill(contactPhone);
-  await page.getByLabel("استان", { exact: true }).fill("تهران");
-  await page.getByLabel("شهر", { exact: true }).fill("تهران");
-  await page.getByLabel("کد پستی", { exact: true }).fill("1234567890");
-  await page.getByLabel("پلاک", { exact: true }).fill("۱۲");
-  await page.getByLabel("واحد", { exact: true }).fill("۳");
-  await page.getByLabel("نشانی کامل", { exact: true }).fill("خیابان آزمایش، کوچه نمونه، پلاک ۱۲");
-  await page.getByLabel("توضیحات تحویل", { exact: true }).fill("زنگ واحد سمت راست است.");
+  await page.locator('input[name="recipientName"]').fill("گیرنده آزمایشی");
+  await page.locator('input[name="phoneNumber"]').fill(contactPhone);
+  await page.locator('input[name="province"]').fill("تهران");
+  await page.locator('input[name="city"]').fill("تهران");
+  await page.locator('input[name="postalCode"]').fill("1234567890");
+  await page.locator('input[name="buildingNumber"]').fill("۱۲");
+  await page.locator('input[name="unit"]').fill("۳");
+  await page.locator('input[name="addressLine"]').fill("خیابان آزمایش، کوچه نمونه، پلاک ۱۲");
+  await page.locator('textarea[name="deliveryNote"]').fill("زنگ واحد سمت راست است.");
   await page.getByRole("button", { name: "ثبت نشانی" }).click();
   await expect(page.getByRole("status")).toContainText("نشانی پیش‌فرض ثبت شد.");
 
   await page.reload();
-  await expect(page.getByLabel("نام گیرنده", { exact: true })).toHaveValue("گیرنده آزمایشی");
-  await expect(page.getByLabel("نشانی کامل", { exact: true })).toHaveValue("خیابان آزمایش، کوچه نمونه، پلاک ۱۲");
+  await expect(page.locator('input[name="recipientName"]')).toHaveValue("گیرنده آزمایشی");
+  await expect(page.locator('input[name="addressLine"]')).toHaveValue("خیابان آزمایش، کوچه نمونه، پلاک ۱۲");
 });
 
 test("login and registration mode switch remains usable", async ({ page }) => {
