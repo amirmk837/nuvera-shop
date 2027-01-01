@@ -461,7 +461,6 @@ export async function handleZarinpalCallback(
     const canFulfill =
       Boolean(order) &&
       order.status === "PENDING_PAYMENT" &&
-      order.expiresAt > now &&
       order.inventoryReleasedAt === null;
 
     if (canFulfill) {
@@ -492,8 +491,8 @@ export async function handleZarinpalCallback(
       return { orderId: payment.orderId, status: "PAID" as const };
     }
 
-    // Money was confirmed after the stock hold expired or the order was no
-    // longer payable. Record the receipt, but never mark it ready to fulfill.
+    // The expiry worker won the row lock and already released inventory, or
+    // the order moved to another state. Record receipt for manual resolution.
     await tx
       .update(customerPayment)
       .set({
