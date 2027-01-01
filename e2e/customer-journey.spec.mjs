@@ -1,6 +1,5 @@
 import { randomUUID, randomInt } from "node:crypto";
 import { test, expect } from "@playwright/test";
-import { randomUUID } from "node:crypto";
 import postgres from "postgres";
 
 // Registration is rate-limited; do not replay account-creation scenarios.
