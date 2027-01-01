@@ -5,6 +5,7 @@ import { headers } from "next/headers";
 
 import { db } from "@/lib/db";
 import { auth } from "@/lib/auth";
+import { user } from "@/lib/db/auth-schema";
 import {
   category,
   customerCartItem,
@@ -61,6 +62,13 @@ export async function POST(request: Request) {
   );
 
   const items = await db.transaction(async (tx) => {
+    // Share the account-level checkout lock with cart replacement and order creation.
+    await tx
+      .select({ id: user.id })
+      .from(user)
+      .where(eq(user.id, access.userId))
+      .for("update");
+
     const [claim] = await tx
       .insert(customerCartMerge)
       .values({
