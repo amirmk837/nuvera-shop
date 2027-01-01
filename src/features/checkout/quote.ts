@@ -28,7 +28,7 @@ export type CheckoutQuoteItem = {
 };
 
 const finalPrice = (price: bigint, discounted: bigint | null) =>
-  discounted !== null && discounted > 0n && discounted < price ? discounted : price;
+  discounted !== null && discounted > BigInt(0) && discounted < price ? discounted : price;
 
 export async function getCheckoutQuote(userId: string) {
   const [customer, address, config, cart] = await Promise.all([
@@ -112,7 +112,7 @@ export async function getCheckoutQuote(userId: string) {
     : [];
   const productsById = new Map(productRecords.map((record) => [record.id, record]));
 
-  let subtotalToman = 0n;
+  let subtotalToman = BigInt(0);
   const items: CheckoutQuoteItem[] = cart.map((line) => {
     const record = productsById.get(line.productId);
     if (!record || record.status !== "PUBLISHED" || record.categoryIsActive !== true) {
@@ -158,8 +158,8 @@ export async function getCheckoutQuote(userId: string) {
   );
   const shippingFeeToman = shippingConfigured
     ? freeShippingReached
-      ? 0n
-      : shipping?.feeToman ?? 0n
+      ? BigInt(0)
+      : shipping?.feeToman ?? BigInt(0)
     : null;
   const totalToman =
     shippingFeeToman === null ? null : subtotalToman + shippingFeeToman;
