@@ -104,6 +104,16 @@ jobs:
           node scripts/wait-for-smoke-server.mjs
           npm run test:smoke
 
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --no-save --package-lock=false @playwright/test@1.66.1
+          npx playwright install --with-deps chromium
+
+      - name: Browser end-to-end tests
+        env:
+          PLAYWRIGHT_BASE_URL: http://127.0.0.1:3000
+        run: npx playwright test
+
       - name: Stop Next.js production server
         if: always()
         run: |
