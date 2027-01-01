@@ -91,3 +91,22 @@ jobs:
 
       - name: Production build
         run: npm run build
+
+      - name: Start Next.js production server
+        run: |
+          nohup env PORT=3000 HOSTNAME=127.0.0.1 ./node_modules/.bin/next start > /tmp/nuvera-next.log 2>&1 &
+          echo "$!" > /tmp/nuvera-next.pid
+
+      - name: HTTP route smoke tests
+        env:
+          SMOKE_BASE_URL: http://127.0.0.1:3000
+        run: |
+          node scripts/wait-for-smoke-server.mjs
+          npm run test:smoke
+
+      - name: Stop Next.js production server
+        if: always()
+        run: |
+          if [[ -f /tmp/nuvera-next.pid ]]; then
+            kill "$(cat /tmp/nuvera-next.pid)" || true
+          fi
