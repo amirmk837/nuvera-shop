@@ -16,11 +16,11 @@ import {
 } from "@/features/cart/api-access";
 
 export async function POST(request: Request) {
-  const originError = rejectCrossOriginMutation(request);
-  if (originError) return originError;
-
   const access = await getCartApiCustomer();
   if ("response" in access) return access.response;
+
+  const originError = rejectCrossOriginMutation(request);
+  if (originError) return originError;
 
   const body = await request.json().catch(() => null);
   const parsed = addCartItemSchema.safeParse(body);
@@ -44,11 +44,11 @@ export async function POST(request: Request) {
 }
 
 export async function PATCH(request: Request) {
-  const originError = rejectCrossOriginMutation(request);
-  if (originError) return originError;
-
   const access = await getCartApiCustomer();
   if ("response" in access) return access.response;
+
+  const originError = rejectCrossOriginMutation(request);
+  if (originError) return originError;
 
   const body = await request.json().catch(() => null);
   const parsed = updateCartItemQuantitySchema.safeParse(body);
@@ -72,11 +72,11 @@ export async function PATCH(request: Request) {
 }
 
 export async function DELETE(request: Request) {
-  const originError = rejectCrossOriginMutation(request);
-  if (originError) return originError;
-
   const access = await getCartApiCustomer();
   if ("response" in access) return access.response;
+
+  const originError = rejectCrossOriginMutation(request);
+  if (originError) return originError;
 
   const body = await request.json().catch(() => null);
   const parsed = removeCartItemSchema.safeParse(body);

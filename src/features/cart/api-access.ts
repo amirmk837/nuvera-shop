@@ -1,5 +1,6 @@
 import { getCurrentSession } from "@/lib/auth-session";
 import { CartServiceError } from "@/features/cart/service";
+import { isSameOriginMutation } from "@/features/cart/security";
 
 const responseHeaders = {
   "Cache-Control": "private, no-store, max-age=0",
@@ -32,30 +33,12 @@ export async function getCartApiCustomer(): Promise<
 }
 
 export function rejectCrossOriginMutation(request: Request) {
-  const origin = request.headers.get("origin");
+  if (isSameOriginMutation(request)) return null;
 
-  if (!origin) {
-    return Response.json(
-      { error: "مبدأ درخواست معتبر نیست." },
-      { status: 403, headers: responseHeaders },
-    );
-  }
-
-  try {
-    if (new URL(origin).origin !== new URL(request.url).origin) {
-      return Response.json(
-        { error: "مبدأ درخواست معتبر نیست." },
-        { status: 403, headers: responseHeaders },
-      );
-    }
-  } catch {
-    return Response.json(
-      { error: "مبدأ درخواست معتبر نیست." },
-      { status: 403, headers: responseHeaders },
-    );
-  }
-
-  return null;
+  return Response.json(
+    { error: "مبدأ درخواست معتبر نیست." },
+    { status: 403, headers: responseHeaders },
+  );
 }
 
 export function cartApiErrorResponse(error: unknown) {

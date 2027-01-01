@@ -22,11 +22,11 @@ export async function GET() {
 }
 
 export async function DELETE(request: Request) {
-  const originError = rejectCrossOriginMutation(request);
-  if (originError) return originError;
-
   const access = await getCartApiCustomer();
   if ("response" in access) return access.response;
+
+  const originError = rejectCrossOriginMutation(request);
+  if (originError) return originError;
 
   try {
     await clearCustomerCart(access.userId);
