@@ -236,9 +236,14 @@ export function CartPage() {
             <p className="mt-4 text-[10px] leading-6 text-[var(--muted)]">
               قیمت و موجودی در زمان ثبت سفارش دوباره از سرور بررسی می‌شود. هزینهٔ ارسال در مرحلهٔ بعد مشخص خواهد شد.
             </p>
-            <Link href="/shop" className="mt-5 inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-[var(--border)] px-4 text-xs font-bold text-[var(--foreground)] transition hover:border-[var(--primary)] hover:bg-[var(--surface-soft)]">
-              ادامهٔ خرید
-            </Link>
+            <div className="mt-5 grid gap-2">
+              <Link href="/checkout" className="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-[var(--primary)] px-4 text-xs font-bold text-white transition hover:bg-[var(--primary-dark)]">
+                بررسی خرید و ارسال
+              </Link>
+              <Link href="/shop" className="inline-flex min-h-10 w-full items-center justify-center rounded-xl border border-[var(--border)] px-4 text-xs font-bold text-[var(--foreground)] transition hover:border-[var(--primary)] hover:bg-[var(--surface-soft)]">
+                ادامهٔ خرید
+              </Link>
+            </div>
           </aside>
         </div>
       )}
