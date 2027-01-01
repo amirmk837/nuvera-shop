@@ -208,3 +208,43 @@
 - Prettier و کنترل format:check.
 - تکمیل onboarding کاربران Google OAuth، اتصال سبد به حساب و الزام ورود قبل از checkout.
 - تکمیل Audit Log برای سفارش، پرداخت و تنظیمات پس از پیاده‌سازی این ماژول‌ها.
+
+
+## تأیید Browser E2E و یکپارچگی پایه — ۱ ژانویه ۲۰۲۷
+
+### اجرای نهایی CI
+- GitHub Actions run `53065268094` روی commit `c8bdfc7ab51192e250000d43623f161d067415d1` با نتیجه `success` تکمیل شد.
+- تمام ۱۷ مرحله پیش از Browser E2E موفق بودند: Drizzle schema/migration snapshot drift، migration روی PostgreSQL موقت، auth migration reconciliation، Better Auth DB schema validation، ESLint، TypeScript، Unit tests، PostgreSQL integration tests، Production build، راه‌اندازی سرور Next.js و HTTP route smoke tests.
+- Browser E2E نیز کامل موفق شد: **۶ تست از ۶ تست**؛ سه جریان روی Desktop Chromium و همان سه جریان روی Mobile Chromium.
+- جریان حساب مشتری در هر دو اندازه صفحه، ثبت‌نام واقعی با ایمیل، ورود به حساب، ویرایش پروفایل، ثبت یک نشانی، reload صفحه و بازیابی همان نشانی را تأیید کرد.
+- تست‌های مکمل، جابه‌جایی حالت ورود/ثبت‌نام بدون overflow افقی و هدایت سبد خالی به فروشگاه را بررسی کردند.
+- URL اجرای موفق: https://github.com/amirmk837/nuvera-shop/actions/runs/53065268094
+
+### علت شکست‌های E2E قبلی و اصلاح
+- در اجرای قبلی، درخواست ثبت‌نام به سرور می‌رسید و ایجاد حساب انجام می‌شد؛ شکست از locatorهای مبهم Playwright بود که در DOM چند عنصر با نام یکسان پیدا می‌کردند.
+- retry همان سناریو باعث برخورد با محدودیت نرخ درخواست ثبت‌نام شد. تست ایجاد حساب اکنون retry خودکار ندارد تا درخواست تکراری ایجاد نکند و خطای اصلی را پنهان نکند.
+- فرم‌های پروفایل و نشانی در تست با selectorهای scoped و کنترل‌های قابل‌مشاهده هدف‌گیری می‌شوند.
+- محدودیت امنیتی ثبت‌نام در Better Auth تغییر نکرده است.
+- تنظیمات CI و Playwright نیز یک مبدأ یکسان `127.0.0.1:3000` برای مرورگر، `NEXT_PUBLIC_APP_URL` و Better Auth enforce می‌کنند.
+
+### محدوده اثبات‌شده و محدودیت‌ها
+- این CI اثبات عملکرد جریان مشتری فوق در محیط موقت CI است؛ به‌تنهایی معادل بازبینی بصری دستی یا تأیید کامل تجربه کاربری نیست.
+- پنل مدیر، نقش‌های سفارشی، کنترل‌های RBAC در مرورگر، مدیریت سفارش، پرداخت، checkout و انبار هنوز Browser E2E اختصاصی ندارند.
+- اجرای migrationها فقط در PostgreSQL موقت CI انجام شده است؛ هیچ دیتابیس محلی، Staging یا Production تغییر نکرده است.
+- `main` دست‌نخورده است و هیچ Merge یا Production deploy انجام نشده است.
+
+### وضعیت Release Gate پس از این اجرا
+- [x] CI پایه شامل schema، migration، auth schema، lint، typecheck، unit، PostgreSQL integration و build.
+- [x] HTTP smoke برای مسیرهای عمومی و redirect مسیرهای خصوصی.
+- [x] Browser E2E برای ثبت‌نام، پروفایل، یک نشانی و بازیابی نشانی در Desktop Chromium و Mobile Chromium.
+- [ ] QA بصری دستی صفحات اصلی، فروشگاه، محصول، احراز هویت، پروفایل و پنل مدیریت در موبایل و دسکتاپ و هر دو تم.
+- [ ] تست مرورگری اختصاصی پنل مدیر اصلی، نقش‌های سفارشی، نمایش/رد مجوزها و Audit Log.
+- [ ] تکمیل onboarding برای Google OAuth بدون `contactPhone` و الزام تکمیل پروفایل پیش از خرید.
+- [ ] اتصال سبد خرید به حساب و الزام ورود پیش از checkout.
+- [ ] ساخت checkout یک‌صفحه‌ای، سفارش pending، snapshot آدرس/قیمت/تخفیف و رزرو موجودی با جلوگیری از oversell.
+- [ ] پیاده‌سازی Zarinpal verify سمت سرور، کارت‌به‌کارت با بررسی دستی رسید، ارسال/رهگیری و بازپرداخت.
+- [ ] افزودن Prettier و کنترل `format:check`.
+- [ ] توسعه Audit Log برای سفارش، پرداخت، انبار و تنظیمات پس از پیاده‌سازی این دامنه‌ها.
+- [ ] تکمیل ۳۵ قابلیت مرجع، تست امنیت/عملکرد/دسترس‌پذیری، QA Staging، backup/restore و Release Gate پیش از انتشار عمومی.
+
+> نتیجه این بخش جایگزین snapshotهای قدیمی‌تر این سند برای وضعیت Browser E2E است. مواردی که در اینجا تیک نخورده‌اند همچنان انجام‌نشده یا تأییدنشده‌اند.
