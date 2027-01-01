@@ -1,0 +1,42 @@
+import Link from "next/link";
+import { CartNavLink } from "@/features/cart/components/cart-nav-link";
+import { ThemeToggle } from "@/components/shared/theme-toggle";
+import { AuthNav } from "@/features/auth/components/auth-nav";
+
+export function HomeHeader() {
+  return (
+    <header className="relative z-50 mx-auto w-[calc(100%-24px)] max-w-[1380px] pt-3 sm:w-[calc(100%-40px)] sm:pt-5 xl:absolute xl:left-1/2 xl:top-4 xl:w-[calc(100%-48px)] xl:-translate-x-1/2 xl:pt-0">
+      <div className="flex min-h-[54px] items-center justify-between gap-2 rounded-[18px] border border-white/70 bg-white/80 px-2.5 shadow-[0_12px_40px_rgba(80,40,55,.12)] backdrop-blur-2xl sm:min-h-[68px] sm:gap-3 sm:rounded-[24px] sm:px-6 dark:border-white/10 dark:bg-[#251821]/85">
+        <Link href="/" aria-label="صفحه اصلی نوورا" className="flex min-w-0 shrink-0 items-center gap-2 sm:gap-2.5">
+          <span className="grid size-9 place-items-center rounded-xl bg-gradient-to-br from-[#edbdca] to-[#b96380] text-xl font-black text-white">ن</span>
+          <span className="text-[19px] font-black tracking-[-1.2px] text-[#513642] sm:text-[22px] sm:tracking-[-1.5px] dark:text-[#fff0f5]">nuvera</span>
+        </Link>
+
+        <nav aria-label="منوی اصلی" className="hidden items-center gap-6 text-xs font-bold text-[#806b75] xl:flex dark:text-[#d4bac5]">
+          <Link href="/shop">فروشگاه</Link>
+          <Link href="/shop?category=skin-face">مراقبت پوست</Link>
+          <Link href="/shop?category=hair">مراقبت مو</Link>
+          <Link href="/shop?category=body">مراقبت بدن</Link>
+          <Link href="/shop?category=makeup">آرایشی</Link>
+          <Link href="/shop?category=hygiene">بهداشتی</Link>
+        </nav>
+
+        <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+          <ThemeToggle />
+          <AuthNav />
+          <CartNavLink />
+        </div>
+      </div>
+
+      <nav aria-label="دسته‌بندی محصولات" className="scrollbar-none mt-2 flex snap-x snap-proximity touch-pan-x gap-5 overflow-x-auto rounded-2xl border border-white/60 bg-white/70 px-4 py-2.5 text-[11px] font-bold text-[#806b75] backdrop-blur-xl xl:hidden dark:border-white/10 dark:bg-[#251821]/80 dark:text-[#e3cbd5]">
+        <Link href="/shop" className="shrink-0">فروشگاه</Link>
+        <Link href="/shop?category=skin-face" className="shrink-0">پوست و صورت</Link>
+        <Link href="/shop?category=hair" className="shrink-0">مو</Link>
+        <Link href="/shop?category=body" className="shrink-0">بدن</Link>
+        <Link href="/shop?category=hands-feet" className="shrink-0">دست و پا</Link>
+        <Link href="/shop?category=makeup" className="shrink-0">آرایشی</Link>
+        <Link href="/shop?category=hygiene" className="shrink-0">بهداشتی</Link>
+      </nav>
+    </header>
+  );
+}

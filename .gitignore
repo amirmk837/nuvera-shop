@@ -54,3 +54,5 @@ next-env.d.ts
 .cache/
 .turbo/
 .nx/cache/
+playwright-report/
+test-results/

@@ -1,0 +1,147 @@
+name: Nuvera CI
+
+on:
+  push:
+    branches:
+      - main
+      - "feature/**"
+      - develop
+  pull_request:
+    branches:
+      - main
+      - "feature/**"
+      - develop
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nuvera-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Lint, typecheck, tests and build
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: nuvera
+          POSTGRES_PASSWORD: nuvera_ci_password
+          POSTGRES_DB: nuvera
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U nuvera -d nuvera"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      DATABASE_URL: postgresql://nuvera:nuvera_ci_password@localhost:5432/nuvera
+      BETTER_AUTH_SECRET: ci-only-secret-not-for-any-real-environment-123456
+      BETTER_AUTH_URL: http://127.0.0.1:3000
+      BETTER_AUTH_TRUSTED_ORIGINS: http://127.0.0.1:3000,http://localhost:3000
+      NEXT_PUBLIC_APP_URL: http://127.0.0.1:3000
+      GOOGLE_CLIENT_ID: ci-placeholder.apps.googleusercontent.com
+      GOOGLE_CLIENT_SECRET: ci-placeholder-only
+      NEXT_PUBLIC_GOOGLE_OAUTH_ENABLED: "true"
+      RESEND_API_KEY: re_ci_placeholder
+      EMAIL_FROM: "Nuvera CI <no-reply@example.test>"
+      CHECKOUT_ORDER_CREATION_ENABLED: "true"
+      ZARINPAL_PAYMENTS_ENABLED: "false"
+      CRON_SECRET: nuvera-ci-only-expiry-secret-2027-not-for-real-environments
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --no-save @playwright/test@1.66.1
+          npx playwright install --with-deps chromium
+
+      - name: Verify Drizzle schema and migration snapshots are aligned
+        run: |
+          set -Eeuo pipefail
+          npm run db:generate -- --name=ci_schema_drift
+          if [[ -n "$(git status --porcelain -- drizzle)" ]]; then
+            echo "Drizzle schema drift detected. Commit the generated migration and snapshot."
+            git status --short -- drizzle
+            exit 1
+          fi
+
+      - name: Apply migrations to the disposable CI database
+        run: npm run db:migrate
+
+      - name: Verify auth migration reconciliation on disposable CI database
+        run: npm run db:reconcile-local-auth-migration -- --confirm-local-development-db
+
+      - name: Validate Better Auth database schema
+        run: npx auth check schema --config ./src/lib/auth.ts
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Type check
+        run: npm run typecheck
+
+      - name: Unit tests
+        run: npm test
+
+      - name: PostgreSQL integration tests
+        run: npm run test:integration
+
+      - name: Production build
+        run: npm run build
+
+      - name: Start Next.js production server
+        run: |
+          nohup env PORT=3000 HOSTNAME=0.0.0.0 ./node_modules/.bin/next start > /tmp/nuvera-next.log 2>&1 &
+          echo "$!" > /tmp/nuvera-next.pid
+
+      - name: HTTP route smoke tests
+        env:
+          SMOKE_BASE_URL: http://127.0.0.1:3000
+        run: |
+          node scripts/wait-for-smoke-server.mjs
+          npm run test:smoke
+
+      - name: Browser end-to-end tests
+        env:
+          PLAYWRIGHT_BASE_URL: http://127.0.0.1:3000
+        run: |
+          test "$PLAYWRIGHT_BASE_URL" = "$NEXT_PUBLIC_APP_URL"
+          test "$PLAYWRIGHT_BASE_URL" = "$BETTER_AUTH_URL"
+          npm run test:e2e
+
+      - name: Upload browser QA screenshots and traces
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nuvera-browser-qa-${{ github.run_id }}
+          path: |
+            test-results/e2e/
+            playwright-report/
+            drizzle/
+          if-no-files-found: warn
+          retention-days: 7
+
+      - name: Print Next.js server log on failure
+        if: failure()
+        run: tail -n 200 /tmp/nuvera-next.log || true
+
+      - name: Stop Next.js production server
+        if: always()
+        run: |
+          if [[ -f /tmp/nuvera-next.pid ]]; then
+            kill "$(cat /tmp/nuvera-next.pid)" || true
+          fi
