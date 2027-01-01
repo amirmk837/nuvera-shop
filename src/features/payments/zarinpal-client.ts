@@ -45,7 +45,11 @@ export function getZarinpalConfig(
     throw new Error("ZARINPAL_ENVIRONMENT_MISMATCH");
   }
 
-  const merchantId = process.env.ZARINPAL_MERCHANT_ID?.trim();
+  const merchantId = (
+    environment === "SANDBOX"
+      ? process.env.ZARINPAL_SANDBOX_MERCHANT_ID
+      : process.env.ZARINPAL_MERCHANT_ID
+  )?.trim();
   if (!merchantId) throw new Error("ZARINPAL_MERCHANT_ID is not configured.");
 
   const appUrl = process.env.NEXT_PUBLIC_APP_URL?.trim();
