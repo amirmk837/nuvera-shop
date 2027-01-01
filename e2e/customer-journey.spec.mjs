@@ -4,7 +4,7 @@ import { test, expect } from "@playwright/test";
 // Registration is rate-limited; do not replay account-creation scenarios.
 test.describe.configure({ retries: 0 });
 
-test("customer can register, update profile and save a single delivery address", { retries: 0 }, async ({ page }) => {
+test("customer can register, update profile and save a single delivery address", { retries: 0 }, async ({ page }, testInfo) => {
   const suffix = randomUUID().replaceAll("-", "").slice(0, 14);
   const email = "nuvera-e2e-" + suffix + "@example.test";
   const contactPhone = "09" + String(randomInt(100000000, 1_000_000_000));
