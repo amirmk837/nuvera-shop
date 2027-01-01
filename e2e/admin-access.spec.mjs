@@ -117,9 +117,9 @@ test("root administrator can manage custom roles and inspect audit records", asy
   await shippingForm.getByRole("button", { name: "ذخیره تنظیمات ارسال" }).click();
   await expect(page).toHaveURL((url) => url.pathname === "/admin/shipping" && url.searchParams.get("updated") === "1");
   await expect(page.getByRole("status")).toContainText("تنظیمات ارسال ذخیره شد.");
-  await expect(page.locator('input[name="isEnabled"]')).toBeChecked();
-  await expect(page.locator('input[name="feeToman"]')).toHaveValue("25000");
-  await expect(page.locator('input[name="freeShippingThresholdToman"]')).toHaveValue("300000");
+  await expect(shippingForm.locator('input[name="isEnabled"]:visible').first()).toBeChecked();
+  await expect(shippingForm.locator('input[name="feeToman"]:visible').first()).toHaveValue("25000");
+  await expect(shippingForm.locator('input[name="freeShippingThresholdToman"]:visible').first()).toHaveValue("300000");
   await page.screenshot({ path: testInfo.outputPath("admin-shipping-desktop.png"), fullPage: true });
 
   await page.setViewportSize({ width: 390, height: 844 });
