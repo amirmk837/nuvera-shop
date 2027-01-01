@@ -101,7 +101,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const readyUserRef = useRef<string | null>(null);
   const lastServerItemsRef = useRef("");
   const writeQueueRef = useRef<Promise<void>>(Promise.resolve());
-  latestItemsRef.current = items;
+
+  useEffect(() => {
+    latestItemsRef.current = items;
+  }, [items]);
 
   useEffect(() => {
     let active = true;
@@ -208,8 +211,14 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
       if (previousAccountCart) {
         itemsToMerge = [];
+        readyUserRef.current = null;
+        lastServerItemsRef.current = "";
         setItems([]);
         setCartOwnerUserId(null);
+        window.localStorage.setItem(
+          STORAGE_KEY,
+          JSON.stringify(storedCartValue(null, [])),
+        );
         window.localStorage.removeItem(MERGE_KEY);
       }
 
