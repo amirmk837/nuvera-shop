@@ -29,6 +29,7 @@ export type StartPaymentIssue =
   | "ORDER_EXPIRED"
   | "PAYMENT_ALREADY_RECEIVED"
   | "PAYMENT_ATTEMPT_IN_PROGRESS"
+  | "PAYMENT_REQUEST_UNKNOWN"
   | "IDEMPOTENCY_KEY_REUSED"
   | "PAYMENT_PROVIDER_NOT_CONFIGURED"
   | "PAYMENT_PROVIDER_ERROR";
@@ -208,10 +209,75 @@ export async function startZarinpalPayment(
       ) {
         return { issue: "PAYMENT_ATTEMPT_IN_PROGRESS" as const };
       }
+      if (existing.status === "REQUEST_UNKNOWN") {
+        return { issue: "PAYMENT_REQUEST_UNKNOWN" as const };
+      }
       if (existing.status === "PAID" || existing.status === "PAID_REVIEW") {
         return { issue: "PAYMENT_ALREADY_RECEIVED" as const };
       }
       return { issue: "IDEMPOTENCY_KEY_REUSED" as const };
+    }
+
+    // Never create a second request while the same order has an active
+    // provider attempt. If the provider response was lost, that outcome must
+    // be reviewed rather than blindly issuing another charge.
+    const [activeAttempt] = await tx
+      .select({
+        id: customerPayment.id,
+        status: customerPayment.status,
+        authority: customerPayment.authority,
+        environment: customerPayment.environment,
+        createdAt: customerPayment.createdAt,
+        expiresAt: customerOrder.expiresAt,
+      })
+      .from(customerPayment)
+      .innerJoin(customerOrder, eq(customerPayment.orderId, customerOrder.id))
+      .where(
+        and(
+          eq(customerPayment.orderId, orderId),
+          inArray(customerPayment.status, [
+            "REQUESTING",
+            "REQUEST_UNKNOWN",
+            "VERIFYING",
+            "PENDING",
+          ]),
+        ),
+      )
+      .orderBy(desc(customerPayment.createdAt))
+      .limit(1)
+      .for("update");
+
+    if (activeAttempt) {
+      if (activeAttempt.status === "PENDING" && activeAttempt.authority) {
+        return {
+          existing: true as const,
+          paymentId: activeAttempt.id,
+          authority: activeAttempt.authority,
+          expiresAt: activeAttempt.expiresAt,
+        };
+      }
+
+      if (
+        activeAttempt.status === "REQUESTING" &&
+        activeAttempt.createdAt.getTime() <= Date.now() - 60_000
+      ) {
+        await tx
+          .update(customerPayment)
+          .set({
+            status: "REQUEST_UNKNOWN",
+            providerMessage: "Provider request outcome is unknown after timeout; manual reconciliation required.",
+            updatedAt: new Date(),
+          })
+          .where(eq(customerPayment.id, activeAttempt.id));
+        return { issue: "PAYMENT_REQUEST_UNKNOWN" as const };
+      }
+
+      return {
+        issue:
+          activeAttempt.status === "REQUEST_UNKNOWN"
+            ? ("PAYMENT_REQUEST_UNKNOWN" as const)
+            : ("PAYMENT_ATTEMPT_IN_PROGRESS" as const),
+      };
     }
 
     const paymentId = randomUUID();
@@ -272,10 +338,11 @@ export async function startZarinpalPayment(
   });
 
   if (!providerResult.ok) {
+    const requestOutcomeUnknown = providerResult.code === null;
     await db
       .update(customerPayment)
       .set({
-        status: "FAILED",
+        status: requestOutcomeUnknown ? "REQUEST_UNKNOWN" : "FAILED",
         providerCode: providerResult.code,
         providerMessage: safeProviderMessage(providerResult.message),
         updatedAt: new Date(),
@@ -288,7 +355,9 @@ export async function startZarinpalPayment(
       );
     return {
       ok: false,
-      code: "PAYMENT_PROVIDER_ERROR",
+      code: requestOutcomeUnknown
+        ? "PAYMENT_REQUEST_UNKNOWN"
+        : "PAYMENT_PROVIDER_ERROR",
       message: safeProviderMessage(providerResult.message),
     };
   }
