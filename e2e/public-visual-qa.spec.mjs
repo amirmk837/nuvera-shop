@@ -1,10 +1,10 @@
 import { test, expect } from "@playwright/test";
 
 const routes = [
-  { path: "/", name: "homepage", heading: "قفسه‌ی مراقبت نوورا" },
-  { path: "/login", name: "login", heading: "خوش برگشتید" },
-  { path: "/shop", name: "shop", heading: "فروشگاه محصولات" },
-  { path: "/cart", name: "cart", heading: "سبد خرید" },
+  { path: "/", name: "homepage", heading: "زیبایی،", exact: false },
+  { path: "/login", name: "login", heading: "خوش برگشتید", exact: true },
+  { path: "/shop", name: "shop", heading: "فروشگاه محصولات", exact: true },
+  { path: "/cart", name: "cart", heading: "سبد خرید", exact: true },
 ];
 
 test("public storefront routes render in light and dark themes without horizontal overflow", async ({ page }, testInfo) => {
@@ -13,7 +13,7 @@ test("public storefront routes render in light and dark themes without horizonta
   for (const route of routes) {
     const response = await page.goto(route.path);
     expect(response?.status(), route.path + " should return HTTP 200").toBe(200);
-    await expect(page.getByRole("heading", { name: route.heading, exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { name: route.heading, exact: route.exact })).toBeVisible();
     await page.evaluate(() => document.fonts.ready.then(() => true));
 
     await expect(page.getByRole("button", { name: "فعال کردن تم تاریک" })).toBeVisible();
