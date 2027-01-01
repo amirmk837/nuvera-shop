@@ -158,7 +158,7 @@ export const shippingConfig = pgTable(
   {
     id: text("id").primaryKey(),
     isEnabled: boolean("is_enabled").default(false).notNull(),
-    feeToman: bigint("fee_toman", { mode: "bigint" }).default(0n).notNull(),
+    feeToman: bigint("fee_toman", { mode: "bigint" }).default(BigInt(0)).notNull(),
     freeShippingThresholdToman: bigint("free_shipping_threshold_toman", { mode: "bigint" }),
     updatedBy: text("updated_by").references(() => user.id, { onDelete: "set null" }),
     updatedAt: timestamp("updated_at")
