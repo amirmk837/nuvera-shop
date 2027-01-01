@@ -111,8 +111,15 @@ jobs:
 
       - name: Browser end-to-end tests
         env:
-          PLAYWRIGHT_BASE_URL: http://localhost:3000
-        run: npm run test:e2e
+          PLAYWRIGHT_BASE_URL: http://127.0.0.1:3000
+        run: |
+          test "$PLAYWRIGHT_BASE_URL" = "$NEXT_PUBLIC_APP_URL"
+          test "$PLAYWRIGHT_BASE_URL" = "$BETTER_AUTH_URL"
+          npm run test:e2e
+
+      - name: Print Next.js server log on failure
+        if: failure()
+        run: tail -n 200 /tmp/nuvera-next.log || true
 
       - name: Stop Next.js production server
         if: always()
