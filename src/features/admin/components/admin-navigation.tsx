@@ -6,6 +6,7 @@ import {
   Boxes,
   ChevronLeft,
   ClipboardList,
+  CreditCard,
   FolderTree,
   LayoutDashboard,
   ShieldCheck,
@@ -19,6 +20,7 @@ type AdminNavigationProps = {
   canManageRoles: boolean;
   canViewAudit: boolean;
   canManageShipping: boolean;
+  canViewPayments: boolean;
 };
 
 export function AdminNavigation({
@@ -27,6 +29,7 @@ export function AdminNavigation({
   canManageRoles,
   canViewAudit,
   canManageShipping,
+  canViewPayments,
 }: AdminNavigationProps) {
   const pathname = usePathname();
   const links = [
@@ -36,6 +39,7 @@ export function AdminNavigation({
     { href: "/admin/roles", label: "نقش‌ها و دسترسی‌ها", icon: ShieldCheck, exact: false, visible: canManageRoles },
     { href: "/admin/audit", label: "گزارش رویدادها", icon: ClipboardList, exact: false, visible: canViewAudit },
     { href: "/admin/shipping", label: "ارسال", icon: Truck, exact: false, visible: canManageShipping },
+    { href: "/admin/payments", label: "پرداخت‌ها", icon: CreditCard, exact: false, visible: canViewPayments },
   ];
 
   return (
