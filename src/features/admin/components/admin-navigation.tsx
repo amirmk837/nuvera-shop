@@ -2,16 +2,37 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Boxes, ChevronLeft, FolderTree, LayoutDashboard, Store } from "lucide-react";
+import {
+  Boxes,
+  ChevronLeft,
+  ClipboardList,
+  FolderTree,
+  LayoutDashboard,
+  ShieldCheck,
+  Store,
+} from "lucide-react";
 
-const links = [
-  { href: "/admin", label: "داشبورد", icon: LayoutDashboard, exact: true },
-  { href: "/admin/products", label: "محصولات", icon: Boxes, exact: false },
-  { href: "/admin/categories", label: "دسته‌بندی‌ها", icon: FolderTree, exact: false },
-];
+type AdminNavigationProps = {
+  canReadProducts: boolean;
+  canManageCategories: boolean;
+  canManageRoles: boolean;
+  canViewAudit: boolean;
+};
 
-export function AdminNavigation() {
+export function AdminNavigation({
+  canReadProducts,
+  canManageCategories,
+  canManageRoles,
+  canViewAudit,
+}: AdminNavigationProps) {
   const pathname = usePathname();
+  const links = [
+    { href: "/admin", label: "داشبورد", icon: LayoutDashboard, exact: true, visible: true },
+    { href: "/admin/products", label: "محصولات", icon: Boxes, exact: false, visible: canReadProducts },
+    { href: "/admin/categories", label: "دسته‌بندی‌ها", icon: FolderTree, exact: false, visible: canManageCategories },
+    { href: "/admin/roles", label: "نقش‌ها و دسترسی‌ها", icon: ShieldCheck, exact: false, visible: canManageRoles },
+    { href: "/admin/audit", label: "گزارش رویدادها", icon: ClipboardList, exact: false, visible: canViewAudit },
+  ];
 
   return (
     <header className="sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--surface)]/95 shadow-[0_5px_24px_rgba(90,48,64,0.04)] backdrop-blur-xl">
@@ -25,18 +46,19 @@ export function AdminNavigation() {
         </Link>
 
         <nav aria-label="ناوبری پنل مدیریت" className="flex min-w-0 flex-1 items-center justify-end gap-1 overflow-x-auto py-2 [scrollbar-width:none] sm:justify-center sm:gap-2">
-          {links.map(({ href, label, icon: Icon, exact }) => {
-            const active = exact ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
+          {links.filter((link) => link.visible).map(({ href, label, icon: Icon, exact }) => {
+            const active = exact ? pathname === href : pathname === href || pathname.startsWith(href + "/");
             return (
               <Link
                 key={href}
                 href={href}
                 aria-current={active ? "page" : undefined}
-                className={`inline-flex min-h-10 shrink-0 items-center gap-2 rounded-xl px-3 text-[11px] font-bold transition sm:px-4 sm:text-xs ${
+                className={[
+                  "inline-flex min-h-10 shrink-0 items-center gap-2 rounded-xl px-3 text-[11px] font-bold transition sm:px-4 sm:text-xs",
                   active
                     ? "bg-[var(--surface-soft)] text-[var(--primary-dark)] shadow-sm"
-                    : "text-[var(--muted)] hover:bg-[var(--background)] hover:text-[var(--foreground)]"
-                }`}
+                    : "text-[var(--muted)] hover:bg-[var(--background)] hover:text-[var(--foreground)]",
+                ].join(" ")}
               >
                 <Icon size={16} />
                 {label}

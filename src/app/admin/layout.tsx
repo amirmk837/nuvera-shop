@@ -1,6 +1,7 @@
 import { Suspense, type ReactNode } from "react";
 import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/auth-session";
+import { hasAdminPanelAccess, hasUserPermission } from "@/lib/authorization";
 import { AdminNavigation } from "@/features/admin/components/admin-navigation";
 
 export default function AdminLayout({ children }: { children: ReactNode }) {
@@ -21,15 +22,28 @@ function AdminGuardFallback() {
 }
 
 async function AdminAccess({ children }: { children: ReactNode }) {
-  const user = await requireUser();
+  const currentUser = await requireUser();
 
-  if (user.role !== "admin") {
+  if (!(await hasAdminPanelAccess(currentUser.id, currentUser.role))) {
     redirect("/account");
   }
 
+  const [canReadProducts, canManageCategories, canManageRoles, canViewAudit] =
+    await Promise.all([
+      hasUserPermission(currentUser.id, currentUser.role, "products.read"),
+      hasUserPermission(currentUser.id, currentUser.role, "categories.manage"),
+      hasUserPermission(currentUser.id, currentUser.role, "users.manage_roles"),
+      hasUserPermission(currentUser.id, currentUser.role, "settings.manage"),
+    ]);
+
   return (
     <div className="min-h-dvh bg-[var(--background)]">
-      <AdminNavigation />
+      <AdminNavigation
+        canReadProducts={canReadProducts}
+        canManageCategories={canManageCategories}
+        canManageRoles={canManageRoles}
+        canViewAudit={canViewAudit}
+      />
       {children}
     </div>
   );

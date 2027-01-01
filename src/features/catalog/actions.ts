@@ -6,7 +6,9 @@ import { redirect } from "next/navigation";
 import { eq } from "drizzle-orm";
 
 import { requirePermission } from "@/lib/authorization";
+import { appendAdminAuditLog } from "@/lib/admin-audit";
 import { db } from "@/lib/db";
+import { adminAuditLog } from "@/lib/db/auth-schema";
 import { category, product } from "@/lib/db/store-schema";
 import type { CatalogActionState } from "@/features/catalog/action-state";
 import { categoryFormSchema, productFormSchema } from "@/features/catalog/validation";
@@ -20,12 +22,36 @@ function firstValidationMessage(error: { issues: Array<{ message: string }> }): 
   return error.issues[0]?.message ?? "اطلاعات واردشده معتبر نیست.";
 }
 
+function productAuditSnapshot(value: {
+  id: string;
+  title: string;
+  slug: string;
+  sku: string;
+  status: string;
+  categoryId: string | null;
+  priceToman: bigint;
+  discountedPriceToman: bigint | null;
+  stockQuantity: number;
+}) {
+  return {
+    id: value.id,
+    title: value.title,
+    slug: value.slug,
+    sku: value.sku,
+    status: value.status,
+    categoryId: value.categoryId,
+    priceToman: value.priceToman.toString(),
+    discountedPriceToman: value.discountedPriceToman?.toString() ?? null,
+    stockQuantity: value.stockQuantity,
+  };
+}
+
 export async function saveProductAction(
   _previousState: CatalogActionState,
   formData: FormData,
 ): Promise<CatalogActionState> {
   const id = formString(formData, "id").trim();
-  await requirePermission(id ? "products.update" : "products.create");
+  const actor = await requirePermission(id ? "products.update" : "products.create");
 
   const parsed = productFormSchema.safeParse({
     title: formString(formData, "title"),
@@ -70,16 +96,54 @@ export async function saveProductAction(
   }
 
   try {
-    if (id) {
-      const [existing] = await db.select({ id: product.id }).from(product).where(eq(product.id, id)).limit(1);
-      if (!existing) return { status: "error", message: "محصول موردنظر پیدا نشد." };
+    const result = await db.transaction(async (tx) => {
+      if (id) {
+        const [existing] = await tx
+          .select()
+          .from(product)
+          .where(eq(product.id, id))
+          .limit(1);
 
-      await db
-        .update(product)
-        .set({ ...data, updatedAt: new Date() })
-        .where(eq(product.id, id));
-    } else {
-      await db.insert(product).values({ id: randomUUID(), ...data });
+        if (!existing) return "missing" as const;
+
+        await tx
+          .update(product)
+          .set({ ...data, updatedAt: new Date() })
+          .where(eq(product.id, id));
+
+        await appendAdminAuditLog(
+          (values) => tx.insert(adminAuditLog).values(values),
+          {
+            actorUserId: actor.id,
+            action: "catalog.product.updated",
+            resourceType: "product",
+            resourceId: id,
+            beforeData: productAuditSnapshot(existing),
+            afterData: productAuditSnapshot({ id, ...data }),
+          },
+        );
+
+        return "updated" as const;
+      }
+
+      const createdId = randomUUID();
+      await tx.insert(product).values({ id: createdId, ...data });
+      await appendAdminAuditLog(
+        (values) => tx.insert(adminAuditLog).values(values),
+        {
+          actorUserId: actor.id,
+          action: "catalog.product.created",
+          resourceType: "product",
+          resourceId: createdId,
+          afterData: productAuditSnapshot({ id: createdId, ...data }),
+        },
+      );
+
+      return "created" as const;
+    });
+
+    if (result === "missing") {
+      return { status: "error", message: "محصول موردنظر پیدا نشد." };
     }
   } catch (error) {
     const code = (error as { code?: string } | null)?.code;
@@ -106,7 +170,7 @@ export async function createCategoryAction(
   _previousState: CatalogActionState,
   formData: FormData,
 ): Promise<CatalogActionState> {
-  await requirePermission("categories.manage");
+  const actor = await requirePermission("categories.manage");
 
   const parsed = categoryFormSchema.safeParse({
     name: formString(formData, "name"),
@@ -138,11 +202,32 @@ export async function createCategoryAction(
     }
   }
 
+  const createdId = randomUUID();
   try {
-    await db.insert(category).values({
-      id: randomUUID(),
-      ...data,
-      isActive: true,
+    await db.transaction(async (tx) => {
+      await tx.insert(category).values({
+        id: createdId,
+        ...data,
+        isActive: true,
+      });
+
+      await appendAdminAuditLog(
+        (values) => tx.insert(adminAuditLog).values(values),
+        {
+          actorUserId: actor.id,
+          action: "catalog.category.created",
+          resourceType: "category",
+          resourceId: createdId,
+          afterData: {
+            id: createdId,
+            name: data.name,
+            slug: data.slug,
+            parentId: data.parentId,
+            sortOrder: data.sortOrder,
+            isActive: true,
+          },
+        },
+      );
     });
   } catch (error) {
     const code = (error as { code?: string } | null)?.code;

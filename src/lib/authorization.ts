@@ -1,45 +1,126 @@
 import "server-only";
 
+import { and, eq } from "drizzle-orm";
 import { notFound } from "next/navigation";
 
-import { hasPermission, type AuthPermission } from "@/features/auth/permissions";
+import {
+  hasAssignedPermission,
+  type AuthPermission,
+} from "@/features/auth/permissions";
 import { auth } from "@/lib/auth";
 import { requireUser } from "@/lib/auth-session";
+import { adminRole, adminRolePermission, user } from "@/lib/db/auth-schema";
+import { db } from "@/lib/db";
+
+export async function hasUserPermission(
+  userId: string,
+  role: string,
+  permission: AuthPermission,
+): Promise<boolean> {
+  if (role === "admin" || role === "customer") {
+    return hasAssignedPermission(role, permission, null);
+  }
+
+  if (role !== "support" && role !== "manager") {
+    return false;
+  }
+
+  const [grant] = await db
+    .select({
+      isActive: adminRole.isActive,
+      permissionCode: adminRolePermission.permissionCode,
+    })
+    .from(user)
+    .innerJoin(adminRole, eq(user.adminRoleId, adminRole.id))
+    .innerJoin(
+      adminRolePermission,
+      and(
+        eq(adminRolePermission.roleId, adminRole.id),
+        eq(adminRolePermission.permissionCode, permission),
+      ),
+    )
+    .where(and(eq(user.id, userId), eq(user.role, role)))
+    .limit(1);
+
+  return hasAssignedPermission(
+    role,
+    permission,
+    grant
+      ? {
+          isActive: grant.isActive,
+          permissionCodes: [grant.permissionCode],
+        }
+      : null,
+  );
+}
+
+export async function hasAdminPanelAccess(
+  userId: string,
+  role: string,
+): Promise<boolean> {
+  if (role === "admin") return true;
+  if (role !== "support" && role !== "manager") return false;
+
+  const [grant] = await db
+    .select({ permissionCode: adminRolePermission.permissionCode })
+    .from(user)
+    .innerJoin(adminRole, eq(user.adminRoleId, adminRole.id))
+    .innerJoin(
+      adminRolePermission,
+      eq(adminRolePermission.roleId, adminRole.id),
+    )
+    .where(
+      and(
+        eq(user.id, userId),
+        eq(user.role, role),
+        eq(adminRole.isActive, true),
+      ),
+    )
+    .limit(1);
+
+  return Boolean(grant);
+}
 
 export async function requirePermission(permission: AuthPermission) {
-  const user = await requireUser();
+  const currentUser = await requireUser();
 
-  if (!hasPermission(user.role, permission)) {
+  if (!(await hasUserPermission(currentUser.id, currentUser.role, permission))) {
     notFound();
   }
 
-  return user;
+  return currentUser;
 }
 
 export async function authorizeRequest(
   request: Request,
-  permission: AuthPermission
+  permission: AuthPermission,
 ) {
   const session = await auth.api.getSession({
-    headers: request.headers
+    headers: request.headers,
   });
 
   if (!session) {
     return {
       user: null,
-      response: Response.json({ error: "UNAUTHORIZED" }, { status: 401 })
+      response: Response.json({ error: "UNAUTHORIZED" }, { status: 401 }),
     };
   }
 
-  if (!hasPermission(session.user.role, permission)) {
+  const allowed = await hasUserPermission(
+    session.user.id,
+    session.user.role,
+    permission,
+  );
+
+  if (!allowed) {
     return {
       user: null,
-      response: Response.json({ error: "FORBIDDEN" }, { status: 403 })
+      response: Response.json({ error: "FORBIDDEN" }, { status: 403 }),
     };
   }
 
   return {
     user: session.user,
-    response: null
+    response: null,
   };
 }

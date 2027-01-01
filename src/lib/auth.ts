@@ -17,18 +17,18 @@ const trustedOrigins = Array.from(
     ...(process.env.BETTER_AUTH_TRUSTED_ORIGINS || "")
       .split(",")
       .map((origin) => origin.trim())
-      .filter(Boolean)
-  ])
+      .filter(Boolean),
+  ]),
 );
 
 const googleConfigured = Boolean(
-  process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET
+  process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET,
 );
 
 export const auth = betterAuth({
   database: drizzleAdapter(db, {
     provider: "pg",
-    schema: authSchema
+    schema: authSchema,
   }),
 
   baseURL,
@@ -46,15 +46,16 @@ export const auth = betterAuth({
         to: user.email,
         subject: "بازیابی رمز عبور نوورا",
         heading: "درخواست بازیابی رمز عبور",
-        message: "برای انتخاب رمز عبور جدید، از دکمه زیر استفاده کنید. این پیوند پس از مدت محدودی منقضی می‌شود.",
+        message:
+          "برای انتخاب رمز عبور جدید، از دکمه زیر استفاده کنید. این پیوند پس از مدت محدودی منقضی می‌شود.",
         actionLabel: "تغییر رمز عبور",
-        url
+        url,
       }).catch((error: unknown) => {
         console.error("[auth-email] Password reset email could not be sent.", {
-          reason: error instanceof Error ? error.message : "UNKNOWN"
+          reason: error instanceof Error ? error.message : "UNKNOWN",
         });
       });
-    }
+    },
   },
 
   emailVerification: {
@@ -64,20 +65,24 @@ export const auth = betterAuth({
           to: user.email,
           subject: "تأیید آدرس ایمیل نوورا",
           heading: "ایمیل خود را تأیید کنید",
-          message: "تأیید آدرس ایمیل اختیاری است. برای تأیید مالکیت ایمیل خود، پیوند زیر را باز کنید.",
+          message:
+            "تأیید آدرس ایمیل اختیاری است. برای تأیید مالکیت ایمیل خود، پیوند زیر را باز کنید.",
           actionLabel: "تأیید ایمیل",
-          url
+          url,
         });
       } catch (error) {
-        console.error("[auth-email] Optional verification email could not be sent.", {
-          reason: error instanceof Error ? error.message : "UNKNOWN",
-        });
+        console.error(
+          "[auth-email] Optional verification email could not be sent.",
+          {
+            reason: error instanceof Error ? error.message : "UNKNOWN",
+          },
+        );
       }
     },
     sendOnSignUp: true,
     sendOnSignIn: false,
     autoSignInAfterVerification: true,
-    expiresIn: 60 * 60
+    expiresIn: 60 * 60,
   },
 
   socialProviders: googleConfigured
@@ -85,16 +90,16 @@ export const auth = betterAuth({
         google: {
           clientId: process.env.GOOGLE_CLIENT_ID!,
           clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
-          requireEmailVerification: true
-        }
+          requireEmailVerification: true,
+        },
       }
     : {},
 
   account: {
     accountLinking: {
       enabled: true,
-      disableImplicitLinking: true
-    }
+      disableImplicitLinking: true,
+    },
   },
 
   hooks: {
@@ -109,7 +114,8 @@ export const auth = betterAuth({
 
       if (!parsed.success) {
         throw new APIError("BAD_REQUEST", {
-          message: "نام، نام خانوادگی و شماره موبایل معتبر برای ثبت‌نام الزامی است.",
+          message:
+            "نام، نام خانوادگی و شماره موبایل معتبر برای ثبت‌نام الزامی است.",
         });
       }
 
@@ -135,7 +141,7 @@ export const auth = betterAuth({
           ...ctx,
           body: {
             ...ctx.body,
-            name: `${parsed.data.firstName} ${parsed.data.lastName}`,
+            name: parsed.data.firstName + " " + parsed.data.lastName,
             ...parsed.data,
           },
         },
@@ -148,19 +154,20 @@ export const auth = betterAuth({
       firstName: { type: "string", required: false, input: true },
       lastName: { type: "string", required: false, input: true },
       contactPhone: { type: "string", required: false, input: true },
+      adminRoleId: { type: "string", required: false, input: false },
       role: {
         type: ["customer", "support", "manager", "admin"],
         required: false,
         defaultValue: "customer",
-        input: false
-      }
-    }
+        input: false,
+      },
+    },
   },
 
   session: {
     expiresIn: 60 * 60 * 24 * 30,
     updateAge: 60 * 60 * 24,
-    freshAge: 60 * 60 * 24
+    freshAge: 60 * 60 * 24,
   },
 
   rateLimit: {
@@ -171,12 +178,12 @@ export const auth = betterAuth({
       "/sign-in/email": { window: 60, max: 5 },
       "/sign-up/email": { window: 60, max: 3 },
       "/request-password-reset": { window: 60, max: 3 },
-      "/send-verification-email": { window: 60, max: 3 }
-    }
+      "/send-verification-email": { window: 60, max: 3 },
+    },
   },
 
   advanced: {
-    useSecureCookies: process.env.NODE_ENV === "production"
+    useSecureCookies: process.env.NODE_ENV === "production",
   },
 
   plugins: [
@@ -185,7 +192,7 @@ export const auth = betterAuth({
       displayUsername: false,
       minUsernameLength: 8,
       maxUsernameLength: 15,
-      usernameValidator: (value) => /^\d{8,15}$/.test(value)
+      usernameValidator: (value) => /^\d{8,15}$/.test(value),
     }),
     phoneNumber({
       sendOTP: () => {
@@ -196,8 +203,8 @@ export const auth = betterAuth({
           const hash = createHash("sha256").update(phoneNumber).digest("hex");
           return hash + "@phone.nuvera.invalid";
         },
-        getTempName: () => "کاربر Nuvera"
-      }
-    })
-  ]
+        getTempName: () => "کاربر Nuvera",
+      },
+    }),
+  ],
 });
