@@ -102,9 +102,64 @@ export const customerAddress = pgTable(
   ],
 );
 
+
+export const customerCartItem = pgTable(
+  "customer_cart_item",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    productId: text("product_id")
+      .notNull()
+      .references(() => product.id, { onDelete: "cascade" }),
+    quantity: integer("quantity").notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at")
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [
+    uniqueIndex("customer_cart_item_user_product_unique").on(
+      table.userId,
+      table.productId,
+    ),
+    index("customer_cart_item_user_updated_idx").on(
+      table.userId,
+      table.updatedAt,
+    ),
+    index("customer_cart_item_product_idx").on(table.productId),
+  ],
+);
+
+export const customerCartMerge = pgTable(
+  "customer_cart_merge",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    mergeKey: text("merge_key").notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => [
+    uniqueIndex("customer_cart_merge_user_key_unique").on(
+      table.userId,
+      table.mergeKey,
+    ),
+    index("customer_cart_merge_created_idx").on(table.createdAt),
+  ],
+);
+
 export type Category = typeof category.$inferSelect;
 export type NewCategory = typeof category.$inferInsert;
 export type Product = typeof product.$inferSelect;
 export type NewProduct = typeof product.$inferInsert;
 export type CustomerAddress = typeof customerAddress.$inferSelect;
 export type NewCustomerAddress = typeof customerAddress.$inferInsert;
+
+export type CustomerCartItem = typeof customerCartItem.$inferSelect;
+export type NewCustomerCartItem = typeof customerCartItem.$inferInsert;
+export type CustomerCartMerge = typeof customerCartMerge.$inferSelect;
+export type NewCustomerCartMerge = typeof customerCartMerge.$inferInsert;
