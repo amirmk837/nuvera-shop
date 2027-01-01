@@ -20,6 +20,9 @@ test("order snapshots survive address and product changes and enforce persisted 
   const addressId = randomUUID();
   const orderId = randomUUID();
   const orderItemId = randomUUID();
+  const paymentId = randomUUID();
+  const paymentIdempotencyKey = randomUUID();
+  const paymentAuthority = "A0000000000000000000000000000000" + paymentId.slice(0, 4);
   const email = userId + "@orders.example.test";
   const sku = "ORDER-" + productId;
 
@@ -46,6 +49,21 @@ test("order snapshots survive address and product changes and enforce persisted 
         "INSERT INTO customer_order (id, order_number, user_id, idempotency_key, buyer_name, buyer_email, buyer_phone, customer_address_id, shipping_recipient_name, shipping_phone, shipping_province, shipping_city, shipping_address_line, shipping_postal_code, subtotal_toman, shipping_fee_toman, total_toman, expires_at) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, 200000, 70000, 270000, NOW() + INTERVAL '15 minutes')",
         [orderId, "NV-ORDER-" + orderId, userId, randomUUID(), "آزمایش سفارش", email, "+989121234567", addressId, "گیرنده آزمایشی", "+989121234567", "تهران", "تهران", "خیابان آزمایش، پلاک ۱۲", "1234567890"],
       );
+      await tx.unsafe(
+        "INSERT INTO customer_payment (id, order_id, user_id, provider, environment, status, idempotency_key, amount_toman, amount_rial, authority) VALUES ($1, $2, $3, 'ZARINPAL', 'SANDBOX', 'PENDING', $4, 270000, 2700000, $5)",
+        [paymentId, orderId, userId, paymentIdempotencyKey, paymentAuthority],
+      );
+      const paymentSnapshot = await tx.unsafe(
+        "SELECT provider, environment, status, amount_toman, amount_rial, authority FROM customer_payment WHERE id = $1",
+        [paymentId],
+      );
+      assert.equal(paymentSnapshot[0].provider, "ZARINPAL");
+      assert.equal(paymentSnapshot[0].environment, "SANDBOX");
+      assert.equal(paymentSnapshot[0].status, "PENDING");
+      assert.equal(paymentSnapshot[0].amount_toman, "270000");
+      assert.equal(paymentSnapshot[0].amount_rial, "2700000");
+      assert.equal(paymentSnapshot[0].authority, paymentAuthority);
+
       await tx.unsafe(
         "INSERT INTO customer_order_item (id, order_id, product_id, product_sku, product_title, product_brand, product_slug, quantity, unit_price_toman, line_total_toman) VALUES ($1, $2, $3, $4, $5, $6, $7, 2, 100000, 200000)",
         [orderItemId, orderId, productId, sku, "محصول آزمایشی سفارش", "Nuvera", "order-" + productId],
@@ -92,13 +110,14 @@ test("order snapshots survive address and product changes and enforce persisted 
   );
 
   const persisted = await sql.unsafe(
-    'SELECT (SELECT count(*)::int FROM "user" WHERE id = $1) AS users, (SELECT count(*)::int FROM customer_order WHERE id = $2) AS orders, (SELECT count(*)::int FROM customer_order_item WHERE id = $3) AS order_items, (SELECT count(*)::int FROM product WHERE id = $4) AS products, (SELECT count(*)::int FROM category WHERE id = $5) AS categories',
-    [userId, orderId, orderItemId, productId, categoryId],
+    'SELECT (SELECT count(*)::int FROM "user" WHERE id = $1) AS users, (SELECT count(*)::int FROM customer_order WHERE id = $2) AS orders, (SELECT count(*)::int FROM customer_order_item WHERE id = $3) AS order_items, (SELECT count(*)::int FROM customer_payment WHERE id = $6) AS payments, (SELECT count(*)::int FROM product WHERE id = $4) AS products, (SELECT count(*)::int FROM category WHERE id = $5) AS categories',
+    [userId, orderId, orderItemId, productId, categoryId, paymentId],
   );
   assert.deepEqual(persisted[0], {
     users: 0,
     orders: 0,
     order_items: 0,
+    payments: 0,
     products: 0,
     categories: 0,
   });
