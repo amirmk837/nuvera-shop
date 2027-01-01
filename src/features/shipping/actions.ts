@@ -23,7 +23,7 @@ function parseToman(value: string): bigint | null {
     .replaceAll("٬", "");
   if (!/^\d{1,15}$/.test(normalized)) return null;
   const amount = BigInt(normalized);
-  return amount <= 1_000_000_000_000_000n ? amount : null;
+  return amount <= BigInt("1000000000000000") ? amount : null;
 }
 
 export async function updateShippingConfigAction(formData: FormData): Promise<void> {
@@ -34,11 +34,7 @@ export async function updateShippingConfigAction(formData: FormData): Promise<vo
   const freeShippingThresholdToman = thresholdRaw ? parseToman(thresholdRaw) : null;
   const isEnabled = formData.get("isEnabled") === "on";
 
-  if (
-    feeToman === null ||
-    (thresholdRaw && freeShippingThresholdToman === null) ||
-    (isEnabled && feeToman < 0n)
-  ) {
+  if (feeToman === null || (thresholdRaw && freeShippingThresholdToman === null)) {
     redirect("/admin/shipping?error=validation");
   }
 
