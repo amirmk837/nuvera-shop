@@ -127,6 +127,7 @@ jobs:
           path: |
             test-results/e2e/
             playwright-report/
+            drizzle/
           if-no-files-found: warn
           retention-days: 7
 
