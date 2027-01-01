@@ -28,13 +28,14 @@ async function AdminAccess({ children }: { children: ReactNode }) {
     redirect("/account");
   }
 
-  const [canReadProducts, canManageCategories, canManageRoles, canViewAudit, canManageShipping] =
+  const [canReadProducts, canManageCategories, canManageRoles, canViewAudit, canManageShipping, canViewPayments] =
     await Promise.all([
       hasUserPermission(currentUser.id, currentUser.role, "products.read"),
       hasUserPermission(currentUser.id, currentUser.role, "categories.manage"),
       hasUserPermission(currentUser.id, currentUser.role, "users.manage_roles"),
       hasUserPermission(currentUser.id, currentUser.role, "settings.manage"),
       hasUserPermission(currentUser.id, currentUser.role, "shipping.manage"),
+      hasUserPermission(currentUser.id, currentUser.role, "payments.read"),
     ]);
 
   return (
@@ -45,6 +46,7 @@ async function AdminAccess({ children }: { children: ReactNode }) {
         canManageRoles={canManageRoles}
         canViewAudit={canViewAudit}
         canManageShipping={canManageShipping}
+        canViewPayments={canViewPayments}
       />
       {children}
     </div>
