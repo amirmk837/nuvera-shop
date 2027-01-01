@@ -71,6 +71,13 @@
       "when": 1798815600004,
       "tag": "0009_zarinpal_payment_attempts",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1798815600005,
+      "tag": "0010_payment_request_uncertain_state",
+      "breakpoints": true
     }
   ]
 }
