@@ -7,6 +7,8 @@ import { getCheckoutQuote } from "@/features/checkout/quote";
 
 export const metadata = { title: "بررسی خرید" };
 
+export const dynamic = "force-dynamic";
+
 const toman = new Intl.NumberFormat("fa-IR");
 
 function money(value: string | null) {
