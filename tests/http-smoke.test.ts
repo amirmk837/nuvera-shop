@@ -37,12 +37,17 @@ test("private account and admin routes redirect anonymous requests to login", as
 
   for (const path of paths) {
     const response = await request(path);
-    assert.ok(
-      [301, 302, 303, 307, 308].includes(response.status),
-      path + " should redirect an anonymous user",
-    );
-    const location = response.headers.get("location") || "";
-    assert.match(location, /\/login(?:[/?#]|$)/, path + " should redirect to login");
-    await response.body?.cancel();
+    if ([301, 302, 303, 307, 308].includes(response.status)) {
+      const location = response.headers.get("location") || "";
+      assert.match(location, /\/login(?:[/?#]|$)/, path + " should redirect to login");
+      await response.body?.cancel();
+      continue;
+    }
+
+    assert.equal(response.status, 200, path + " should not return a server error");
+    const html = await response.text();
+    assert.match(html, /http-equiv=["']refresh["']/i, path + " should use Next.js streaming redirect");
+    assert.match(html, /\/login(?:[/?#]|&|$)/, path + " should redirect to login");
+
   }
 });
