@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { and, desc, eq } from "drizzle-orm";
 import { redirect } from "next/navigation";
@@ -53,7 +54,31 @@ type PageProps = {
   searchParams: Promise<{ orderId?: string; state?: string }>;
 };
 
-export default async function CheckoutResultPage({ searchParams }: PageProps) {
+export default function CheckoutResultPage({ searchParams }: PageProps) {
+  return (
+    <Suspense fallback={<CheckoutResultFallback />}>
+      <CheckoutResultContent searchParams={searchParams} />
+    </Suspense>
+  );
+}
+
+function CheckoutResultFallback() {
+  return (
+    <main className="mx-auto flex min-h-[calc(100dvh-64px)] w-full max-w-2xl items-center px-3 py-10 sm:px-6">
+      <section
+        aria-label="در حال دریافت نتیجه پرداخت"
+        className="w-full animate-pulse rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-sm sm:p-8"
+      >
+        <div className="h-3 w-32 rounded bg-[var(--background)]" />
+        <div className="mt-5 h-8 w-2/3 rounded bg-[var(--background)]" />
+        <div className="mt-4 h-16 rounded bg-[var(--background)]" />
+        <div className="mt-7 h-20 rounded-2xl bg-[var(--background)]" />
+      </section>
+    </main>
+  );
+}
+
+async function CheckoutResultContent({ searchParams }: PageProps) {
   const session = await getCurrentSession();
   if (!session) redirect("/login");
 
