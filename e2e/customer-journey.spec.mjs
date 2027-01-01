@@ -254,6 +254,27 @@ test("customer can register, update profile and save a single delivery address",
   expect(createdOrder.body.payment.status).toBe("NOT_CONFIGURED");
   seededOrderId = createdOrder.body.order.id;
 
+  const disabledPayment = await page.evaluate(async (orderId) => {
+    const response = await fetch(
+      "/api/checkout/orders/" + encodeURIComponent(orderId) + "/payment",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Idempotency-Key": crypto.randomUUID(),
+        },
+      },
+    );
+    return { status: response.status, body: await response.json() };
+  }, seededOrderId);
+  expect(disabledPayment.status).toBe(503);
+  expect(disabledPayment.body.error).toBe("PAYMENT_NOT_READY");
+  const paymentAttempts = await integrationSql.unsafe(
+    "SELECT id FROM customer_payment WHERE order_id = $1",
+    [seededOrderId],
+  );
+  expect(paymentAttempts).toHaveLength(0);
+
   const orderSnapshot = await integrationSql.unsafe(
     "SELECT buyer_name, buyer_email, shipping_address_line, shipping_postal_code FROM customer_order WHERE id = $1",
     [seededOrderId],
