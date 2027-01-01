@@ -56,7 +56,8 @@
 ### C. کیفیت کد و تست
 - [x] ESLint، TypeScript و Unit tests در CI اجرا و موفق شده‌اند.
 - [ ] افزودن Prettier و اسکریپت‌های format/format:check.
-- [ ] افزودن Integration/E2E tests.
+- [x] افزودن و اجرای PostgreSQL Integration tests برای نقش‌های سیستمی، grant/revoke نقش سفارشی، محدودیت حذف نقش متصل، Audit Log و قید یک نشانی فعال.
+- [ ] افزودن Browser E2E tests برای جریان‌های واقعی ثبت‌نام، پنل و سبد خرید.
 - [ ] ثبت نسخه‌های Node و package manager و اطمینان از lockfile.
 - [ ] بررسی دسترس‌پذیری، RTL، responsive و reduced-motion.
 - [ ] افزودن تست‌های دیتابیس با PostgreSQL موقت در CI.
@@ -133,7 +134,8 @@
 - [x] نقش‌های مدیریتی قابل تعریف و مجوزهای پایگاه‌داده‌ای با کنترل fail-closed پیاده‌سازی شده‌اند؛ مدیر اصلی همیشه تمام مجوزها را دارد.
 - [x] Audit Log برای نقش‌ها، تغییر نقش حساب، ساخت/ویرایش محصول و ساخت دسته‌بندی ثبت می‌شود؛ اتصال به سفارش، پرداخت و تنظیمات پس از ایجاد آن ماژول‌ها باقی است.
 - [ ] افزودن Prettier و کنترل format:check در CI؛ autopep8 فقط در صورت وجود فایل Python استفاده شود.
-- [ ] افزودن integration/E2E tests برای مسیر signup، single-address و authorization.
+- [x] تست‌های integration PostgreSQL برای grant/revoke نقش، Audit Log، FK نقش متصل و unique active address در CI اجرا و موفق شده‌اند.
+- [ ] تست‌های browser E2E برای signup، single-address و authorization در مرورگر واقعی.
 - [ ] پس از تأیید بصری و موارد فوق، مرحله تثبیت به VERIFIED تبدیل شود.
 
 ## پیاده‌سازی نقش‌های سفارشی و Audit Log — ۱ ژانویه ۲۰۲۷
@@ -160,3 +162,31 @@
 - Prettier و کنترل format در CI.
 - تکمیل profile onboarding برای کاربران Google OAuth که contactPhone ندارند.
 - تثبیت سبد خرید متصل به حساب و الزام ورود قبل از checkout.
+
+
+## آزمون‌های یکپارچه و اصلاح کنترل دسترسی پنل — ۱ ژانویه ۲۰۲۷
+
+### Integration tests
+- فایل `tests/admin-roles.integration.test.ts` به‌عنوان آزمون PostgreSQL مستقل اضافه شد.
+- تست‌ها مجموعه مجوزهای seed شده برای support/manager را با دسترسی‌های قبلی تطبیق می‌دهند.
+- grant و revoke مجوز با وضعیت فعال/غیرفعال نقش، محدودیت حذف نقش متصل به کاربر و ثبت Audit Log در transaction بررسی می‌شوند.
+- قید دیتابیس برای یک نشانی فعال آزمایش می‌شود؛ درج آدرس دوم باید با کد یکتایی PostgreSQL شکست بخورد و پس از archive شدن آدرس قبلی، ثبت آدرس جدید مجاز باشد.
+- اسکریپت `npm run test:integration` و گام مجزا در GitHub Actions پس از اجرای migrationها اضافه شده‌اند.
+- همه سناریوها با transaction rollback اجرا می‌شوند تا داده تستی در PostgreSQL موقت باقی نماند.
+
+### اصلاح authorization در رابط مدیریت
+- صفحه دسته‌بندی به‌جای `products.read` اکنون `categories.manage` را الزام می‌کند تا با مجوز مسیر و navigation هماهنگ باشد.
+- داشبورد لینک ایجاد محصول را فقط با `products.create` نشان می‌دهد.
+- لینک و کارت دسته‌بندی فقط با `categories.manage` نمایش داده می‌شود.
+- صفحه و server action همچنان در سمت سرور مجوز مستقل را بررسی می‌کنند؛ مخفی‌سازی کنترل رابط کاربری جایگزین authorization نیست.
+
+### CI نهایی
+- GitHub Actions run `53060806673` روی commit `a95053146c26f55b3d40f222b26d86582a93f38c` موفق شد.
+- Drizzle drift check، اجرای migrationها، reconciliation، Better Auth schema validation، ESLint، TypeScript، Unit tests، PostgreSQL integration tests و Production build همگی موفق بودند.
+- این اجرا فقط از PostgreSQL موقت CI استفاده کرد؛ هیچ migration روی دیتابیس محلی، Staging یا Production اجرا نشده است.
+
+### موارد باقی‌مانده
+- Browser E2E و بازبینی بصری در مرورگر واقعی دسکتاپ و موبایل.
+- Prettier و format:check.
+- onboarding تکمیلی Google OAuth، اتصال سبد به حساب و الزام ورود پیش از checkout.
+- تکمیل Audit Log برای سفارش/پرداخت/تنظیمات پس از پیاده‌سازی آن دامنه‌ها.
