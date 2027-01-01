@@ -195,13 +195,15 @@ export type CustomerOrderStatus =
   | "DELIVERED"
   | "CANCELLED"
   | "EXPIRED"
-  | "REFUNDED";
+  | "REFUNDED"
+  | "PAYMENT_REVIEW_REQUIRED";
 
 export type CustomerOrderPaymentStatus =
   | "UNPAID"
   | "PAID"
   | "FAILED"
-  | "REFUNDED";
+  | "REFUNDED"
+  | "PAID_REVIEW";
 
 export const customerOrder = pgTable(
   "customer_order",
@@ -264,11 +266,11 @@ export const customerOrder = pgTable(
     ),
     check(
       "customer_order_status_valid",
-      sql`${table.status} IN ('PENDING_PAYMENT', 'PAID', 'PROCESSING', 'SHIPPED', 'DELIVERED', 'CANCELLED', 'EXPIRED', 'REFUNDED')`,
+      sql`${table.status} IN ('PENDING_PAYMENT', 'PAID', 'PROCESSING', 'SHIPPED', 'DELIVERED', 'CANCELLED', 'EXPIRED', 'REFUNDED', 'PAYMENT_REVIEW_REQUIRED')`,
     ),
     check(
       "customer_order_payment_status_valid",
-      sql`${table.paymentStatus} IN ('UNPAID', 'PAID', 'FAILED', 'REFUNDED')`,
+      sql`${table.paymentStatus} IN ('UNPAID', 'PAID', 'FAILED', 'REFUNDED', 'PAID_REVIEW')`,
     ),
   ],
 );
@@ -312,6 +314,81 @@ export type CustomerOrder = typeof customerOrder.$inferSelect;
 export type NewCustomerOrder = typeof customerOrder.$inferInsert;
 export type CustomerOrderItem = typeof customerOrderItem.$inferSelect;
 export type NewCustomerOrderItem = typeof customerOrderItem.$inferInsert;
+
+export type CustomerPaymentProvider = "ZARINPAL";
+export type CustomerPaymentEnvironment = "SANDBOX" | "PRODUCTION";
+export type CustomerPaymentStatus =
+  | "REQUESTING"
+  | "PENDING"
+  | "VERIFYING"
+  | "PAID"
+  | "FAILED"
+  | "CANCELLED"
+  | "PAID_REVIEW"
+  | "VERIFY_ERROR";
+
+export const customerPayment = pgTable(
+  "customer_payment",
+  {
+    id: text("id").primaryKey(),
+    orderId: text("order_id")
+      .notNull()
+      .references(() => customerOrder.id, { onDelete: "restrict" }),
+    userId: text("user_id").references(() => user.id, { onDelete: "set null" }),
+    provider: text("provider").$type<CustomerPaymentProvider>().notNull(),
+    environment: text("environment").$type<CustomerPaymentEnvironment>().notNull(),
+    status: text("status")
+      .$type<CustomerPaymentStatus>()
+      .default("REQUESTING")
+      .notNull(),
+    idempotencyKey: text("idempotency_key").notNull(),
+    amountToman: bigint("amount_toman", { mode: "bigint" }).notNull(),
+    amountRial: bigint("amount_rial", { mode: "bigint" }).notNull(),
+    authority: text("authority"),
+    referenceId: text("reference_id"),
+    callbackStatus: text("callback_status"),
+    providerCode: integer("provider_code"),
+    providerMessage: text("provider_message"),
+    requestedAt: timestamp("requested_at").defaultNow().notNull(),
+    verifiedAt: timestamp("verified_at"),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at")
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [
+    uniqueIndex("customer_payment_order_idempotency_unique").on(
+      table.orderId,
+      table.idempotencyKey,
+    ),
+    uniqueIndex("customer_payment_authority_unique")
+      .on(table.authority)
+      .where(sql`${table.authority} IS NOT NULL`),
+    index("customer_payment_order_created_idx").on(table.orderId, table.createdAt),
+    index("customer_payment_user_created_idx").on(table.userId, table.createdAt),
+    index("customer_payment_status_created_idx").on(table.status, table.createdAt),
+    check(
+      "customer_payment_amounts_positive",
+      sql`${table.amountToman} > 0 AND ${table.amountRial} = ${table.amountToman} * 10`,
+    ),
+    check(
+      "customer_payment_provider_valid",
+      sql`${table.provider} = 'ZARINPAL'`,
+    ),
+    check(
+      "customer_payment_environment_valid",
+      sql`${table.environment} IN ('SANDBOX', 'PRODUCTION')`,
+    ),
+    check(
+      "customer_payment_status_valid",
+      sql`${table.status} IN ('REQUESTING', 'PENDING', 'VERIFYING', 'PAID', 'FAILED', 'CANCELLED', 'PAID_REVIEW', 'VERIFY_ERROR')`,
+    ),
+  ],
+);
+
+export type CustomerPayment = typeof customerPayment.$inferSelect;
+export type NewCustomerPayment = typeof customerPayment.$inferInsert;
 
 export type ShippingConfig = typeof shippingConfig.$inferSelect;
 export type NewShippingConfig = typeof shippingConfig.$inferInsert;
