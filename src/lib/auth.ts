@@ -60,24 +60,22 @@ export const auth = betterAuth({
 
   emailVerification: {
     sendVerificationEmail: async ({ user, url }) => {
-      try {
-        await sendAuthEmail({
-          to: user.email,
-          subject: "تأیید آدرس ایمیل نوورا",
-          heading: "ایمیل خود را تأیید کنید",
-          message:
-            "تأیید آدرس ایمیل اختیاری است. برای تأیید مالکیت ایمیل خود، پیوند زیر را باز کنید.",
-          actionLabel: "تأیید ایمیل",
-          url,
-        });
-      } catch (error) {
+      void sendAuthEmail({
+        to: user.email,
+        subject: "تأیید آدرس ایمیل نوورا",
+        heading: "ایمیل خود را تأیید کنید",
+        message:
+          "تأیید آدرس ایمیل اختیاری است. برای تأیید مالکیت ایمیل خود، پیوند زیر را باز کنید.",
+        actionLabel: "تأیید ایمیل",
+        url,
+      }).catch((error: unknown) => {
         console.error(
           "[auth-email] Optional verification email could not be sent.",
           {
             reason: error instanceof Error ? error.message : "UNKNOWN",
           },
         );
-      }
+      });
     },
     sendOnSignUp: true,
     sendOnSignIn: false,
