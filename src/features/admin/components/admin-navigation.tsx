@@ -10,6 +10,7 @@ import {
   LayoutDashboard,
   ShieldCheck,
   Store,
+  Truck,
 } from "lucide-react";
 
 type AdminNavigationProps = {
@@ -17,6 +18,7 @@ type AdminNavigationProps = {
   canManageCategories: boolean;
   canManageRoles: boolean;
   canViewAudit: boolean;
+  canManageShipping: boolean;
 };
 
 export function AdminNavigation({
@@ -24,6 +26,7 @@ export function AdminNavigation({
   canManageCategories,
   canManageRoles,
   canViewAudit,
+  canManageShipping,
 }: AdminNavigationProps) {
   const pathname = usePathname();
   const links = [
@@ -32,6 +35,7 @@ export function AdminNavigation({
     { href: "/admin/categories", label: "دسته‌بندی‌ها", icon: FolderTree, exact: false, visible: canManageCategories },
     { href: "/admin/roles", label: "نقش‌ها و دسترسی‌ها", icon: ShieldCheck, exact: false, visible: canManageRoles },
     { href: "/admin/audit", label: "گزارش رویدادها", icon: ClipboardList, exact: false, visible: canViewAudit },
+    { href: "/admin/shipping", label: "ارسال", icon: Truck, exact: false, visible: canManageShipping },
   ];
 
   return (
