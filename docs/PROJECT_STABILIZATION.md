@@ -317,3 +317,47 @@
 - [ ] E2E کامل checkout، رقابت هم‌زمان برای موجودی، پرداخت ناموفق/موفق و بازپرداخت.
 
 > در این مرحله فقط سبد مهمان و سبد حساب پیاده‌سازی شده‌اند؛ صفحه checkout، ثبت سفارش، رزرو موجودی و پرداخت واقعی هنوز وجود ندارند. مرحله تثبیت کل فروشگاه هنوز `VERIFIED` نیست.
+
+
+## ثبت سفارش Pending و رزرو موجودی — ۱ ژانویه ۲۰۲۷
+
+### پیاده‌سازی و migration افزایشی
+- migration افزایشی `0008_order_creation_and_reservations.sql` دو جدول `customer_order` و `customer_order_item` را اضافه می‌کند؛ هیچ جدول یا داده موجودی حذف یا بازنویسی نمی‌شود.
+- سفارش، اطلاعات خریدار، نشانی ارسال، SKU/عنوان/برند/تصویر محصول، تعداد، قیمت واحد، جمع خطوط، هزینه ارسال و مبلغ نهایی را به‌صورت snapshot ذخیره می‌کند؛ تغییر یا حذف بعدی پروفایل، نشانی یا محصول، تاریخچه سفارش را از بین نمی‌برد.
+- وضعیت اولیه سفارش `PENDING_PAYMENT` و پرداخت `UNPAID` است. مبلغ‌ها در ستون‌های bigint و تومان ذخیره می‌شوند؛ قیدهای PostgreSQL عدم منفی بودن مبالغ و تطبیق جمع سفارش را enforce می‌کنند.
+- `POST /api/checkout/orders` فقط نشست مشتری را می‌پذیرد، کلید UUID از هدر `Idempotency-Key` می‌خواهد، پاسخ private/no-store دارد و با کلید تکراری همان سفارش قبلی را بازمی‌گرداند.
+- ایجاد سفارش پشت feature flag `CHECKOUT_ORDER_CREATION_ENABLED` است. در Production اگر این متغیر تنظیم نشده باشد، endpoint با `503 CHECKOUT_NOT_READY` بسته می‌ماند؛ در CI موقت فقط برای آزمودن transaction، به‌صورت صریح روشن می‌شود.
+- ایجاد سفارش در یک PostgreSQL transaction انجام می‌شود: قفل ردیف حساب، قفل سبد و نشانی، قفل مرتب‌شده محصولات، بررسی منتشر بودن محصول و فعال بودن دسته، کنترل موجودی، ساخت snapshot، کسر شرطی موجودی و پاک‌کردن سبد. هر شکست پیش از commit کل transaction را rollback می‌کند.
+- APIهای PUT سبد و merge مهمان نیز ردیف حساب را قفل می‌کنند تا تغییر هم‌زمان سبد نتواند پس از snapshot سفارش به‌صورت خاموش حذف شود.
+- رزرو موجودی برای ۱۵ دقیقه نگه داشته می‌شود. سفارش‌های پرداخت‌نشدهٔ منقضی‌شده با `expirePendingOrderReservations` به `EXPIRED` می‌روند و موجودی دقیقاً یک‌بار برگردانده می‌شود؛ این پاک‌سازی پیش از quote و پیش از ساخت سفارش اجرا می‌شود.
+- مسیر زمان‌بندی‌شده `POST /api/internal/checkout/expire` با `CRON_SECRET` و مقایسه ثابت‌زمان محافظت شده است؛ هنوز زمان‌بند Production برای فراخوانی دوره‌ای آن پیکربندی نشده است.
+- پاسخ سفارش صریحاً `payment.status = NOT_CONFIGURED` را اعلام می‌کند. هیچ درگاه، پرداخت موفق یا ثبت سفارش قابل‌فروش در Production فعال نشده است.
+
+### آزمون و اثبات
+- GitHub Actions `push` run [53132404117](https://github.com/amirmk837/nuvera-shop/actions/runs/53132404117) روی Commit `5b79a65229b0f9247f300d74efb1b11f227e337c`: موفق.
+- GitHub Actions `pull_request` run [53132410391](https://github.com/amirmk837/nuvera-shop/actions/runs/53132410391) روی همان Commit: موفق.
+- Drizzle snapshot/drift و migration `0008` روی PostgreSQL موقت، auth reconciliation، Better Auth schema، ESLint، TypeScript، Unit tests، PostgreSQL integration tests، Production build و HTTP smoke همگی سبز شدند.
+- PostgreSQL integration برای snapshot سفارش بررسی می‌کند که حذف محصول و نشانی منبع، اطلاعات ذخیره‌شده سفارش/ردیف سفارش را پاک نکند؛ کل سناریو در transaction rollback می‌شود و داده‌ای باقی نمی‌گذارد.
+- Playwright: **۱۱ تست موفق و ۱ تست عمداً Skip شده** در Desktop و Mobile Chromium. جریان واقعی مشتری در CI ثبت سفارش Pending، snapshot خریدار/نشانی/قیمت، کاهش موجودی، retry همان idempotency key بدون رزرو دوباره، انقضای رزرو از endpoint محافظت‌شده، بازگشت موجودی و replay پس از expiry را بررسی می‌کند.
+- آزمون checkout مهمان را به ورود هدایت می‌کند؛ هیچ سفارش ناشناس ایجاد نمی‌شود.
+- feature flag و `CRON_SECRET` فقط در محیط disposable GitHub Actions تنظیم شده‌اند؛ هیچ secret پرداخت واقعی در CI یا Production قرار نگرفته است.
+- Artifact تصاویر و گزارش‌های مرورگر: [nuvera-browser-qa-53132410391](https://github.com/amirmk837/nuvera-shop/actions/runs/53132410391)، شناسه Artifact برابر `18398947957` و مهلت نگهداری آن ۸ ژانویه ۲۰۲۷ است.
+
+### موارد باقی‌مانده پیش از خرید واقعی
+- [x] migration افزایشی سفارش و ردیف‌های snapshot.
+- [x] ثبت سفارش Pending با UUID idempotency و پاسخ امن.
+- [x] رزرو اتمیک موجودی و آزادسازی دقیقاً یک‌باره پس از ۱۵ دقیقه.
+- [x] قفل مشترک سبد/حساب برای جلوگیری از race در زمان checkout.
+- [x] تست مرورگری ثبت سفارش، retry، expiry و بازگشت موجودی در Desktop/Mobile CI.
+- [ ] onboarding کامل Google OAuth برای حساب فاقد `contactPhone` و الزام تکمیل اطلاعات پیش از خرید.
+- [ ] رابط مدیریت سفارش، مشاهده snapshot، تاریخچه وضعیت و رویدادهای Audit.
+- [ ] Zarinpal request/redirect و verify سمت سرور، شامل کنترل مبلغ/authority و idempotency callback.
+- [ ] کارت‌به‌کارت با مشخصات حساب مدیریت‌شده، بارگذاری امن رسید و تأیید/رد مدیریتی.
+- [ ] تعیین تکلیف پرداخت موفق پس از انقضای رزرو؛ جلوگیری از fulfillment بدون موجودی و فرآیند استرداد/رسیدگی.
+- [ ] ارسال/رهگیری، لغو، بازپرداخت و تکمیل Audit Log سفارش/پرداخت/انبار.
+- [ ] پیکربندی واقعی CRON برای انقضای رزروها و مانیتورینگ شکست job.
+- [ ] فعال‌سازی feature flag فقط پس از تکمیل درگاه و verify سمت سرور در Staging.
+- [ ] تست رقابت هم‌زمان چند خریدار برای موجودی یک محصول، امنیت، عملکرد، دسترس‌پذیری و backup/restore.
+- [ ] Prettier و `format:check` و باقی Release Gateهای ۳۵ قابلیت مرجع.
+
+> این مرحله فقط مسیر داده‌ای Pending و رزرو موجودی را در محیط آزمایشی CI ثابت می‌کند. پرداخت واقعی، تسویه، ارسال و فروش Production هنوز آماده نیستند. `CHECKOUT_ORDER_CREATION_ENABLED` در محیط واقعی خاموش باقی می‌ماند تا روش پرداخت و verify کامل شود.
