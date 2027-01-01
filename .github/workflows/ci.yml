@@ -68,6 +68,7 @@ jobs:
 
       - name: Verify Drizzle schema and migration snapshots are aligned
         run: |
+          set -Eeuo pipefail
           npm run db:generate -- --name=ci_schema_drift
           if [[ -n "$(git status --porcelain -- drizzle)" ]]; then
             echo "Drizzle schema drift detected. Commit the generated migration and snapshot."
