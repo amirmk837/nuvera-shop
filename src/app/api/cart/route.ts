@@ -6,6 +6,7 @@ import { headers } from "next/headers";
 import { db } from "@/lib/db";
 import { auth } from "@/lib/auth";
 import { customerCartItem, product } from "@/lib/db/store-schema";
+import { user } from "@/lib/db/auth-schema";
 
 const responseHeaders = { "Cache-Control": "private, no-store, max-age=0" };
 
@@ -77,6 +78,14 @@ export async function PUT(request: Request) {
 
   const requested = normalizeItems(parsed.data.items);
   const items = await db.transaction(async (tx) => {
+    // Serialize cart writes with checkout so a concurrent edit cannot be
+    // silently deleted after its lines were snapshotted into an order.
+    await tx
+      .select({ id: user.id })
+      .from(user)
+      .where(eq(user.id, access.userId))
+      .for("update");
+
     const productIds = requested.map((item) => item.productId);
     const existingProducts = productIds.length
       ? await tx.select({ id: product.id }).from(product).where(inArray(product.id, productIds))
