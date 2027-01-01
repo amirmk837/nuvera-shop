@@ -2,6 +2,9 @@ import { randomInt, randomUUID } from "node:crypto";
 import postgres from "postgres";
 import { test, expect } from "@playwright/test";
 
+// Registration is rate-limited; never replay a test that creates an account.
+test.describe.configure({ retries: 0 });
+
 // This scenario changes a user role directly in the disposable CI database.
 // Keep it CI-only so a local developer database is never modified by this test.
 test(
@@ -117,7 +120,7 @@ test(
     await assignmentForm.locator('select[name="staffRole"]').selectOption("customer");
     await assignmentForm.getByRole("button", { name: "اعمال دسترسی" }).click();
     await expect(page).toHaveURL(/\/admin\/roles\?error=root_admin$/);
-    await expect(page.getByRole("alert")).toContainText("نقش مدیر اصلی");
+    await expect(page.locator("main p[role=\"alert\"]")).toContainText("نقش مدیر اصلی");
 
     // Creating the custom role must leave an auditable event.
     await page.goto("/admin/audit");
