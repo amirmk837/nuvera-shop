@@ -71,8 +71,8 @@ test(
     await page.context().clearCookies();
     await page.goto("/login");
     const loginForm = page.locator('form[data-mode="login"]');
-    await loginForm.locator('input[type="email"]').fill(email);
-    await loginForm.locator('input[type="password"]').fill(password);
+    await loginForm.locator('input[type="email"]:visible').first().fill(email);
+    await loginForm.locator('input[type="password"]:visible').first().fill(password);
     const signInResponsePromise = page.waitForResponse((response) => {
       return (
         response.request().method() === "POST" &&
