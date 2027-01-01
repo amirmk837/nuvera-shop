@@ -1,16 +1,57 @@
 import { randomUUID, randomInt } from "node:crypto";
+import postgres from "postgres";
 import { test, expect } from "@playwright/test";
 
 // Registration is rate-limited; do not replay account-creation scenarios.
 test.describe.configure({ retries: 0 });
+
+let integrationSql = null;
+let seededCategoryId = null;
+let seededProductId = null;
+
+test.afterEach(async () => {
+  if (!integrationSql) return;
+  try {
+    if (seededProductId) {
+      await integrationSql.unsafe("DELETE FROM product WHERE id = $1", [seededProductId]);
+    }
+    if (seededCategoryId) {
+      await integrationSql.unsafe("DELETE FROM category WHERE id = $1", [seededCategoryId]);
+    }
+  } finally {
+    await integrationSql.end();
+    integrationSql = null;
+    seededCategoryId = null;
+    seededProductId = null;
+  }
+});
 
 test("customer can register, update profile and save a single delivery address", { retries: 0 }, async ({ page }, testInfo) => {
   const suffix = randomUUID().replaceAll("-", "").slice(0, 14);
   const email = "nuvera-e2e-" + suffix + "@example.test";
   const contactPhone = "09" + String(randomInt(100000000, 1_000_000_000));
   const password = "Nuvera-E2E-2027!";
+  seededCategoryId = randomUUID();
+  seededProductId = randomUUID();
+  integrationSql = postgres(process.env.DATABASE_URL || "", {
+    max: 1,
+    prepare: false,
+    connect_timeout: 10,
+    idle_timeout: 1,
+  });
+  await integrationSql.unsafe(
+    "INSERT INTO category (id, name, slug, is_active) VALUES ($1, $2, $3, true)",
+    [seededCategoryId, "Cart E2E", "cart-e2e-" + seededCategoryId],
+  );
+  await integrationSql.unsafe(
+    "INSERT INTO product (id, sku, title, slug, brand, price_toman, stock_quantity, category_id, status) VALUES ($1, $2, $3, $4, $5, $6, 10, $7, 'PUBLISHED')",
+    [seededProductId, "CART-E2E-" + seededProductId, "Cart integration product", "cart-e2e-" + seededProductId, "Nuvera", "100000", seededCategoryId],
+  );
 
-  await page.addInitScript(() => localStorage.setItem("theme", "light"));
+  await page.addInitScript(({ productId }) => {
+    localStorage.setItem("theme", "light");
+    localStorage.setItem("nuvera-cart-v1", JSON.stringify([{ productId, quantity: 2 }]));
+  }, { productId: seededProductId });
   await page.goto("/register");
   await expect(page.getByRole("heading", { name: "به خانوادهٔ نوورا بپیوندید" })).toBeVisible();
 
@@ -47,6 +88,42 @@ test("customer can register, update profile and save a single delivery address",
     );
   }
   await expect(page.getByRole("heading", { name: /حساب کاربری|سلام/ })).toBeVisible();
+
+  const readCartQuantity = () => page.evaluate(async (productId) => {
+    const response = await fetch("/api/cart", { cache: "no-store" });
+    if (!response.ok) return 0;
+    const payload = await response.json();
+    return payload.items.find((item) => item.productId === productId)?.quantity ?? 0;
+  }, seededProductId);
+
+  await expect.poll(readCartQuantity, { timeout: 15_000 }).toBe(2);
+
+  const mergeKey = randomUUID();
+  const replayGuestMerge = () => page.evaluate(async ({ productId, mergeKey }) => {
+    const response = await fetch("/api/cart/merge", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ mergeKey, items: [{ productId, quantity: 3 }] }),
+    });
+    if (!response.ok) throw new Error("Guest cart merge failed: " + response.status);
+    return response.json();
+  }, { productId: seededProductId, mergeKey });
+
+  const firstMerge = await replayGuestMerge();
+  expect(firstMerge.items.find((item) => item.productId === seededProductId)?.quantity).toBe(5);
+  const repeatedMerge = await replayGuestMerge();
+  expect(repeatedMerge.items.find((item) => item.productId === seededProductId)?.quantity).toBe(5);
+
+  await page.reload();
+  await expect.poll(readCartQuantity, { timeout: 15_000 }).toBe(5);
+  await page.goto("/cart");
+  await expect(page.getByRole("heading", { name: "سبد خرید", exact: true })).toBeVisible();
+  const cartArticle = page.locator("article").filter({ hasText: "Cart integration product" }).first();
+  await expect(cartArticle).toBeVisible();
+  await cartArticle.getByRole("button", { name: "افزایش تعداد" }).click();
+  await expect.poll(readCartQuantity, { timeout: 15_000 }).toBe(6);
+  await page.reload();
+  await expect.poll(readCartQuantity, { timeout: 15_000 }).toBe(6);
 
   for (const restrictedPath of [
     "/admin/roles",
