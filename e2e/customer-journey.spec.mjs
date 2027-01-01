@@ -1,7 +1,7 @@
 import { randomUUID, randomInt } from "node:crypto";
 import { test, expect } from "@playwright/test";
 
-test("customer can register, update profile and save a single delivery address", async ({ page }) => {
+test("customer can register, update profile and save a single delivery address", { retries: 0 }, async ({ page }) => {
   const suffix = randomUUID().replaceAll("-", "").slice(0, 14);
   const email = "nuvera-e2e-" + suffix + "@example.test";
   const contactPhone = "09" + String(randomInt(100000000, 1_000_000_000));
@@ -46,29 +46,32 @@ test("customer can register, update profile and save a single delivery address",
 
   await page.goto("/account/profile");
   await expect(page.getByRole("heading", { name: "اطلاعات شخصی" })).toBeVisible();
-  await page.getByLabel("نام", { exact: true }).fill("کاربر به‌روز");
-  await page.getByLabel("نام خانوادگی", { exact: true }).fill("آزمون نهایی");
-  await page.locator('input[name="contactPhone"]').fill(contactPhone);
+  const profileForm = page.locator('form:has(input[name="firstName"]):visible').first();
+  await profileForm.locator('input[name="firstName"]:visible').first().fill("کاربر به‌روز");
+  await profileForm.locator('input[name="lastName"]:visible').first().fill("آزمون نهایی");
+  await profileForm.locator('input[name="contactPhone"]:visible').first().fill(contactPhone);
   await page.getByRole("button", { name: "ذخیره اطلاعات" }).click();
   await expect(page.getByRole("status")).toContainText("اطلاعات حساب ذخیره شد.");
 
   await page.goto("/account/addresses");
   await expect(page.getByRole("heading", { name: "نشانی ارسال" })).toBeVisible();
-  await page.locator('input[name="recipientName"]').fill("گیرنده آزمایشی");
-  await page.locator('input[name="phoneNumber"]').fill(contactPhone);
-  await page.locator('input[name="province"]').fill("تهران");
-  await page.locator('input[name="city"]').fill("تهران");
-  await page.locator('input[name="postalCode"]').fill("1234567890");
-  await page.locator('input[name="buildingNumber"]').fill("۱۲");
-  await page.locator('input[name="unit"]').fill("۳");
-  await page.locator('input[name="addressLine"]').fill("خیابان آزمایش، کوچه نمونه، پلاک ۱۲");
-  await page.locator('textarea[name="deliveryNote"]').fill("زنگ واحد سمت راست است.");
-  await page.getByRole("button", { name: "ثبت نشانی" }).click();
+  const addressForm = page.locator('form:has(input[name="recipientName"]):visible').first();
+  await addressForm.locator('input[name="recipientName"]:visible').first().fill("گیرنده آزمایشی");
+  await addressForm.locator('input[name="phoneNumber"]:visible').first().fill(contactPhone);
+  await addressForm.locator('input[name="province"]:visible').first().fill("تهران");
+  await addressForm.locator('input[name="city"]:visible').first().fill("تهران");
+  await addressForm.locator('input[name="postalCode"]:visible').first().fill("1234567890");
+  await addressForm.locator('input[name="buildingNumber"]:visible').first().fill("۱۲");
+  await addressForm.locator('input[name="unit"]:visible').first().fill("۳");
+  await addressForm.locator('input[name="addressLine"]:visible').first().fill("خیابان آزمایش، کوچه نمونه، پلاک ۱۲");
+  await addressForm.locator('textarea[name="deliveryNote"]:visible').first().fill("زنگ واحد سمت راست است.");
+  await addressForm.getByRole("button", { name: "ثبت نشانی" }).click();
   await expect(page.getByRole("status")).toContainText("نشانی پیش‌فرض ثبت شد.");
 
   await page.reload();
-  await expect(page.locator('input[name="recipientName"]')).toHaveValue("گیرنده آزمایشی");
-  await expect(page.locator('input[name="addressLine"]')).toHaveValue("خیابان آزمایش، کوچه نمونه، پلاک ۱۲");
+  const savedAddressForm = page.locator('form:has(input[name="recipientName"]):visible').first();
+  await expect(savedAddressForm.locator('input[name="recipientName"]:visible').first()).toHaveValue("گیرنده آزمایشی");
+  await expect(savedAddressForm.locator('input[name="addressLine"]:visible').first()).toHaveValue("خیابان آزمایش، کوچه نمونه، پلاک ۱۲");
 });
 
 test("login and registration mode switch remains usable", async ({ page }) => {
