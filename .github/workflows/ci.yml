@@ -49,6 +49,7 @@ jobs:
       RESEND_API_KEY: re_ci_placeholder
       EMAIL_FROM: "Nuvera CI <no-reply@example.test>"
       CHECKOUT_ORDER_CREATION_ENABLED: "true"
+      ZARINPAL_PAYMENTS_ENABLED: "false"
       CRON_SECRET: nuvera-ci-only-expiry-secret-2027-not-for-real-environments
     steps:
       - name: Checkout
