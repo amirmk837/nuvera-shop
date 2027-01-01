@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { LogOut, MapPin, Package, ShieldCheck, UserRound } from "lucide-react";
+import { usePathname } from "next/navigation";
+import { MapPin, Package, ShieldCheck, UserRound } from "lucide-react";
 
 const items = [
   { href: "/account", label: "نمای کلی", icon: UserRound },
