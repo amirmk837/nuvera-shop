@@ -38,11 +38,11 @@ function AdminFallback() {
 
 async function AdminHome() {
   const currentUser = await requireUser();
-  const canReadCatalog = await hasUserPermission(
-    currentUser.id,
-    currentUser.role,
-    "products.read",
-  );
+  const [canReadCatalog, canCreateProducts, canManageCategories] = await Promise.all([
+    hasUserPermission(currentUser.id, currentUser.role, "products.read"),
+    hasUserPermission(currentUser.id, currentUser.role, "products.create"),
+    hasUserPermission(currentUser.id, currentUser.role, "categories.manage"),
+  ]);
   const stats = canReadCatalog ? await getAdminCatalogStats() : null;
 
   const cards = stats
@@ -68,7 +68,7 @@ async function AdminHome() {
                 : "دسترسی‌های مدیریتی حساب شما از نقش تخصیص‌یافته کنترل می‌شود."}
             </p>
           </div>
-          {canReadCatalog && (
+          {canCreateProducts && (
             <Link href="/admin/products/new" className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[var(--primary)] px-4 text-xs font-bold text-white shadow-md shadow-[var(--primary)]/15 transition hover:-translate-y-0.5 hover:bg-[var(--primary-dark)]">
               <Plus size={16} /> افزودن محصول
             </Link>
@@ -79,7 +79,7 @@ async function AdminHome() {
       {stats ? (
         <>
           <section aria-label="آمار کاتالوگ" className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {cards.map(({ label, value, icon: Icon, href, tone }) => (
+            {cards.filter((card) => card.href !== "/admin/categories" || canManageCategories).map(({ label, value, icon: Icon, href, tone }) => (
               <Link key={label} href={href} className="group min-w-0 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[0_6px_24px_rgba(90,48,64,0.035)] transition hover:-translate-y-0.5 hover:shadow-md sm:p-5">
                 <div className="flex items-center justify-between gap-3">
                   <span className={"grid size-10 shrink-0 place-items-center rounded-xl " + tone}><Icon size={19} /></span>
@@ -103,6 +103,7 @@ async function AdminHome() {
                 <Link href="/admin/products/new" className="inline-flex h-10 items-center gap-2 rounded-xl bg-[var(--surface-soft)] px-4 text-xs font-bold text-[var(--primary-dark)] transition hover:bg-[var(--primary)]/10"><Plus size={14} /> محصول جدید</Link>
               </div>
             </div>
+            {canManageCategories && (
             <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-6">
               <div className="flex items-center gap-2">
                 <FolderTree size={18} className="text-[var(--primary)]" />
@@ -111,6 +112,7 @@ async function AdminHome() {
               <p className="mt-2 text-xs leading-6 text-[var(--muted)]">ساخت دسته‌های اصلی و زیر‌دسته‌ها برای ساختار منظم محصولات.</p>
               <Link href="/admin/categories" className="mt-5 inline-flex h-10 items-center gap-2 rounded-xl border border-[var(--border)] px-4 text-xs font-bold transition hover:border-[var(--primary)]/50 hover:text-[var(--primary-dark)]">مدیریت دسته‌بندی‌ها <ArrowLeft size={14} /></Link>
             </div>
+            )}
           </section>
         </>
       ) : (
