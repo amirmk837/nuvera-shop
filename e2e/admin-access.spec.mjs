@@ -106,6 +106,22 @@ test("root administrator can manage custom roles and inspect audit records", asy
   await expect(roleCreatedEvent).toBeVisible();
   await page.screenshot({ path: testInfo.outputPath("admin-audit-desktop.png"), fullPage: true });
 
+  await page.goto("/admin/shipping");
+  await expect(page.getByRole("heading", { name: "تنظیمات ارسال" })).toBeVisible();
+  const shippingForm = page.locator("form").filter({
+    has: page.getByRole("button", { name: "ذخیره تنظیمات ارسال" }),
+  });
+  await shippingForm.locator('input[name="isEnabled"]').check();
+  await shippingForm.locator('input[name="feeToman"]').fill("25000");
+  await shippingForm.locator('input[name="freeShippingThresholdToman"]').fill("300000");
+  await shippingForm.getByRole("button", { name: "ذخیره تنظیمات ارسال" }).click();
+  await expect(page).toHaveURL(/\\/admin\\/shipping\\?updated=1$/);
+  await expect(page.getByRole("status")).toContainText("تنظیمات ارسال ذخیره شد.");
+  await expect(page.locator('input[name="isEnabled"]')).toBeChecked();
+  await expect(page.locator('input[name="feeToman"]')).toHaveValue("25000");
+  await expect(page.locator('input[name="freeShippingThresholdToman"]')).toHaveValue("300000");
+  await page.screenshot({ path: testInfo.outputPath("admin-shipping-desktop.png"), fullPage: true });
+
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/admin/roles");
   await expect(page.getByRole("heading", { name: "نقش‌ها و دسترسی‌ها" })).toBeVisible();
