@@ -194,6 +194,19 @@ test("customer can register, update profile and save a single delivery address",
   expect(checkoutQuote.shippingFeeToman).toBe("0");
   expect(checkoutQuote.totalToman).toBe("600000");
 
+  const orderGate = await page.evaluate(async () => {
+    const response = await fetch("/api/checkout/orders", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Idempotency-Key": "a54f5b48-10f0-42a9-9f27-3b4a77b9531c",
+      },
+    });
+    return { status: response.status, body: await response.json() };
+  });
+  expect(orderGate.status).toBe(503);
+  expect(orderGate.body.error).toBe("CHECKOUT_NOT_READY");
+
   const addressOverflow = await page.evaluate(
     () => document.documentElement.scrollWidth > window.innerWidth,
   );
@@ -232,4 +245,11 @@ test("empty cart directs the customer back to the storefront", async ({ page }) 
   await expect(page.getByRole("heading", { name: "سبد خرید", exact: true })).toBeVisible();
   await expect(page.getByText("سبد خرید شما خالی است")).toBeVisible();
   await expect(page.getByRole("link", { name: "مشاهدهٔ فروشگاه" })).toHaveAttribute("href", "/shop");
+});
+
+
+test("guest checkout redirects to sign-in instead of accepting an anonymous order", async ({ page }) => {
+  await page.goto("/checkout");
+  await expect(page).toHaveURL(/\\/login(?:[/?#]|$)/);
+  await expect(page.getByRole("heading", { name: "خوش برگشتید" })).toBeVisible();
 });
