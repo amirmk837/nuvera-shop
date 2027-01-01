@@ -250,6 +250,6 @@ test("empty cart directs the customer back to the storefront", async ({ page }) 
 
 test("guest checkout redirects to sign-in instead of accepting an anonymous order", async ({ page }) => {
   await page.goto("/checkout");
-  await expect(page).toHaveURL(/\\/login(?:[/?#]|$)/);
+  await expect(page).toHaveURL(/\/login(?:[/?#]|$)/);
   await expect(page.getByRole("heading", { name: "خوش برگشتید" })).toBeVisible();
 });
