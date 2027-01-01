@@ -15,7 +15,21 @@ test("customer can register, update profile and save a single delivery address",
   await page.locator('form[data-mode="register"] input[autocomplete="tel"]').fill(contactPhone);
   await page.locator('form[data-mode="register"] input[type="email"]').fill(email);
   await page.locator('form[data-mode="register"] input[autocomplete="new-password"]').fill(password);
+  const signUpResponsePromise = page.waitForResponse((response) => {
+    const request = response.request();
+    return (
+      request.method() === "POST" &&
+      new URL(response.url()).pathname.endsWith("/sign-up/email")
+    );
+  });
   await page.getByRole("button", { name: "ساخت حساب کاربری" }).click();
+
+  const signUpResponse = await signUpResponsePromise;
+  const signUpResponseBody = await signUpResponse.text();
+  expect(
+    signUpResponse.ok(),
+    "email sign-up should be accepted by Better Auth: " + signUpResponseBody,
+  ).toBe(true);
 
   await expect(page).toHaveURL(/\/account\/?$/, { timeout: 25_000 });
   await expect(page.getByRole("heading", { name: /حساب کاربری|سلام/ })).toBeVisible();
