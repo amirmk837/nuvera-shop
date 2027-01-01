@@ -79,7 +79,7 @@ test(
         new URL(response.url()).pathname.endsWith("/sign-in/email")
       );
     });
-    await loginForm.locator('button[type="submit"]').click();
+    await loginForm.locator('button[type="submit"]:visible').first().click();
     const signInResponse = await signInResponsePromise;
     expect(signInResponse.ok(), "root administrator should be able to sign in").toBe(true);
     await expect(page).toHaveURL(/\/admin\/?$/, { timeout: 25_000 });
