@@ -361,3 +361,52 @@
 - [ ] Prettier و `format:check` و باقی Release Gateهای ۳۵ قابلیت مرجع.
 
 > این مرحله فقط مسیر داده‌ای Pending و رزرو موجودی را در محیط آزمایشی CI ثابت می‌کند. پرداخت واقعی، تسویه، ارسال و فروش Production هنوز آماده نیستند. `CHECKOUT_ORDER_CREATION_ENABLED` در محیط واقعی خاموش باقی می‌ماند تا روش پرداخت و verify کامل شود.
+
+
+## لایهٔ پرداخت زرین‌پال و محافظت از callback — ۱ ژانویه ۲۰۲۷
+
+### آنچه در مخزن پیاده‌سازی شده است
+- migration افزایشی `0009_zarinpal_payment_attempts.sql` جدول `customer_payment` را اضافه می‌کند؛ سفارش و تلاش پرداخت دو lifecycle مستقل دارند.
+- هر تلاش پرداخت شناسهٔ idempotency مختص سفارش، مبلغ snapshot شده به تومان و ریال، محیط `SANDBOX/PRODUCTION`، authority، شناسهٔ پیگیری درگاه، کد/پیام پاسخ و زمان درخواست/verify دارد.
+- قیدهای PostgreSQL مبلغ مثبت، نسبت ریال به تومان (×۱۰)، provider مجاز، محیط و status معتبر را enforce می‌کنند؛ authority و idempotency نیز unique هستند.
+- اعتبارنامهٔ Sandbox و Production جدا هستند: `ZARINPAL_SANDBOX_MERCHANT_ID` و `ZARINPAL_MERCHANT_ID`. هیچ merchant ID واقعی در مخزن ثبت نشده است.
+- `src/features/payments/zarinpal-client.ts` adapter سمت سرور برای API v4 request/verify دارد؛ amount از snapshot سفارش محاسبه می‌شود و authority/ref_id از پاسخ سرور زرین‌پال خوانده می‌شوند.
+- endpoint `POST /api/checkout/orders/[orderId]/payment` فقط برای مشتری مالک سفارش، با session معتبر و UUID در `Idempotency-Key` اجازهٔ شروع پرداخت می‌دهد. تلاش پرداخت در دیتابیس ذخیره می‌شود و authority پس از پاسخ درگاه ثبت می‌گردد.
+- endpoint `GET /api/checkout/orders/[orderId]/payment` همان authority Pending را برای ادامهٔ پرداخت بازیابی می‌کند؛ اگر تلاش قبلی لغو یا رد شده باشد، UI فقط در وضعیت امن اجازهٔ ایجاد تلاش تازه می‌دهد.
+- callback عمومی `GET /api/payments/zarinpal/callback` فقط authority و status را از درگاه می‌گیرد و سپس verify مستقل server-to-server را با مبلغ ذخیره‌شدهٔ دیتابیس اجرا می‌کند؛ پارامتر `Status=OK` به‌تنهایی هرگز سفارش را Paid نمی‌کند.
+- فقط verify با کد موفق و ref_id معتبر می‌تواند سفارش را `PAID` کند؛ callback تکراری با row lock و وضعیت idempotent مدیریت می‌شود.
+- اگر فرایند expiry زودتر قفل بگیرد و موجودی را آزاد کند، verify موفق دیرهنگام به `PAID_REVIEW` و `PAYMENT_REVIEW_REQUIRED` می‌رود تا بررسی/استرداد دستی انجام شود؛ هیچ fulfillment خودکاری بدون موجودی رخ نمی‌دهد.
+- اگر callback نتیجهٔ verify مبهم بدهد، status `VERIFY_ERROR/VERIFYING` نشان داده می‌شود و UI دکمهٔ پرداخت مجدد نمایش نمی‌دهد تا از پرداخت دوباره جلوگیری کند.
+- صفحهٔ نتیجهٔ پرداخت session و سفارش را از دیتابیس می‌خواند؛ orderId فقط برای یافتن سفارش متعلق به همان کاربر استفاده می‌شود. صفحهٔ runtime داخل Suspense رندر می‌شود تا در Next Cache Components هنگام prerender به session وابسته نباشد.
+
+### وضعیت فعال‌سازی و حدود اثبات
+- در `.env.example` هر دو flag برابر false هستند: `CHECKOUT_ORDER_CREATION_ENABLED=false` و `ZARINPAL_PAYMENTS_ENABLED=false`. flag دوم در GitHub Actions نیز صریحاً false است.
+- بدون هر دو flag، endpoint شروع پرداخت `503 PAYMENT_NOT_READY` می‌دهد و هیچ رکورد `customer_payment` ایجاد نمی‌کند؛ Playwright این fail-closed را روی یک سفارش Pending واقعی در دیتابیس موقت بررسی می‌کند.
+- HTTP smoke درخواست پرداخت ناشناس را `401` می‌سنجد و callback برای authority ناشناخته را به صفحه نتیجه redirect می‌کند؛ این رفتار موفقیت پرداخت محسوب نمی‌شود.
+- PostgreSQL integration قیود و snapshot رکورد پرداخت، provider، environment و مبلغ تومان/ریال را در transaction rollback بررسی می‌کند.
+- **Sandbox واقعی هنوز اجرا نشده است**: درگاه در CI خاموش بوده و merchant ID / secret واقعی در دسترس CI یا مخزن قرار نگرفته است. بنابراین request/verify واقعی، redirect به درگاه، ref_id واقعی، callback واقعی و تسویه هنوز به‌صورت end-to-end تأیید نشده‌اند.
+- این پیاده‌سازی یک adapter و state machine سروری است؛ فعال‌سازی پرداخت Production ممنوع/خاموش می‌ماند تا Merchant مجزا، callback HTTPS ثبت‌شده، تست Sandbox واقعی، رسیدگی پرداخت دیرهنگام، CRON رزرو و QA Staging با نتیجهٔ مستند کامل شوند.
+
+### CI تأییدشده
+- GitHub Actions `push` run [53135722908](https://github.com/amirmk837/nuvera-shop/actions/runs/53135722908) روی Commit `0aa661f5d895bcac21ee6cafacb849e5ba23d899`: موفق.
+- GitHub Actions `pull_request` run [53135727866](https://github.com/amirmk837/nuvera-shop/actions/runs/53135727866) روی همان Commit: موفق.
+- هر دو اجرا migration/drift تا `0009`، auth reconciliation، Better Auth schema، ESLint، TypeScript، Unit، PostgreSQL Integration، Production Build، HTTP Smoke و Browser E2E را گذراندند.
+- Browser E2E: **۱۱ تست موفق و ۱ تست عمداً Skip شده**. جریان مشتری در Desktop و Mobile ساخت سفارش Pending، snapshot و رزرو موجودی، idempotency/replay، expiry و آزادسازی رزرو را بررسی می‌کند؛ هم‌زمان خاموش‌بودن درگاه را با پاسخ `503 PAYMENT_NOT_READY` و نبود payment attempt تأیید می‌کند.
+- Artifact گزارش و تصاویر: [nuvera-browser-qa-53135727866](https://github.com/amirmk837/nuvera-shop/actions/runs/53135727866)، شناسه `18399709295` و مهلت نگهداری ۸ ژانویهٔ ۲۰۲۷.
+
+### کارهای باقیمانده پیش از فعال‌سازی پرداخت
+- [x] مدل پرداخت جداگانه و migration افزایشی.
+- [x] adapter request/verify سروری برای زرین‌پال.
+- [x] مالکیت سفارش، idempotency، ذخیره authority و بازیابی تلاش Pending.
+- [x] callback فقط پس از verify سروری اجازهٔ تغییر وضعیت می‌دهد.
+- [x] حالت پرداخت موفق پس از آزادسازی موجودی به بررسی دستی منتقل می‌شود.
+- [x] fail-closed در CI و آزمون عدم ساخت payment attempt وقتی flag پرداخت خاموش است.
+- [ ] افزودن پنل مدیریت برای بررسی `PAID_REVIEW`، verify ناموفق و پرداخت‌های نامشخص.
+- [ ] تست sandbox واقعی با Merchant آزمایشی جداگانه و تطبیق مبلغ/authority/ref_id با پاسخ رسمی provider.
+- [ ] ثبت و تأیید callback HTTPS در پنل زرین‌پال و تست بازگشت/لغو/تکرار callback.
+- [ ] تصمیم عملیاتی برای پرداخت تأییدشدهٔ پس از expiry، استرداد و تطبیق مالی.
+- [ ] پیکربندی CRON در Staging/Production و مانیتورینگ expiry/verify ناموفق.
+- [ ] تست race واقعی callback در برابر expiry و چند درخواست هم‌زمان برای یک سفارش.
+- [ ] فعال‌سازی sandbox فقط پس از تکمیل secret و callback؛ Production پس از تأیید صریح مالک و Release Gate.
+
+> کد اتصال پرداخت آمادهٔ آزمون Sandbox است، نه تأییدشده برای پول واقعی. هر دو feature flag در محیط واقعی خاموش می‌مانند تا Sandbox، پنل رسیدگی، CRON، تطبیق مالی و QA Staging تمام شوند.
