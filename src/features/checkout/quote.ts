@@ -5,6 +5,7 @@ import { and, eq, inArray } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { customerAddress, customerCartItem, category, product, shippingConfig } from "@/lib/db/store-schema";
 import { user } from "@/lib/db/auth-schema";
+import { expirePendingOrderReservations } from "@/features/orders/service";
 
 export type CheckoutIssue =
   | "CART_EMPTY"
@@ -31,6 +32,9 @@ const finalPrice = (price: bigint, discounted: bigint | null) =>
   discounted !== null && discounted > BigInt(0) && discounted < price ? discounted : price;
 
 export async function getCheckoutQuote(userId: string) {
+  // Expired unpaid holds are released before the storefront recalculates availability.
+  await expirePendingOrderReservations();
+
   const [customer, address, config, cart] = await Promise.all([
     db
       .select({
