@@ -3,8 +3,12 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 import {
   and,
+  desc,
   eq,
+  gt,
   inArray,
+  isNotNull,
+  isNull,
 } from "drizzle-orm";
 
 import { db } from "@/lib/db";
@@ -49,6 +53,64 @@ export type ZarinpalCallbackResult = {
     | "VERIFY_PENDING"
     | "NOT_FOUND";
 };
+
+export type ResumeZarinpalPaymentResult =
+  | { ok: true; paymentUrl: string; paymentId: string }
+  | { ok: false; code: "ORDER_NOT_FOUND" | "NO_PENDING_PAYMENT" | "PAYMENT_PROVIDER_NOT_CONFIGURED" };
+
+export async function getPendingZarinpalPayment(
+  userId: string,
+  orderId: string,
+): Promise<ResumeZarinpalPaymentResult> {
+  const [attempt] = await db
+    .select({
+      id: customerPayment.id,
+      authority: customerPayment.authority,
+      environment: customerPayment.environment,
+    })
+    .from(customerPayment)
+    .innerJoin(customerOrder, eq(customerPayment.orderId, customerOrder.id))
+    .where(
+      and(
+        eq(customerOrder.id, orderId),
+        eq(customerOrder.userId, userId),
+        eq(customerOrder.status, "PENDING_PAYMENT"),
+        gt(customerOrder.expiresAt, new Date()),
+        isNull(customerOrder.inventoryReleasedAt),
+        eq(customerPayment.status, "PENDING"),
+        isNotNull(customerPayment.authority),
+      ),
+    )
+    .orderBy(desc(customerPayment.createdAt))
+    .limit(1);
+
+  if (!attempt?.authority) {
+    const [order] = await db
+      .select({ id: customerOrder.id })
+      .from(customerOrder)
+      .where(
+        and(
+          eq(customerOrder.id, orderId),
+          eq(customerOrder.userId, userId),
+        ),
+      )
+      .limit(1);
+    return {
+      ok: false,
+      code: order ? "NO_PENDING_PAYMENT" : "ORDER_NOT_FOUND",
+    };
+  }
+
+  try {
+    return {
+      ok: true,
+      paymentId: attempt.id,
+      paymentUrl: getZarinpalPaymentUrl(attempt.environment, attempt.authority),
+    };
+  } catch {
+    return { ok: false, code: "PAYMENT_PROVIDER_NOT_CONFIGURED" };
+  }
+}
 
 function safeProviderMessage(message: string) {
   return message.replace(/[\r\n\t]+/g, " ").slice(0, 240);
