@@ -29,6 +29,7 @@ test("private account and admin routes redirect anonymous requests to login", as
     "/account/profile",
     "/account/addresses",
     "/checkout",
+    "/checkout/result",
     "/admin",
     "/admin/products",
     "/admin/categories",
@@ -75,4 +76,30 @@ test("checkout quote and order creation endpoints require an authenticated custo
   assert.equal(order.status, 401, "anonymous order creation must be rejected");
   assert.match(order.headers.get("cache-control") || "", /private.*no-store/i);
   await order.body?.cancel();
+});
+
+
+test("anonymous payment requests cannot start a Zarinpal payment", async () => {
+  const payment = await fetch(
+    new URL("/api/checkout/orders/11111111-1111-4111-8111-111111111111/payment", baseUrl),
+    {
+      method: "POST",
+      headers: {
+        accept: "application/json",
+        "idempotency-key": "b9b79eb8-8f92-4cf1-b006-7c4bba4e0c07",
+      },
+      redirect: "manual",
+    },
+  );
+  assert.equal(payment.status, 401);
+  assert.match(payment.headers.get("cache-control") || "", /private.*no-store/i);
+  await payment.body?.cancel();
+
+  const callback = await fetch(
+    new URL("/api/payments/zarinpal/callback?Authority=A000000000000000000000000000000000&Status=OK", baseUrl),
+    { redirect: "manual" },
+  );
+  assert.equal(callback.status, 303, "unknown authorities must not be treated as a verified payment");
+  assert.match(callback.headers.get("location") || "", /checkout\/result/);
+  await callback.body?.cancel();
 });
