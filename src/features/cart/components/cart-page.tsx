@@ -34,7 +34,7 @@ function finalPrice(product: CartProduct) {
 }
 
 export function CartPage() {
-  const { items, hydrated, setQuantity, removeItem, clearCart } = useCart();
+  const { items, hydrated, syncStatus, retrySync, setQuantity, removeItem, clearCart } = useCart();
   const [products, setProducts] = useState<CartProduct[]>([]);
   const [loading, setLoading] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -100,7 +100,7 @@ export function CartPage() {
     return total + finalPrice(product) * BigInt(Math.min(item.quantity, product.stockQuantity));
   }, BigInt(0));
 
-  if (!hydrated || loading) {
+  if (!hydrated || loading || syncStatus === "syncing") {
     return (
       <main className="mx-auto min-h-[70dvh] w-full max-w-4xl px-3 py-8 sm:px-6">
         <div className="h-9 w-40 animate-pulse rounded-lg bg-[var(--surface)]" />
@@ -130,6 +130,18 @@ export function CartPage() {
           </button>
         )}
       </div>
+
+      {syncStatus === "error" && (
+        <section role="alert" className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-300/60 bg-amber-50/70 px-4 py-3 text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/20 dark:text-amber-100">
+          <div className="min-w-0">
+            <p className="text-xs font-bold">همگام‌سازی سبد با حساب انجام نشد.</p>
+            <p className="mt-1 text-[10px] leading-5">اقلام فعلاً در همین مرورگر نگه داشته شده‌اند؛ برای ادامه دوباره تلاش کنید.</p>
+          </div>
+          <button type="button" onClick={retrySync} className="min-h-9 shrink-0 rounded-lg border border-current/20 px-3 text-[11px] font-bold hover:bg-black/5 dark:hover:bg-white/5">
+            تلاش دوباره
+          </button>
+        </section>
+      )}
 
       {items.length === 0 ? (
         <section className="mt-7 rounded-3xl border border-dashed border-[var(--border)] bg-[var(--surface)] px-5 py-14 text-center">
