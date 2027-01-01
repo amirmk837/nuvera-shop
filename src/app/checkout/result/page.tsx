@@ -27,6 +27,10 @@ const statusCopy: Record<string, { title: string; description: string }> = {
     title: "تأیید پرداخت هنوز کامل نشده است",
     description: "پاسخ نهایی درگاه دریافت یا تأیید نشد. از پرداخت مجدد خودداری کنید و وضعیت سفارش را دوباره بررسی کنید.",
   },
+  VERIFY_PENDING: {
+    title: "در حال بررسی پرداخت",
+    description: "درخواست تأیید در حال پردازش است. از پرداخت مجدد خودداری کنید و چند لحظه بعد وضعیت سفارش را تازه‌سازی کنید.",
+  },
   INVALID_CALLBACK: {
     title: "اطلاعات بازگشت معتبر نیست",
     description: "نتیجه از اطلاعات ذخیره‌شده سفارش خوانده می‌شود؛ پارامترهای مرورگر به‌تنهایی نشانه پرداخت موفق نیستند.",
@@ -87,9 +91,11 @@ export default async function CheckoutResultPage({ searchParams }: PageProps) {
         ? "PAID_REVIEW"
         : payment?.status === "PAID" || order.paymentStatus === "PAID"
           ? "PAID"
-          : payment?.status === "VERIFY_ERROR"
-            ? "VERIFY_ERROR"
-            : payment?.status === "CANCELLED"
+          : payment?.status === "VERIFYING"
+            ? "VERIFY_PENDING"
+            : payment?.status === "VERIFY_ERROR"
+              ? "VERIFY_ERROR"
+              : payment?.status === "CANCELLED"
               ? "CANCELLED"
               : "VERIFY_ERROR"
     : (params.state ?? "INVALID_CALLBACK").toUpperCase();
