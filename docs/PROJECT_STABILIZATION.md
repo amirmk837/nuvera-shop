@@ -157,7 +157,8 @@
 
 ### موارد باقی‌مانده
 - بررسی بصری نقش‌ها/دسترسی‌ها و گزارش رویدادها در مرورگر واقعی، دسکتاپ و موبایل.
-- افزودن Integration/E2E برای ثبت‌نام، آدرس، انتساب نقش، رد دسترسی و تغییر مجوز در زمان session فعال.
+- [x] PostgreSQL integration tests برای grant/revoke نقش، Audit Log، FK نقش متصل و unique active address در CI موفق شدند.
+- [ ] Browser E2E برای ثبت‌نام، آدرس، انتساب نقش، رد دسترسی و تغییر مجوز در زمان session فعال.
 - اتصال Audit Log به سفارش، پرداخت و تنظیمات بعد از تکمیل آن ماژول‌ها.
 - Prettier و کنترل format در CI.
 - تکمیل profile onboarding برای کاربران Google OAuth که contactPhone ندارند.
@@ -190,3 +191,20 @@
 - Prettier و format:check.
 - onboarding تکمیلی Google OAuth، اتصال سبد به حساب و الزام ورود پیش از checkout.
 - تکمیل Audit Log برای سفارش/پرداخت/تنظیمات پس از پیاده‌سازی آن دامنه‌ها.
+
+
+## تأیید HTTP smoke در سرور Production CI — ۱ ژانویه ۲۰۲۷
+
+- GitHub Actions run `53061456581` روی commit `5008445d4d78a0bc0d759e08ff8b85c724ffdccf` با نتیجه `success` تکمیل شد.
+- Drizzle snapshot check، اجرای migrationها و reconciliation، Better Auth schema validation، ESLint، TypeScript، unit tests، PostgreSQL integration tests و Production build همگی موفق شدند.
+- سرور Production ساخته‌شده با `next start` در CI بالا آمد.
+- HTTP smoke مسیرهای عمومی `/`, `/login`, `/register`, `/shop` و `/cart` را با HTTP 200 تأیید کرد.
+- درخواست ناشناس برای `/account`, `/account/profile`, `/account/addresses`, `/admin`, `/admin/products`, `/admin/categories`, `/admin/roles` و `/admin/audit` به `/login` منتقل شد؛ هم redirect استاندارد و هم Next.js streaming redirect بررسی شدند.
+- شکست اجرای پیشین smoke فقط ناشی از assertion نامناسب برای کوتیشن مقصد meta refresh بود؛ assertion اصلاح شد و اجرای فعلی کامل سبز است.
+- تمام migrationها فقط روی PostgreSQL موقت CI اجرا شدند؛ هیچ تغییر دیتابیس محلی، Staging یا Production انجام نشد.
+
+### موارد باقی‌مانده پیش از VERIFIED
+- بازبینی بصری واقعی صفحات دسکتاپ و موبایل و Browser E2E.
+- Prettier و کنترل format:check.
+- تکمیل onboarding کاربران Google OAuth، اتصال سبد به حساب و الزام ورود قبل از checkout.
+- تکمیل Audit Log برای سفارش، پرداخت و تنظیمات پس از پیاده‌سازی این ماژول‌ها.
