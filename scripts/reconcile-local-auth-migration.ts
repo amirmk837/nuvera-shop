@@ -101,8 +101,18 @@ async function main() {
         ORDER BY id ASC
       `;
 
+      const observedMigrationIds = history
+        .slice(0, 4)
+        .map((entry) => entry.id)
+        .join(",");
+      console.log(
+        `AUTH_RECONCILE_HISTORY_COUNT=${history.length}; FIRST_IDS=${observedMigrationIds || "none"}`,
+      );
+
       if (history.length < 2 || history[0]?.id !== "1" || history[1]?.id !== "2") {
-        fail("Unexpected migration history. Expected the two known base migrations at positions one and two; no changes were made.");
+        fail(
+          `Unexpected migration history. Found ${history.length} rows with first IDs [${observedMigrationIds}]; expected base migration IDs 1 and 2. No changes were made.`,
+        );
       }
 
       const [first, second] = history;
