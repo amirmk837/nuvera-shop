@@ -67,7 +67,7 @@ test("login and registration mode switch remains usable", async ({ page }) => {
 
 test("empty cart directs the customer back to the storefront", async ({ page }) => {
   await page.goto("/cart");
-  await expect(page.getByRole("heading", { name: "سبد خرید" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "سبد خرید", exact: true })).toBeVisible();
   await expect(page.getByText("سبد خرید شما خالی است")).toBeVisible();
   await expect(page.getByRole("link", { name: "مشاهدهٔ فروشگاه" })).toHaveAttribute("href", "/shop");
 });
