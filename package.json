@@ -15,7 +15,8 @@
     "test": "tsx --test tests/auth-permissions.test.ts tests/auth-registration.test.ts tests/catalog-validation.test.ts",
     "auth:bootstrap-admin": "tsx scripts/bootstrap-admin.ts",
     "test:integration": "tsx --test tests/admin-roles.integration.test.ts",
-    "test:smoke": "tsx --test tests/http-smoke.test.ts"
+    "test:smoke": "tsx --test tests/http-smoke.test.ts",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@better-auth/drizzle-adapter": "^1.7.32",
