@@ -12,9 +12,9 @@ test("customer can register, update profile and save a single delivery address",
 
   await page.getByLabel("نام", { exact: true }).fill("کاربر");
   await page.getByLabel("نام خانوادگی", { exact: true }).fill("آزمایشی");
-  await page.getByLabel("شماره موبایل", { exact: true }).fill(contactPhone);
-  await page.getByLabel("آدرس ایمیل", { exact: true }).fill(email);
-  await page.getByLabel("رمز عبور", { exact: true }).fill(password);
+  await page.locator('form[data-mode="register"] input[autocomplete="tel"]').fill(contactPhone);
+  await page.locator('form[data-mode="register"] input[type="email"]').fill(email);
+  await page.locator('form[data-mode="register"] input[autocomplete="new-password"]').fill(password);
   await page.getByRole("button", { name: "ساخت حساب کاربری" }).click();
 
   await expect(page).toHaveURL(/\/account\/?$/, { timeout: 25_000 });
@@ -24,7 +24,7 @@ test("customer can register, update profile and save a single delivery address",
   await expect(page.getByRole("heading", { name: "اطلاعات شخصی" })).toBeVisible();
   await page.getByLabel("نام", { exact: true }).fill("کاربر به‌روز");
   await page.getByLabel("نام خانوادگی", { exact: true }).fill("آزمون نهایی");
-  await page.getByLabel("شماره موبایل", { exact: true }).fill(contactPhone);
+  await page.locator('input[name="contactPhone"]').fill(contactPhone);
   await page.getByRole("button", { name: "ذخیره اطلاعات" }).click();
   await expect(page.getByRole("status")).toContainText("اطلاعات حساب ذخیره شد.");
 
