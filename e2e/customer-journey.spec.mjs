@@ -68,6 +68,10 @@ test("customer can register, update profile and save a single delivery address",
   await profileForm.locator('input[name="contactPhone"]:visible').first().fill(contactPhone);
   await page.getByRole("button", { name: "ذخیره اطلاعات" }).click();
   await expect(page.getByRole("status")).toContainText("اطلاعات حساب ذخیره شد.");
+  const profileOverflow = await page.evaluate(
+    () => document.documentElement.scrollWidth > window.innerWidth,
+  );
+  expect(profileOverflow, "customer profile must not overflow horizontally").toBe(false);
   await page.screenshot({
     path: testInfo.outputPath("account-profile-light.png"),
     fullPage: true,
@@ -98,6 +102,10 @@ test("customer can register, update profile and save a single delivery address",
   const savedAddressForm = page.locator('form:has(input[name="recipientName"]):visible').first();
   await expect(savedAddressForm.locator('input[name="recipientName"]:visible').first()).toHaveValue("گیرنده آزمایشی");
   await expect(savedAddressForm.locator('input[name="addressLine"]:visible').first()).toHaveValue("خیابان آزمایش، کوچه نمونه، پلاک ۱۲");
+  const addressOverflow = await page.evaluate(
+    () => document.documentElement.scrollWidth > window.innerWidth,
+  );
+  expect(addressOverflow, "customer address page must not overflow horizontally").toBe(false);
   await page.screenshot({
     path: testInfo.outputPath("account-address-light.png"),
     fullPage: true,
