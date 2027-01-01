@@ -1,5 +1,7 @@
 import { randomUUID, randomInt } from "node:crypto";
 import { test, expect } from "@playwright/test";
+import { randomUUID } from "node:crypto";
+import postgres from "postgres";
 
 // Registration is rate-limited; do not replay account-creation scenarios.
 test.describe.configure({ retries: 0 });
@@ -104,6 +106,98 @@ test("customer can register, update profile and save a single delivery address",
   const savedAddressForm = page.locator('form:has(input[name="recipientName"]):visible').first();
   await expect(savedAddressForm.locator('input[name="recipientName"]:visible').first()).toHaveValue("گیرنده آزمایشی");
   await expect(savedAddressForm.locator('input[name="addressLine"]:visible').first()).toHaveValue("خیابان آزمایش، کوچه نمونه، پلاک ۱۲");
+
+  const databaseUrl = process.env.DATABASE_URL;
+  expect(databaseUrl, "The E2E database URL must be configured.").toBeTruthy();
+  const sql = postgres(databaseUrl!, { max: 1, prepare: false });
+  const categoryId = randomUUID();
+  const productId = randomUUID();
+  const productSlug = `cart-e2e-${productId}`;
+
+  try {
+    await sql`
+      INSERT INTO category (id, name, slug)
+      VALUES (${categoryId}, 'Cart E2E Category', ${productSlug})
+    `;
+    await sql`
+      INSERT INTO product (
+        id, sku, title, slug, brand, price_toman,
+        stock_quantity, category_id, status
+      )
+      VALUES (
+        ${productId}, ${`CART-${productId}`},
+        'محصول آزمایشی سبد', ${productSlug},
+        'Nuvera Test', '100000', 5, ${categoryId}, 'PUBLISHED'
+      )
+    `;
+
+    const added = await page.evaluate(async (id) => {
+      const response = await fetch("/api/cart/items", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ productId: id, quantity: 2 }),
+      });
+      return { status: response.status, body: await response.json() };
+    }, productId);
+    expect(added.status).toBe(200);
+
+    const persistedBeforeReload = await page.evaluate(async () => {
+      const response = await fetch("/api/cart", { cache: "no-store" });
+      return { status: response.status, body: await response.json() };
+    });
+    expect(persistedBeforeReload.status).toBe(200);
+    expect(persistedBeforeReload.body.items).toContainEqual({
+      productId,
+      quantity: 2,
+    });
+
+    await page.reload();
+    const persistedAfterReload = await page.evaluate(async () => {
+      const response = await fetch("/api/cart", { cache: "no-store" });
+      return { status: response.status, body: await response.json() };
+    });
+    expect(persistedAfterReload.status).toBe(200);
+    expect(persistedAfterReload.body.items).toContainEqual({
+      productId,
+      quantity: 2,
+    });
+
+    const updated = await page.evaluate(async (id) => {
+      const response = await fetch("/api/cart/items", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ productId: id, quantity: 3 }),
+      });
+      return response.status;
+    }, productId);
+    expect(updated).toBe(200);
+
+    const afterUpdate = await page.evaluate(async () => {
+      const response = await fetch("/api/cart", { cache: "no-store" });
+      return response.json();
+    });
+    expect(afterUpdate.items).toContainEqual({ productId, quantity: 3 });
+
+    const removed = await page.evaluate(async (id) => {
+      const response = await fetch("/api/cart/items", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ productId: id }),
+      });
+      return response.status;
+    }, productId);
+    expect(removed).toBe(200);
+
+    const afterRemove = await page.evaluate(async () => {
+      const response = await fetch("/api/cart", { cache: "no-store" });
+      return response.json();
+    });
+    expect(afterRemove.items).toEqual([]);
+  } finally {
+    await sql`DELETE FROM product WHERE id = ${productId}`;
+    await sql`DELETE FROM category WHERE id = ${categoryId}`;
+    await sql.end();
+  }
 });
 
 test("login and registration mode switch remains usable", async ({ page }) => {
