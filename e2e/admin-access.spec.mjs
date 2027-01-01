@@ -32,10 +32,10 @@ test("root administrator can manage custom roles and inspect audit records", asy
   await registrationForm.getByRole("button", { name: "ساخت حساب کاربری" }).click();
   const signUpResponse = await signUpResponsePromise;
   expect(signUpResponse.ok(), "administrator test account should be created").toBe(true);
-  await expect(page).toHaveURL(/\\/account\\/?$/, { timeout: 25_000 });
+  await expect(page).toHaveURL(/\/account\/?$/, { timeout: 25_000 });
 
   await page.goto("/admin");
-  await expect(page).toHaveURL(/\\/account\\/?$/, { timeout: 15_000 });
+  await expect(page).toHaveURL(/\/account\/?$/, { timeout: 15_000 });
 
   // Verify only the disposable test account, then use the repository's guarded
   // initial-admin bootstrap utility. The test never writes a privileged role.
@@ -66,7 +66,7 @@ test("root administrator can manage custom roles and inspect audit records", asy
   await loginForm.locator('button[type="submit"]:visible').first().click();
   const signInResponse = await signInResponsePromise;
   expect(signInResponse.ok(), "root administrator should be able to sign in").toBe(true);
-  await expect(page).toHaveURL(/\\/admin\\/?$/, { timeout: 25_000 });
+  await expect(page).toHaveURL(/\/admin\/?$/, { timeout: 25_000 });
   await expect(page.getByRole("heading", { name: /سلام/ })).toBeVisible();
   await page.screenshot({ path: testInfo.outputPath("admin-dashboard-desktop.png"), fullPage: true });
 
@@ -83,7 +83,7 @@ test("root administrator can manage custom roles and inspect audit records", asy
   await createRoleForm.locator('input[name="permissions"][value="support.reply"]:visible').first().check();
   await createRoleForm.getByRole("button", { name: "ایجاد نقش" }).click();
 
-  await expect(page).toHaveURL(/\\/admin\\/roles\\?created=1$/);
+  await expect(page).toHaveURL(/\/admin\/roles\?created=1$/);
   await expect(page.getByRole("status")).toContainText("نقش جدید ایجاد شد.");
   const createdRole = page.locator("article").filter({ hasText: roleKey }).first();
   await expect(createdRole).toContainText(roleName);
@@ -95,7 +95,7 @@ test("root administrator can manage custom roles and inspect audit records", asy
   await assignmentForm.locator('input[name="email"]:visible').first().fill(email);
   await assignmentForm.locator('select[name="staffRole"]:visible').first().selectOption("customer");
   await assignmentForm.getByRole("button", { name: "اعمال دسترسی" }).click();
-  await expect(page).toHaveURL(/\\/admin\\/roles\\?error=root_admin$/);
+  await expect(page).toHaveURL(/\/admin\/roles\?error=root_admin$/);
   await expect(page.locator('main p[role="alert"]')).toContainText("نقش مدیر اصلی");
 
   await page.goto("/admin/audit");
