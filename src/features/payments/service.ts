@@ -242,7 +242,9 @@ export async function startZarinpalPayment(
     };
   });
 
-  if ("issue" in attempt) return { ok: false, code: attempt.issue };
+  if ("issue" in attempt) {
+    return { ok: false, code: attempt.issue ?? "PAYMENT_PROVIDER_ERROR" };
+  }
 
   if (attempt.existing) {
     try {
