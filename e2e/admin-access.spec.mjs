@@ -74,9 +74,10 @@ test("root administrator can manage custom roles and inspect audit records", asy
   await expect(page.getByRole("heading", { name: "نقش‌ها و دسترسی‌ها" })).toBeVisible();
   const roleKey = "e2e_role_" + suffix;
   const roleName = "نقش پشتیبانی " + suffix;
-  const createRoleForm = page.locator("form").filter({
-    has: page.getByPlaceholder("inventory_editor"),
-  });
+  const createRoleForm = page
+    .locator("section")
+    .filter({ has: page.getByRole("heading", { name: "ایجاد نقش سفارشی" }) })
+    .locator("form");
   await createRoleForm.locator('input[name="key"]:visible').first().fill(roleKey);
   await createRoleForm.locator('input[name="name"]:visible').first().fill(roleName);
   await createRoleForm.locator('input[name="description"]:visible').first().fill("نقش ساخته‌شده در آزمون مرورگری");
@@ -89,9 +90,10 @@ test("root administrator can manage custom roles and inspect audit records", asy
   await expect(createdRole).toContainText(roleName);
   await page.screenshot({ path: testInfo.outputPath("admin-roles-desktop.png"), fullPage: true });
 
-  const assignmentForm = page.locator("form").filter({
-    has: page.getByPlaceholder("user@example.com"),
-  });
+  const assignmentForm = page
+    .locator("section")
+    .filter({ has: page.getByRole("heading", { name: "اختصاص نقش به حساب" }) })
+    .locator("form");
   await assignmentForm.locator('input[name="email"]:visible').first().fill(email);
   await assignmentForm.locator('select[name="staffRole"]:visible').first().selectOption("customer");
   await assignmentForm.getByRole("button", { name: "اعمال دسترسی" }).click();
