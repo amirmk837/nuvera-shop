@@ -108,8 +108,10 @@ test("customer can register, update profile and save a single delivery address",
   await expect(savedAddressForm.locator('input[name="addressLine"]:visible').first()).toHaveValue("خیابان آزمایش، کوچه نمونه، پلاک ۱۲");
 
   const databaseUrl = process.env.DATABASE_URL;
-  expect(databaseUrl, "The E2E database URL must be configured.").toBeTruthy();
-  const sql = postgres(databaseUrl!, { max: 1, prepare: false });
+  if (!databaseUrl) {
+    throw new Error("The E2E database URL must be configured.");
+  }
+  const sql = postgres(databaseUrl, { max: 1, prepare: false });
   const categoryId = randomUUID();
   const productId = randomUUID();
   const productSlug = `cart-e2e-${productId}`;
