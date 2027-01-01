@@ -12,9 +12,9 @@
     "db:studio": "drizzle-kit studio",
     "db:reconcile-local-auth-migration": "tsx scripts/reconcile-local-auth-migration.ts",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test tests/auth-permissions.test.ts tests/auth-registration.test.ts tests/catalog-validation.test.ts",
+    "test": "tsx --test tests/auth-permissions.test.ts tests/auth-registration.test.ts tests/catalog-validation.test.ts tests/cart-validation.test.ts tests/cart-security.test.ts",
     "auth:bootstrap-admin": "tsx scripts/bootstrap-admin.ts",
-    "test:integration": "tsx --test tests/admin-roles.integration.test.ts",
+    "test:integration": "tsx --test tests/admin-roles.integration.test.ts tests/cart.integration.test.ts",
     "test:smoke": "tsx --test tests/http-smoke.test.ts",
     "test:e2e": "playwright test"
   },

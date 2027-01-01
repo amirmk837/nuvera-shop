@@ -34,7 +34,7 @@ function finalPrice(product: CartProduct) {
 }
 
 export function CartPage() {
-  const { items, hydrated, setQuantity, removeItem, clearCart } = useCart();
+  const { items, hydrated, authenticated, errorMessage, refreshCart, setQuantity, removeItem, clearCart } = useCart();
   const [products, setProducts] = useState<CartProduct[]>([]);
   const [loading, setLoading] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -112,6 +112,14 @@ export function CartPage() {
 
   return (
     <main className="mx-auto min-h-[calc(100dvh-64px)] w-full max-w-4xl px-3 py-7 sm:px-6 sm:py-10">
+      {errorMessage && (
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs leading-6 text-amber-800 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-200">
+          <p role="alert">{errorMessage}</p>
+          <button type="button" onClick={() => void refreshCart()} className="font-bold underline underline-offset-2">
+            تلاش دوباره
+          </button>
+        </div>
+      )}
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="text-[10px] font-black tracking-[0.14em] text-[var(--primary)]">NUVERA CART</p>
@@ -123,7 +131,7 @@ export function CartPage() {
         {items.length > 0 && (
           <button
             type="button"
-            onClick={clearCart}
+            onClick={() => void clearCart()}
             className="inline-flex min-h-9 items-center gap-1.5 rounded-lg px-2 text-[11px] font-bold text-[var(--muted)] transition hover:bg-[var(--surface-soft)] hover:text-red-600"
           >
             <Trash2 size={14} /> خالی‌کردن سبد
@@ -141,6 +149,11 @@ export function CartPage() {
           <Link href="/shop" className="mt-5 inline-flex min-h-11 items-center justify-center rounded-xl bg-[var(--primary)] px-6 text-xs font-bold text-white transition hover:bg-[var(--primary-dark)]">
             مشاهدهٔ فروشگاه
           </Link>
+          {authenticated === false && (
+            <Link href="/login" className="mt-3 inline-flex min-h-10 items-center justify-center rounded-xl border border-[var(--border)] px-5 text-xs font-bold text-[var(--foreground)] transition hover:bg-[var(--surface-soft)]">
+              ورود به حساب برای ذخیرهٔ سبد
+            </Link>
+          )}
         </section>
       ) : failed ? (
         <section className="mt-6 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-7 text-center">

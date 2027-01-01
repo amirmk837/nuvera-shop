@@ -142,6 +142,7 @@ export function AuthForm({
           return;
         }
 
+        window.dispatchEvent(new Event("nuvera:auth-changed"));
         router.replace("/account");
         router.refresh();
         return;
@@ -164,6 +165,7 @@ export function AuthForm({
         return;
       }
 
+      window.dispatchEvent(new Event("nuvera:auth-changed"));
       router.replace("/account");
       router.refresh();
     } catch {

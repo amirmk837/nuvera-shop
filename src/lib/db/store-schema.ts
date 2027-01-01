@@ -107,4 +107,55 @@ export type NewCategory = typeof category.$inferInsert;
 export type Product = typeof product.$inferSelect;
 export type NewProduct = typeof product.$inferInsert;
 export type CustomerAddress = typeof customerAddress.$inferSelect;
+export const customerCart = pgTable(
+  "customer_cart",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at")
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [uniqueIndex("customer_cart_user_unique").on(table.userId)],
+);
+
+export const customerCartItem = pgTable(
+  "customer_cart_item",
+  {
+    id: text("id").primaryKey(),
+    cartId: text("cart_id")
+      .notNull()
+      .references(() => customerCart.id, { onDelete: "cascade" }),
+    productId: text("product_id")
+      .notNull()
+      .references(() => product.id, { onDelete: "cascade" }),
+    quantity: integer("quantity").default(1).notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at")
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [
+    uniqueIndex("customer_cart_item_cart_product_unique").on(
+      table.cartId,
+      table.productId,
+    ),
+    index("customer_cart_item_cart_created_idx").on(
+      table.cartId,
+      table.createdAt,
+    ),
+    index("customer_cart_item_product_idx").on(table.productId),
+  ],
+);
+
+export type CustomerCart = typeof customerCart.$inferSelect;
+export type NewCustomerCart = typeof customerCart.$inferInsert;
+export type CustomerCartItem = typeof customerCartItem.$inferSelect;
+export type NewCustomerCartItem = typeof customerCartItem.$inferInsert;
+
 export type NewCustomerAddress = typeof customerAddress.$inferInsert;

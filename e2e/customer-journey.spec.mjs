@@ -48,6 +48,23 @@ test("customer can register, update profile and save a single delivery address",
   }
   await expect(page.getByRole("heading", { name: /حساب کاربری|سلام/ })).toBeVisible();
 
+  const customerCart = await page.evaluate(async () => {
+    const response = await fetch("/api/cart", { cache: "no-store" });
+    return { status: response.status, body: await response.json() };
+  });
+  expect(customerCart.status).toBe(200);
+  expect(customerCart.body.items).toEqual([]);
+
+  const invalidCartMutation = await page.evaluate(async () => {
+    const response = await fetch("/api/cart/items", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ productId: "invalid-product", quantity: 100 }),
+    });
+    return { status: response.status };
+  });
+  expect(invalidCartMutation.status).toBe(400);
+
   for (const restrictedPath of [
     "/admin/roles",
     "/admin/audit",
@@ -129,7 +146,24 @@ test("login and registration mode switch remains usable", async ({ page }) => {
 
 test("empty cart directs the customer back to the storefront", async ({ page }) => {
   await page.goto("/cart");
+
+  const guestCart = await page.evaluate(async () => {
+    const response = await fetch("/api/cart", { cache: "no-store" });
+    return { status: response.status };
+  });
+  expect(guestCart.status).toBe(401);
+
+  const guestMutation = await page.evaluate(async () => {
+    const response = await fetch("/api/cart/items", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ productId: "invalid-product", quantity: 1 }),
+    });
+    return { status: response.status };
+  });
+  expect(guestMutation.status).toBe(401);
   await expect(page.getByRole("heading", { name: "سبد خرید", exact: true })).toBeVisible();
   await expect(page.getByText("سبد خرید شما خالی است")).toBeVisible();
   await expect(page.getByRole("link", { name: "مشاهدهٔ فروشگاه" })).toHaveAttribute("href", "/shop");
+  await expect(page.getByRole("link", { name: "ورود به حساب برای ذخیرهٔ سبد" })).toHaveAttribute("href", "/login");
 });
