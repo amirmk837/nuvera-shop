@@ -99,7 +99,7 @@ jobs:
 
       - name: Start Next.js production server
         run: |
-          nohup env PORT=3000 HOSTNAME=127.0.0.1 ./node_modules/.bin/next start > /tmp/nuvera-next.log 2>&1 &
+          nohup env PORT=3000 HOSTNAME=0.0.0.0 ./node_modules/.bin/next start > /tmp/nuvera-next.log 2>&1 &
           echo "$!" > /tmp/nuvera-next.pid
 
       - name: HTTP route smoke tests
@@ -111,7 +111,7 @@ jobs:
 
       - name: Browser end-to-end tests
         env:
-          PLAYWRIGHT_BASE_URL: http://127.0.0.1:3000
+          PLAYWRIGHT_BASE_URL: http://localhost:3000
         run: npm run test:e2e
 
       - name: Stop Next.js production server
