@@ -5,11 +5,15 @@ import { ArrowRight, MapPin, PackageCheck, ShieldCheck, Truck } from "lucide-rea
 
 import { getCurrentSession } from "@/lib/auth-session";
 import { getCheckoutQuote } from "@/features/checkout/quote";
+import { ZarinpalCheckoutButton } from "@/features/checkout/components/zarinpal-checkout-button";
 
 export const metadata = { title: "بررسی خرید" };
 
 
 const toman = new Intl.NumberFormat("fa-IR");
+const paymentEnabled =
+  process.env.CHECKOUT_ORDER_CREATION_ENABLED === "true" &&
+  process.env.ZARINPAL_PAYMENTS_ENABLED === "true";
 
 function money(value: string | null) {
   return value === null ? "—" : toman.format(BigInt(value)) + " تومان";
@@ -155,9 +159,15 @@ async function CheckoutContent() {
               </div>
             </div>
           </div>
-          <p className="mt-5 rounded-xl bg-[var(--background)] p-3 text-[10px] leading-6 text-[var(--muted)]">
-            این صفحه فقط پیش‌نمایش قیمت و آمادگی خرید است. ثبت سفارش، رزرو موجودی و پرداخت تا تکمیل جریان نهایی سفارش فعال نشده‌اند.
-          </p>
+          {paymentEnabled && quote.issues.length === 0 ? (
+            <ZarinpalCheckoutButton />
+          ) : (
+            <p className="mt-5 rounded-xl bg-[var(--background)] p-3 text-[10px] leading-6 text-[var(--muted)]">
+              {paymentEnabled
+                ? "برای ادامه خرید، ابتدا موارد ناقص بالا را اصلاح کنید."
+                : "درگاه پرداخت این فروشگاه هنوز فعال نشده است؛ در حال حاضر امکان ثبت خرید واقعی وجود ندارد."}
+            </p>
+          )}
         </aside>
       </div>
     </main>
